@@ -4,6 +4,11 @@ import {
   handleMediaRequest,
   isSafeImagePath,
 } from './_lib/gallery.js'
+import {
+  assignmentContentType,
+  handleAssignmentMediaRequest,
+  isSafeAssignmentPath,
+} from './_lib/assignment-media.js'
 
 function context({ method = 'GET', path, bucket, cursor = '' } = {}) {
   return {
@@ -106,5 +111,42 @@ describe('media delivery', () => {
 
     expect(response.status).toBe(405)
     expect(get).not.toHaveBeenCalled()
+  })
+})
+
+describe('assignment media delivery', () => {
+  it.each([
+    ['guide.pdf', 'application/pdf', 'inline'],
+    ['photo.jpg', 'image/jpeg', 'inline'],
+    ['diagram.png', 'image/png', 'inline'],
+    ['work.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'attachment'],
+    ['slides.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'attachment'],
+    ['unknown.bin', 'application/octet-stream', 'attachment'],
+  ])('serves %s safely', async (path, expectedType, disposition) => {
+    const get = vi.fn().mockResolvedValue(imageObject())
+    const response = await handleAssignmentMediaRequest(context({ path: [path], bucket: { get } }))
+
+    expect(get).toHaveBeenCalledWith(`assignments/${path}`)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe(expectedType)
+    expect(response.headers.get('Content-Disposition')).toContain(disposition)
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400, immutable')
+  })
+
+  it.each(['', '../gallery/photo.jpg', '.hidden.pdf', 'folder\\file.pdf', '%2e%2e/secret.pdf'])(
+    'rejects unsafe assignment path %s',
+    (path) => expect(isSafeAssignmentPath(path)).toBe(false),
+  )
+
+  it('returns 404 for a missing assignment file', async () => {
+    const response = await handleAssignmentMediaRequest(context({
+      path: ['missing.pdf'],
+      bucket: { get: vi.fn().mockResolvedValue(null) },
+    }))
+    expect(response.status).toBe(404)
+  })
+
+  it('uses a safe fallback for unknown file types', () => {
+    expect(assignmentContentType('archive.unknown')).toBe('application/octet-stream')
   })
 })

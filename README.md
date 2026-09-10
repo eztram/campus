@@ -40,11 +40,18 @@ npx wrangler r2 object put elo-bucket/gallery/001.jpg --file ./001.jpg --content
 
 La fotografía aparecerá automáticamente en `/galeria`.
 
+Los archivos públicos de asignaciones se leen del prefijo `assignments/`
+mediante `/media/assignments/*`, usando el mismo binding R2. El resto del bucket
+no queda expuesto.
+
 ## Sección académica
 
 Las rutas `/horario`, `/calendario`, `/asignaciones` y `/asignaciones/:id` consumen los
 endpoints públicos configurados mediante `VITE_ELO_API_URL`. Las fechas se
 interpretan y presentan usando la zona horaria `America/Santo_Domingo`.
+
+`/horario` reúne las vistas diaria, semanal y mensual. `/calendario` se conserva
+como redirección compatible hacia la vista mensual.
 
 En desarrollo, Vite utiliza un proxy local hacia esa API porque el CORS público
 está limitado al dominio de producción.

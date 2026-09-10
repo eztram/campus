@@ -4,6 +4,7 @@ import { getAssignment } from '../api.js'
 import { formatDate, formatTime, isOverdue } from '../academic/dates.js'
 import { STATUS_LABELS, TYPE_LABELS, URGENCY_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
+import AssignmentResources from '../academic/AssignmentResources.jsx'
 
 function Field({ label, children }) {
   if (children === null || children === undefined || children === '') return null
@@ -25,8 +26,8 @@ export default function AssignmentDetailPage() {
       {request.status === 'error' && <p>{request.error?.status === 404 ? 'No encontrado.' : 'No se pudo cargar.'}</p>}
       {request.status === 'success' && assignment && (
         <>
+          {assignment.subject?.name && <p className="detail-subject label">{assignment.subject.name}</p>}
           <h1>{assignment.title}</h1>
-          {assignment.subject?.name && <p className="detail-subject">{assignment.subject.name}</p>}
           {assignment.description && <p className="detail-description">{assignment.description}</p>}
           <div className="detail-fields">
             {assignment.due_at && (
@@ -40,6 +41,7 @@ export default function AssignmentDetailPage() {
             <Field label="Estado">{isOverdue(assignment) ? 'Vencida' : STATUS_LABELS[assignment.status] ?? assignment.status}</Field>
             <Field label="Urgencia">{URGENCY_LABELS[assignment.urgency_level] ?? assignment.urgency_level}</Field>
           </div>
+          <AssignmentResources assignment={assignment} />
         </>
       )}
     </main>

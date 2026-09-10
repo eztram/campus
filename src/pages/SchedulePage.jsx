@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { getAcademicNow, getCalendar, getSchedule } from '../api.js'
 import DaySelector from '../academic/DaySelector.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
@@ -14,6 +14,7 @@ import {
 } from '../academic/dates.js'
 import { activitiesForDate, arrayData, calendarActivities, TYPE_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
+import { MonthCalendarView } from './CalendarPage.jsx'
 
 function PageTitle() {
   useEffect(() => {
@@ -111,7 +112,15 @@ function WeekSchedule({ selected, activities }) {
 export default function SchedulePage() {
   const today = dateKey()
   const [selected, setSelected] = useState(today)
-  const [view, setView] = useState('day')
+  const [parameters, setParameters] = useSearchParams()
+  const requestedView = parameters.get('view')
+  const view = ['day', 'week', 'month'].includes(requestedView) ? requestedView : 'day'
+  const setView = (nextView) => {
+    const next = new URLSearchParams(parameters)
+    if (nextView === 'day') next.delete('view')
+    else next.set('view', nextView)
+    setParameters(next)
+  }
   const range = useMemo(() => ({ from: today, to: addDays(today, 7) }), [today])
   const scheduleRange = useMemo(() => {
     const from = startOfWeek(selected)
@@ -127,7 +136,7 @@ export default function SchedulePage() {
   const activities = scheduleCalendarRequest.status === 'success' ? calendarActivities(scheduleCalendarRequest.data) : []
 
   return (
-    <main className="page academic-page schedule-page">
+    <main className={`page academic-page schedule-page schedule-view-${view}`}>
       <PageTitle />
       <Link className="back-link" to="/" aria-label="Volver">←</Link>
       <h1>Horario</h1>
@@ -138,11 +147,12 @@ export default function SchedulePage() {
           <h2>Horario</h2>
           <div className="view-switch" aria-label="Vista del horario">
             <button className={view === 'day' ? 'selected' : ''} type="button" onClick={() => setView('day')}>Día</button>
-            <button className={view === 'week' ? 'selected' : ''} type="button" onClick={() => setView('week')}>Semana</button>
+            <button data-view="week" className={view === 'week' ? 'selected' : ''} type="button" onClick={() => setView('week')}>Semana</button>
+            <button className={view === 'month' ? 'selected' : ''} type="button" onClick={() => setView('month')}>Mes</button>
           </div>
         </div>
-        <DaySelector selected={selected} onChange={setSelected} />
-        {selected !== today && <button className="simple-button today-button" type="button" onClick={() => setSelected(today)}>Hoy</button>}
+        {view !== 'month' && <DaySelector selected={selected} onChange={setSelected} />}
+        {view !== 'month' && selected !== today && <button className="simple-button today-button" type="button" onClick={() => setSelected(today)}>Hoy</button>}
         <div className={`daily-view ${view === 'day' ? 'active' : ''}`}>
           {scheduleRequest.status === 'loading' && <p>Cargando...</p>}
           {scheduleRequest.status === 'error' && <p>No se pudo cargar.</p>}
@@ -153,6 +163,7 @@ export default function SchedulePage() {
         <div className={`weekly-view ${view === 'week' ? 'active' : ''}`}>
           {view === 'week' && <WeekSchedule selected={selected} activities={activities} />}
         </div>
+        {view === 'month' && <MonthCalendarView />}
       </section>
 
       <section className="academic-section">

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import {
   getContribution,
   getContributions,
@@ -15,7 +15,6 @@ import GalleryPage from './GalleryPage.jsx'
 import AssignmentDetailPage from './pages/AssignmentDetailPage.jsx'
 import AssignmentsPage from './pages/AssignmentsPage.jsx'
 import SchedulePage from './pages/SchedulePage.jsx'
-import CalendarPage from './pages/CalendarPage.jsx'
 
 const FALLBACK_OPTIONS = [{ label: 'Aportes', slug: 'aportes' }]
 
@@ -61,7 +60,6 @@ function HomePage() {
       <h1>ELO</h1>
       <div className="box-list home-actions">
         <MenuLink to="/horario">Horario</MenuLink>
-        <MenuLink to="/calendario">Calendario</MenuLink>
         <MenuLink to="/asignaciones">Asignaciones</MenuLink>
         <MenuLink to="/transparencia">Transparencia</MenuLink>
         <MenuLink to="/galeria">Galería</MenuLink>
@@ -224,7 +222,7 @@ export default function App() {
       <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
       <Route path="/galeria" element={<GalleryPage />} />
       <Route path="/horario" element={<SchedulePage />} />
-      <Route path="/calendario" element={<CalendarPage />} />
+      <Route path="/calendario" element={<Navigate to="/horario?view=month" replace />} />
       <Route path="/asignaciones" element={<AssignmentsPage />} />
       <Route path="/asignaciones/:id" element={<AssignmentDetailPage />} />
       <Route path="*" element={<NotFoundPage />} />

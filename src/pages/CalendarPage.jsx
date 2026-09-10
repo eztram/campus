@@ -104,7 +104,7 @@ function MobileCalendar({ days, month, activities, onSelect }) {
   )
 }
 
-export default function CalendarPage() {
+export function MonthCalendarView() {
   const today = dateKey()
   const [month, setMonth] = useState(today.slice(0, 7))
   const [selected, setSelected] = useState(null)
@@ -115,14 +115,8 @@ export default function CalendarPage() {
   )
   const activities = request.status === 'success' ? calendarActivities(request.data) : []
 
-  useEffect(() => {
-    document.title = 'Calendario — ELO'
-  }, [])
-
   return (
-    <main className="page academic-page calendar-page">
-      <Link className="back-link" to="/" aria-label="Volver">←</Link>
-      <h1>Calendario</h1>
+    <div className="calendar-page">
       <div className="calendar-controls">
         <button className="simple-button" type="button" onClick={() => setMonth(today.slice(0, 7))}>Hoy</button>
         <div className="calendar-month-navigation">
@@ -141,6 +135,20 @@ export default function CalendarPage() {
         </>
       )}
       {selected && <ActivityDetails activity={selected} onClose={() => setSelected(null)} />}
+    </div>
+  )
+}
+
+export default function CalendarPage() {
+  useEffect(() => {
+    document.title = 'Calendario — ELO'
+  }, [])
+
+  return (
+    <main className="page academic-page">
+      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <h1>Calendario</h1>
+      <MonthCalendarView />
     </main>
   )
 }
