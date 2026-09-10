@@ -11,6 +11,7 @@ import {
   transparencyOptions,
 } from './data.js'
 import { useRequest } from './hooks.js'
+import GalleryPage from './GalleryPage.jsx'
 
 const FALLBACK_OPTIONS = [{ label: 'Aportes', slug: 'aportes' }]
 
@@ -54,7 +55,10 @@ function HomePage() {
     <main className="home">
       <PageTitle>ELO</PageTitle>
       <h1>ELO</h1>
-      <MenuLink to="/transparencia">Transparencia</MenuLink>
+      <div className="box-list home-actions">
+        <MenuLink to="/transparencia">Transparencia</MenuLink>
+        <MenuLink to="/galeria">Galería</MenuLink>
+      </div>
     </main>
   )
 }
@@ -211,6 +215,7 @@ export default function App() {
       <Route path="/transparencia" element={<TransparencyPage />} />
       <Route path="/transparencia/aportes" element={<ContributionsPage />} />
       <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
+      <Route path="/galeria" element={<GalleryPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )

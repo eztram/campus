@@ -20,3 +20,22 @@ npm run build
 
 El archivo `public/_redirects` configura el fallback de las rutas del SPA en
 plataformas compatibles, como Cloudflare Pages y Netlify.
+
+## Galería en Cloudflare Pages
+
+La galería obtiene su contenido del binding R2 `ELO_BUCKET`. En el proyecto de
+Pages, configura el binding desde **Settings > Bindings > Add > R2 bucket**:
+
+- Variable name: `ELO_BUCKET`
+- Bucket: `elo-bucket`
+
+Después, vuelve a desplegar el proyecto. Las fotografías se leen únicamente de
+la carpeta `gallery/` del bucket.
+
+Para subir una fotografía de prueba con Wrangler autenticado:
+
+```sh
+npx wrangler r2 object put elo-bucket/gallery/001.jpg --file ./001.jpg --content-type image/jpeg --remote
+```
+
+La fotografía aparecerá automáticamente en `/galeria`.

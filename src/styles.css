@@ -65,6 +65,10 @@ h1 {
   gap: 12px;
 }
 
+.home-actions {
+  align-items: center;
+}
+
 .box-link {
   display: inline-block;
   padding: 10px 14px;
@@ -103,6 +107,106 @@ table {
   background: #fff;
 }
 
+.gallery-page {
+  width: 100%;
+  max-width: none;
+}
+
+.gallery-grid {
+  column-count: 4;
+  column-gap: 8px;
+}
+
+.gallery-image {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  cursor: pointer;
+  break-inside: avoid;
+}
+
+.gallery-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gallery-image:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.lightbox {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px;
+  background: #000;
+}
+
+.lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.lightbox button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #fff;
+  background: #000;
+  color: #fff;
+  font: 24px Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lightbox button:hover,
+.lightbox button:focus-visible {
+  background: #fff;
+  color: #000;
+  outline: 0;
+}
+
+.lightbox-close {
+  top: 12px;
+  right: 12px;
+}
+
+.lightbox-previous {
+  left: 12px;
+  top: calc(50% - 22px);
+}
+
+.lightbox-next {
+  right: 12px;
+  top: calc(50% - 22px);
+}
+
+@media (max-width: 1000px) {
+  .gallery-grid {
+    column-count: 3;
+  }
+}
+
+@media (max-width: 700px) {
+  .gallery-grid {
+    column-count: 2;
+  }
+
+  .lightbox {
+    padding: 56px 12px;
+  }
+}
+
 th,
 td {
   padding: 10px;
@@ -118,5 +222,11 @@ td {
 
   .box-link {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .gallery-grid {
+    column-count: 1;
   }
 }
