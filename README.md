@@ -39,3 +39,12 @@ npx wrangler r2 object put elo-bucket/gallery/001.jpg --file ./001.jpg --content
 ```
 
 La fotografía aparecerá automáticamente en `/galeria`.
+
+## Sección académica
+
+Las rutas `/horario`, `/calendario`, `/asignaciones` y `/asignaciones/:id` consumen los
+endpoints públicos configurados mediante `VITE_ELO_API_URL`. Las fechas se
+interpretan y presentan usando la zona horaria `America/Santo_Domingo`.
+
+En desarrollo, Vite utiliza un proxy local hacia esa API porque el CORS público
+está limitado al dominio de producción.

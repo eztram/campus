@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 
 export function useRequest(load, dependencies = []) {
-  const [state, setState] = useState({ status: 'loading', data: null })
+  const [state, setState] = useState({ status: 'loading', data: null, error: null })
 
   useEffect(() => {
     const controller = new AbortController()
-    setState({ status: 'loading', data: null })
+    setState({ status: 'loading', data: null, error: null })
 
     load(controller.signal)
-      .then((data) => setState({ status: 'success', data }))
+      .then((data) => setState({ status: 'success', data, error: null }))
       .catch((error) => {
         if (error.name !== 'AbortError') {
-          setState({ status: 'error', data: null })
+          setState({ status: 'error', data: null, error })
         }
       })
 
