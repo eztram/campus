@@ -11,8 +11,19 @@ export function asArray(value, keys = []) {
 export function transparencyOptions(value) {
   return asArray(value, ['services', 'options', 'items']).map((item) => ({
     label: item.label ?? item.title ?? item.name ?? item.slug,
-    slug: item.slug ?? item.id,
+    slug: transparencySlug(item),
   })).filter((item) => item.label && item.slug)
+}
+
+function transparencySlug(item) {
+  const slug = item.slug ?? item.id
+  const label = item.label ?? item.title ?? item.name
+
+  if (slug === 'contributions' || slug === 'aportes' || label?.toLowerCase() === 'aportes') {
+    return 'aportes'
+  }
+
+  return slug
 }
 
 export function contributionSheets(value) {

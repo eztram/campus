@@ -11,6 +11,12 @@ describe('API data normalization', () => {
       .toEqual([{ label: 'Aportes', slug: 'aportes' }])
   })
 
+  it('maps the API contributions slug to the public Spanish route', () => {
+    expect(transparencyOptions({
+      services: [{ name: 'Aportes', slug: 'contributions' }],
+    })).toEqual([{ label: 'Aportes', slug: 'aportes' }])
+  })
+
   it('normalizes wrapped contribution sheets', () => {
     expect(contributionSheets({ sheets: [{ name: 'Septiembre', id: 'septiembre' }] }))
       .toEqual([{ name: 'Septiembre', id: 'septiembre', title: 'Septiembre', slug: 'septiembre' }])
