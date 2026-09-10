@@ -66,7 +66,15 @@ h1 {
 }
 
 .home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
   align-items: center;
+  justify-items: center;
+}
+
+.home-actions .box-link:last-child {
+  grid-column: 1 / -1;
+  justify-self: center;
 }
 
 .box-link {
