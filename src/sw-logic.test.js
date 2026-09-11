@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest'
+import { notificationDetails, safeAppUrl, shouldHandleFetch } from '../public/sw-logic.js'
+
+describe('service worker notification routing', () => {
+  const origin = 'https://elo.seud.tv'
+
+  it('keeps assignment routes on ELO', () => {
+    expect(safeAppUrl('/asignaciones/assignment-id', origin)).toBe('https://elo.seud.tv/asignaciones/assignment-id')
+    expect(notificationDetails({
+      title: 'Física',
+      body: 'Taller de dinámica',
+      url: '/asignaciones/assignment-id',
+    }, origin)).toEqual({
+      title: 'Física',
+      body: 'Taller de dinámica',
+      url: 'https://elo.seud.tv/asignaciones/assignment-id',
+    })
+  })
+
+  it('does not open external notification URLs', () => {
+    expect(safeAppUrl('https://example.com/phishing', origin)).toBe('https://elo.seud.tv/')
+    expect(safeAppUrl('not a valid url%', origin)).toBe('https://elo.seud.tv/')
+  })
+
+  it('does not cache API, media, external or write requests', () => {
+    expect(shouldHandleFetch({ method: 'GET', url: `${origin}/assets/app.js` }, origin)).toBe(true)
+    expect(shouldHandleFetch({ method: 'GET', url: `${origin}/api/gallery` }, origin)).toBe(false)
+    expect(shouldHandleFetch({ method: 'GET', url: `${origin}/media/001.jpeg` }, origin)).toBe(false)
+    expect(shouldHandleFetch({ method: 'GET', url: 'https://api.eztram.co/elo/v1/public/assignments' }, origin)).toBe(false)
+    expect(shouldHandleFetch({ method: 'POST', url: `${origin}/` }, origin)).toBe(false)
+  })
+})

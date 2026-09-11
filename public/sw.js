@@ -1,0 +1,99 @@
+import { notificationDetails, safeAppUrl, shouldHandleFetch } from './sw-logic.js'
+
+const CACHE_NAME = 'elo-shell-v1'
+const SHELL_URLS = [
+  '/',
+  '/manifest.webmanifest',
+  '/icons/elo.svg',
+  '/icons/elo-192.png',
+  '/icons/elo-512.png',
+  '/icons/elo-maskable-512.png',
+]
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_URLS)))
+  self.skipWaiting()
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  )
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
+  if (event.data?.type === 'SET_BADGE') setBadge(event.data.count)
+})
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event
+  const url = new URL(request.url)
+  if (!shouldHandleFetch(request, self.location.origin)) return
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put('/', response.clone()))
+          return response
+        })
+        .catch(() => caches.match('/')),
+    )
+    return
+  }
+
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest') {
+    event.respondWith(
+      caches.match(request).then((cached) => cached ?? fetch(request).then((response) => {
+        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()))
+        return response
+      })),
+    )
+  }
+})
+
+self.addEventListener('push', (event) => {
+  let payload = {}
+  try {
+    payload = event.data?.json() ?? {}
+  } catch {
+    payload = { body: event.data?.text() ?? '' }
+  }
+
+  const { title, body, url } = notificationDetails(payload, self.location.origin)
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(title, {
+      body,
+      icon: '/icons/elo-192.png',
+      badge: '/icons/elo-192.png',
+      tag: typeof payload.tag === 'string' ? payload.tag : undefined,
+      data: { url },
+    }),
+    setBadge(payload.badge_count),
+  ]))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = safeAppUrl(event.notification.data?.url, self.location.origin)
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clients) => {
+      const exact = clients.find((client) => client.url === target)
+      if (exact) return exact.focus()
+      const existing = clients.find((client) => new URL(client.url).origin === self.location.origin)
+      if (existing) {
+        await existing.navigate(target)
+        return existing.focus()
+      }
+      return self.clients.openWindow(target)
+    }),
+  )
+})
+
+function setBadge(count) {
+  if (!Number.isFinite(count) || !('setAppBadge' in self.navigator)) return Promise.resolve()
+  return count > 0 ? self.navigator.setAppBadge(count) : self.navigator.clearAppBadge?.()
+}

@@ -15,6 +15,9 @@ import GalleryPage from './GalleryPage.jsx'
 import AssignmentDetailPage from './pages/AssignmentDetailPage.jsx'
 import AssignmentsPage from './pages/AssignmentsPage.jsx'
 import SchedulePage from './pages/SchedulePage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
+import InstallElo from './components/InstallElo.jsx'
+import NotificationTeaser from './components/NotificationTeaser.jsx'
 
 const FALLBACK_OPTIONS = [{ label: 'Aportes', slug: 'aportes' }]
 
@@ -64,6 +67,11 @@ function HomePage() {
         <MenuLink to="/transparencia">Transparencia</MenuLink>
         <MenuLink to="/galeria">Galería</MenuLink>
       </div>
+      <div className="home-secondary-actions">
+        <Link to="/notificaciones">Notificaciones</Link>
+        <InstallElo compact />
+      </div>
+      <NotificationTeaser />
     </main>
   )
 }
@@ -225,6 +233,7 @@ export default function App() {
       <Route path="/calendario" element={<Navigate to="/horario?view=month" replace />} />
       <Route path="/asignaciones" element={<AssignmentsPage />} />
       <Route path="/asignaciones/:id" element={<AssignmentDetailPage />} />
+      <Route path="/notificaciones" element={<NotificationsPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )

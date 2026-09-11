@@ -78,6 +78,41 @@ h1 {
   text-align: center;
 }
 
+.home-secondary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.9rem;
+}
+
+.install-control {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.install-control.compact {
+  display: inline-grid;
+}
+
+.install-control p {
+  max-width: 280px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.notification-teaser {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 0.9rem;
+}
+
 .box-link {
   display: inline-block;
   padding: 10px 14px;
@@ -598,6 +633,75 @@ input[type='date'] {
   margin-top: 42px;
 }
 
+.notification-page {
+  width: min(100%, 720px);
+}
+
+.notification-page > h1 {
+  text-transform: uppercase;
+}
+
+.notification-intro,
+.notification-message {
+  margin: 0 0 24px;
+}
+
+.notification-message {
+  line-height: 1.5;
+}
+
+.notification-options {
+  display: grid;
+  margin: 36px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.notification-options legend {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.notification-options label {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #000;
+  cursor: pointer;
+}
+
+.notification-options label:first-of-type {
+  border-top: 1px solid #000;
+}
+
+.notification-options input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #000;
+}
+
+.notification-options:disabled label {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.reminder-options label {
+  justify-content: flex-start;
+}
+
+.future-option {
+  margin-top: 34px;
+  font-size: 0.85rem;
+}
+
 .assignment-resources > h2 {
   margin: 0 0 18px;
   font-size: 1.1rem;
@@ -893,6 +997,10 @@ input[type='date'] {
 
   .home-actions {
     grid-template-columns: 160px;
+  }
+
+  .notification-teaser {
+    max-width: 240px;
   }
 
 }

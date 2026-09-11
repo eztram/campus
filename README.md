@@ -55,3 +55,23 @@ como redirección compatible hacia la vista mensual.
 
 En desarrollo, Vite utiliza un proxy local hacia esa API porque el CORS público
 está limitado al dominio de producción.
+
+## PWA y Web Push
+
+ELO incluye manifest, iconos y un Service Worker registrable desde `/sw.js`.
+El Service Worker conserva solamente el shell y los assets estáticos; no
+intercepta `/api`, `/media`, el proxy `/elo-api` ni peticiones a la API remota.
+
+La ruta `/notificaciones` usa este contrato público, sin login:
+
+- `GET /public/push/config`: devuelve `vapid_public_key`.
+- `POST /public/push/subscriptions`: registra `{ subscription, preferences }`
+  y devuelve `{ id, management_token }`.
+- `GET /public/push/subscriptions/:id`: devuelve las preferencias actuales.
+- `PATCH /public/push/subscriptions/:id`: actualiza `{ preferences }`.
+- `DELETE /public/push/subscriptions/:id`: elimina la suscripción.
+
+Las tres operaciones sobre `:id` envían el token recibido como
+`Authorization: Bearer <management_token>`. El navegador almacena solamente
+ese identificador y token de gestión; la clave VAPID privada nunca forma parte
+del frontend.
