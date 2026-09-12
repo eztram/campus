@@ -2,29 +2,59 @@ import { Link } from 'react-router-dom'
 import { formatDateTime, isOverdue, relativeDue } from './dates.js'
 import { TYPE_LABELS, URGENCY_LABELS, visualStatus } from './data.js'
 import { resourcesOf } from './resources.js'
+import { formatSecondsBeforeDue } from '../account/progress.js'
 
-export default function AssignmentCard({ assignment, showStatus = false }) {
+export default function AssignmentCard({
+  assignment,
+  showStatus = false,
+  personalProgress = null,
+  showProgress = false,
+  progressDisabled = false,
+  onToggleProgress,
+}) {
   const overdue = isOverdue(assignment)
   const urgency = URGENCY_LABELS[assignment.urgency_level] ?? assignment.urgency_level
   const resourceCount = resourcesOf(assignment).length || assignment.resource_count || assignment.resources_count || 0
+  const completed = personalProgress?.completed === true
+  const canMark = showProgress && (assignment.status === 'pending' || completed)
 
   return (
-    <Link className="assignment-card" to={`/asignaciones/${assignment.id}`}>
-      <p className="label">{assignment.subject?.name ?? TYPE_LABELS[assignment.type] ?? 'Asignación'}</p>
-      <h2>{assignment.title}</h2>
-      {assignment.description && <p className="assignment-excerpt">{assignment.description}</p>}
-      {assignment.due_at && (
-        <>
-          <time dateTime={assignment.due_at}>{formatDateTime(assignment.due_at)}</time>
-          <p>{relativeDue(assignment.due_at)}</p>
-        </>
-      )}
-      {assignment.estimated_minutes != null && <p>{assignment.estimated_minutes} min</p>}
-      {resourceCount > 0 && <p>{resourceCount} {resourceCount === 1 ? 'material' : 'materiales'}</p>}
-      <div className="assignment-labels">
-        {showStatus && <span className="text-tag">{visualStatus(assignment)}</span>}
-        {!overdue && urgency && <span className="text-tag">{urgency}</span>}
+    <article className="assignment-card">
+      <div className="assignment-card-layout">
+        {canMark && (
+          <input
+            className="progress-checkbox"
+            type="checkbox"
+            checked={completed}
+            disabled={progressDisabled}
+            aria-label={completed ? `Desmarcar ${assignment.title}` : `Marcar ${assignment.title} como realizada`}
+            onChange={() => onToggleProgress?.(assignment.id)}
+          />
+        )}
+        <Link className="assignment-card-link" to={`/asignaciones/${assignment.id}`}>
+          <p className="label">{assignment.subject?.name ?? TYPE_LABELS[assignment.type] ?? 'Asignación'}</p>
+          <h2>{assignment.title}</h2>
+          {assignment.description && <p className="assignment-excerpt">{assignment.description}</p>}
+          {assignment.due_at && (
+            <>
+              <time dateTime={assignment.due_at}>{formatDateTime(assignment.due_at)}</time>
+              <p>{relativeDue(assignment.due_at)}</p>
+            </>
+          )}
+          {assignment.estimated_minutes != null && <p>{assignment.estimated_minutes} min</p>}
+          {resourceCount > 0 && <p>{resourceCount} {resourceCount === 1 ? 'material' : 'materiales'}</p>}
+          {completed && (
+            <p className="personal-completion">
+              <strong>✓ Realizada</strong>
+              {Number.isFinite(personalProgress.seconds_before_due) && <span>{formatSecondsBeforeDue(personalProgress.seconds_before_due)} de la entrega</span>}
+            </p>
+          )}
+          <div className="assignment-labels">
+            {showStatus && <span className="text-tag">{visualStatus(assignment)}</span>}
+            {!overdue && urgency && <span className="text-tag">{urgency}</span>}
+          </div>
+        </Link>
       </div>
-    </Link>
+    </article>
   )
 }

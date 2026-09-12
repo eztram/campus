@@ -1,0 +1,171 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { formatDate, formatMonthGroup, monthGroup } from '../academic/dates.js'
+import { getAccountSummary, getCompletedAssignments } from '../account/api.js'
+import { useAccount } from '../account/AccountContext.jsx'
+import LoginButton from '../account/LoginButton.jsx'
+import { formatSecondsBeforeDue } from '../account/progress.js'
+
+function safeAvatar(user) {
+  const value = user?.avatar_url ?? user?.avatarUrl ?? user?.avatar ?? user?.picture ?? user?.photoURL
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value, window.location.origin)
+    return url.protocol === 'https:' || url.origin === window.location.origin ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+function Metric({ value, label }) {
+  if (!Number.isFinite(value)) return null
+  return <div className="account-metric"><strong>{value}</strong><span>{label}</span></div>
+}
+
+export default function AccountPage() {
+  const account = useAccount()
+  const [summary, setSummary] = useState(null)
+  const [history, setHistory] = useState({ items: [], pagination: null })
+  const [status, setStatus] = useState('loading')
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    document.title = 'Cuenta — ELO'
+    if (account.status !== 'authenticated') {
+      setSummary(null)
+      setHistory({ items: [], pagination: null })
+      setStatus(account.status === 'loading' ? 'loading' : 'idle')
+      return
+    }
+
+    const controller = new AbortController()
+    let active = true
+    setStatus('loading')
+    Promise.allSettled([
+      getAccountSummary(controller.signal),
+      getCompletedAssignments(1, 25, controller.signal),
+    ]).then(([summaryResult, historyResult]) => {
+      if (!active) return
+      const error = [summaryResult, historyResult].find((result) => result.status === 'rejected')?.reason
+      if (error?.status === 401) {
+        account.expireSession()
+        setMessage('Tu sesión terminó.')
+        setStatus('error')
+        return
+      }
+      if (summaryResult.status === 'fulfilled') setSummary(summaryResult.value)
+      if (historyResult.status === 'fulfilled') {
+        setHistory({ items: historyResult.value?.items ?? [], pagination: historyResult.value?.pagination ?? null })
+      }
+      setMessage(error ? 'Una parte de tu progreso no se pudo cargar.' : '')
+      setStatus('ready')
+    })
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [account.status, account.expireSession])
+
+  const groups = useMemo(() => history.items.reduce((result, item) => {
+    const key = monthGroup(item.completed_at)
+    result.set(key, [...(result.get(key) ?? []), item])
+    return result
+  }, new Map()), [history.items])
+
+  async function loadMore() {
+    const nextPage = (history.pagination?.page ?? 1) + 1
+    setStatus('loading-more')
+    try {
+      const result = await getCompletedAssignments(nextPage, 25)
+      setHistory((current) => ({
+        items: [...current.items, ...(result?.items ?? [])],
+        pagination: result?.pagination ?? current.pagination,
+      }))
+      setStatus('ready')
+    } catch (error) {
+      if (error.status === 401) account.expireSession()
+      setMessage(error.status === 401 ? 'Tu sesión terminó.' : 'No se pudo cargar más historial.')
+      setStatus('ready')
+    }
+  }
+
+  const user = account.user
+  const avatar = safeAvatar(user)
+
+  return (
+    <main className="page account-page">
+      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <h1>Cuenta</h1>
+
+      {account.status === 'loading' && <p>Cargando...</p>}
+      {account.status === 'guest' && (
+        <section className="account-guest">
+          <p>Inicia sesión con Google para guardar tu progreso entre dispositivos y consultar tu historial.</p>
+          <p>ELO funciona sin cuenta.</p>
+          <LoginButton />
+        </section>
+      )}
+
+      {account.status === 'authenticated' && (
+        <>
+          <section className="account-identity">
+            {avatar && <img src={avatar} alt="" referrerPolicy="no-referrer" />}
+            <div>
+              <strong>{user?.name ?? user?.display_name ?? user?.displayName ?? 'Estudiante'}</strong>
+              {user?.email && <span>{user.email}</span>}
+            </div>
+            <button type="button" className="simple-button" onClick={account.logout}>Cerrar sesión</button>
+          </section>
+
+          {status === 'loading' && <p>Cargando progreso...</p>}
+          {message && <p role="status">{message}</p>}
+          {summary && (
+            <section className="account-section">
+              <h2>Progreso</h2>
+              <div className="account-metrics">
+                <Metric value={summary.completed_total} label="Realizadas" />
+                <Metric value={summary.completed_on_time} label="A tiempo" />
+                <Metric value={summary.completed_late} label="Después de la entrega" />
+                {Number.isFinite(summary.average_seconds_before_due) && (
+                  <div className="account-metric">
+                    <strong>{formatSecondsBeforeDue(summary.average_seconds_before_due)}</strong>
+                    <span>Promedio respecto a la entrega</span>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {status !== 'loading' && (
+            <section className="account-section">
+              <h2>Tareas realizadas</h2>
+              {!history.items.length && <p>Sin tareas realizadas todavía.</p>}
+              {[...groups].map(([month, items]) => (
+                <section className="completed-history-group" key={month}>
+                  <h3>{formatMonthGroup(month)}</h3>
+                  <div className="completed-history-list">
+                    {items.map((item) => (
+                      <Link className="completed-history-item" to={`/asignaciones/${item.assignment_id}`} key={`${item.assignment_id}-${item.completed_at}`}>
+                        <div>
+                          <span className="label">{item.subject ?? item.subject_short_name ?? 'Asignación'}</span>
+                          <strong>{item.title}</strong>
+                        </div>
+                        <div>
+                          <time dateTime={item.completed_at}>{formatDate(item.completed_at)}</time>
+                          <span>✓ {formatSecondsBeforeDue(item.seconds_before_due)}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
+              {(history.pagination?.page ?? 1) < (history.pagination?.pages ?? 1) && (
+                <button type="button" className="simple-button" disabled={status === 'loading-more'} onClick={loadMore}>Cargar más</button>
+              )}
+            </section>
+          )}
+        </>
+      )}
+    </main>
+  )
+}

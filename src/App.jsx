@@ -18,6 +18,7 @@ import SchedulePage from './pages/SchedulePage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
 import InstallElo from './components/InstallElo.jsx'
 import NotificationTeaser from './components/NotificationTeaser.jsx'
+import AccountPage from './pages/AccountPage.jsx'
 
 const FALLBACK_OPTIONS = [{ label: 'Aportes', slug: 'aportes' }]
 
@@ -69,6 +70,7 @@ function HomePage() {
       </div>
       <div className="home-secondary-actions">
         <Link to="/notificaciones">Notificaciones</Link>
+        <Link to="/cuenta">Cuenta</Link>
         <InstallElo compact />
       </div>
       <NotificationTeaser />
@@ -234,6 +236,7 @@ export default function App() {
       <Route path="/asignaciones" element={<AssignmentsPage />} />
       <Route path="/asignaciones/:id" element={<AssignmentDetailPage />} />
       <Route path="/notificaciones" element={<NotificationsPage />} />
+      <Route path="/cuenta" element={<AccountPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )

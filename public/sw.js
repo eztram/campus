@@ -1,6 +1,6 @@
 import { notificationDetails, safeAppUrl, shouldHandleFetch } from './sw-logic.js'
 
-const CACHE_NAME = 'elo-shell-v1'
+const CACHE_NAME = 'elo-shell-v2'
 const SHELL_URLS = [
   '/',
   '/manifest.webmanifest',

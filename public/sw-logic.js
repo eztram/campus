@@ -22,5 +22,5 @@ export function shouldHandleFetch(request, origin) {
   if (request.method !== 'GET') return false
   const url = new URL(request.url)
   if (url.origin !== origin) return false
-  return !['/api/', '/media/', '/elo-api/'].some((prefix) => url.pathname.startsWith(prefix))
+  return !['/api/', '/auth/', '/media/', '/elo-api/'].some((prefix) => url.pathname.startsWith(prefix))
 }

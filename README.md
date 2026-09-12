@@ -75,3 +75,22 @@ Las tres operaciones sobre `:id` envían el token recibido como
 `Authorization: Bearer <management_token>`. El navegador almacena solamente
 ese identificador y token de gestión; la clave VAPID privada nunca forma parte
 del frontend.
+
+## Cuentas opcionales
+
+Las cuentas de estudiantes utilizan exclusivamente el BFF first-party de ELO.
+Todas las peticiones privadas incluyen la cookie de sesión con
+`credentials: include` y usan `cache: no-store`:
+
+- `GET /api/account/me`
+- `GET /api/account/assignments/progress?ids=...`
+- `POST /api/account/assignments/:id/complete`
+- `DELETE /api/account/assignments/:id/complete`
+- `GET /api/account/assignments/completed?page=...&limit=...`
+- `GET /api/account/summary`
+- `POST /auth/logout`
+
+El login navega a `/auth/login?returnTo=...`. OAuth, el handoff y la cookie
+HttpOnly se gestionan en el BFF; el frontend no recibe ni persiste tokens de
+Google o de sesión. El progreso personal se combina solamente en memoria con
+las asignaciones públicas.

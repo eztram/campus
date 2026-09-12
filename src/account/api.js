@@ -1,0 +1,77 @@
+export class AccountApiError extends Error {
+  constructor(message, status, code) {
+    super(message)
+    this.name = 'AccountApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+export async function accountFetch(path, options = {}) {
+  const headers = { Accept: 'application/json', ...options.headers }
+  const response = await fetch(path, {
+    ...options,
+    headers,
+    credentials: 'include',
+    cache: 'no-store',
+  })
+
+  const text = await response.text()
+  let body = null
+  try {
+    body = text ? JSON.parse(text) : null
+  } catch {
+    body = null
+  }
+
+  if (!response.ok || body?.ok === false) {
+    throw new AccountApiError('Account request failed', response.status, body?.error)
+  }
+  return body?.data ?? body
+}
+
+export function getCurrentAccount(signal) {
+  return accountFetch('/api/account/me', { signal })
+}
+
+export function getAssignmentProgress(ids, signal) {
+  if (!ids.length) return Promise.resolve([])
+  return accountFetch(`/api/account/assignments/progress?ids=${encodeURIComponent(ids.join(','))}`, { signal })
+}
+
+export function completeAssignment(id, signal) {
+  return accountFetch(`/api/account/assignments/${encodeURIComponent(id)}/complete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+    signal,
+  })
+}
+
+export function uncompleteAssignment(id, signal) {
+  return accountFetch(`/api/account/assignments/${encodeURIComponent(id)}/complete`, {
+    method: 'DELETE',
+    signal,
+  })
+}
+
+export function getAccountSummary(signal) {
+  return accountFetch('/api/account/summary', { signal })
+}
+
+export function getCompletedAssignments(page = 1, limit = 25, signal) {
+  return accountFetch(`/api/account/assignments/completed?page=${page}&limit=${limit}`, { signal })
+}
+
+export function logoutAccount(signal) {
+  return accountFetch('/auth/logout', { method: 'POST', signal })
+}
+
+export function loginHref(locationObject = window.location) {
+  const returnTo = `${locationObject.pathname}${locationObject.search}`
+  return `/auth/login?returnTo=${encodeURIComponent(returnTo)}`
+}
+
+export function beginGoogleLogin(locationObject = window.location) {
+  locationObject.assign(loginHref(locationObject))
+}

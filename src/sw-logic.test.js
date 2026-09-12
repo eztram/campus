@@ -25,6 +25,7 @@ describe('service worker notification routing', () => {
   it('does not cache API, media, external or write requests', () => {
     expect(shouldHandleFetch({ method: 'GET', url: `${origin}/assets/app.js` }, origin)).toBe(true)
     expect(shouldHandleFetch({ method: 'GET', url: `${origin}/api/gallery` }, origin)).toBe(false)
+    expect(shouldHandleFetch({ method: 'GET', url: `${origin}/auth/login?returnTo=%2Fcuenta` }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'GET', url: `${origin}/media/001.jpeg` }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'GET', url: 'https://api.eztram.co/elo/v1/public/assignments' }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'POST', url: `${origin}/` }, origin)).toBe(false)

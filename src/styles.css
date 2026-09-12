@@ -1098,3 +1098,257 @@ input[type='date'] {
     grid-template-columns: 1fr;
   }
 }
+
+.assignment-card-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.assignment-card-layout > .assignment-card-link:first-child {
+  grid-column: 1 / -1;
+}
+
+.assignment-card-link {
+  display: block;
+  min-width: 0;
+  color: #000;
+  text-decoration: none;
+}
+
+.progress-checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 11px 0 0;
+  border-radius: 0;
+  accent-color: #000;
+  cursor: pointer;
+}
+
+.progress-checkbox:disabled {
+  cursor: wait;
+}
+
+.personal-completion {
+  display: grid;
+  gap: 3px;
+  margin-top: 14px !important;
+}
+
+.personal-completion span {
+  font-size: 0.85rem;
+}
+
+.detail-progress {
+  max-width: 720px;
+  margin: 24px 0 32px;
+  padding: 16px;
+  border: 1px solid #000;
+}
+
+.detail-progress > label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-progress .progress-checkbox {
+  margin: 0;
+}
+
+.detail-personal-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 18px;
+  border-top: 1px solid #000;
+  border-left: 1px solid #000;
+}
+
+.detail-personal-fields > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 14px;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.account-prompt {
+  position: relative;
+  max-width: 620px;
+  margin: 0 0 24px;
+  padding: 16px 52px 16px 16px;
+  border: 1px solid #000;
+}
+
+.google-login-button {
+  gap: 9px;
+}
+
+.google-login-button img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.account-prompt p {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.account-prompt-note {
+  font-size: 0.85rem;
+}
+
+.account-prompt-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  min-height: 34px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+}
+
+.account-inline-message {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.account-inline-message p {
+  margin: 0;
+}
+
+.account-page {
+  width: min(100%, 820px);
+}
+
+.account-page > h1,
+.account-section > h2 {
+  text-transform: uppercase;
+}
+
+.account-guest {
+  max-width: 560px;
+  line-height: 1.5;
+}
+
+.account-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 0 24px;
+  border-bottom: 1px solid #000;
+}
+
+.account-identity img {
+  width: 64px;
+  height: 64px;
+  border: 1px solid #000;
+  object-fit: cover;
+}
+
+.account-identity div {
+  display: grid;
+  min-width: 180px;
+  flex: 1;
+  gap: 4px;
+}
+
+.account-identity span {
+  overflow-wrap: anywhere;
+}
+
+.account-section {
+  margin-top: 42px;
+}
+
+.account-section > h2 {
+  margin: 0 0 18px;
+  font-size: 1.1rem;
+}
+
+.account-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid #000;
+  border-left: 1px solid #000;
+}
+
+.account-metric {
+  display: grid;
+  min-height: 110px;
+  align-content: center;
+  gap: 6px;
+  padding: 16px;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.account-metric strong {
+  font-size: 1.5rem;
+}
+
+.completed-history-group {
+  margin-top: 28px;
+}
+
+.completed-history-group > h3 {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.completed-history-list {
+  border-top: 1px solid #000;
+}
+
+.completed-history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid #000;
+  color: #000;
+  text-decoration: none;
+}
+
+.completed-history-item > div {
+  display: grid;
+  gap: 5px;
+}
+
+.completed-history-item > div:last-child {
+  text-align: right;
+}
+
+.completed-history-item:hover strong,
+.completed-history-item:focus-visible strong {
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .detail-personal-fields,
+  .account-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .completed-history-item {
+    grid-template-columns: 1fr;
+  }
+
+  .completed-history-item > div:last-child {
+    text-align: left;
+  }
+}
