@@ -10,8 +10,8 @@ import {
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('public academic API', () => {
-  it('uses the configured public GET endpoints without permanent cache', async () => {
+describe('authenticated academic API', () => {
+  it('uses the same-origin academic BFF without permanent cache', async () => {
     const fetch = vi.fn().mockImplementation(() => Promise.resolve(
       new Response(JSON.stringify({ ok: true, data: [] }), {
         status: 200,
@@ -28,15 +28,16 @@ describe('public academic API', () => {
     await getSubjects()
 
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      'https://api.eztram.co/elo/v1/public/now',
-      'https://api.eztram.co/elo/v1/public/calendar?from=2026-09-10&to=2026-09-17',
-      'https://api.eztram.co/elo/v1/public/schedule?date=2026-09-10',
-      'https://api.eztram.co/elo/v1/public/assignments?subject=math&type=exam&status=pending',
-      'https://api.eztram.co/elo/v1/public/assignments/assignment%2Fid',
-      'https://api.eztram.co/elo/v1/public/subjects',
+      '/api/academic/now',
+      '/api/academic/calendar?from=2026-09-10&to=2026-09-17',
+      '/api/academic/schedule?date=2026-09-10',
+      '/api/academic/assignments?subject=math&type=exam&status=pending',
+      '/api/academic/assignments/assignment%2Fid',
+      '/api/academic/subjects',
     ])
     fetch.mock.calls.forEach(([, options]) => {
       expect(options.cache).toBe('no-store')
+      expect(options.credentials).toBe('include')
       expect(options.method).toBeUndefined()
     })
   })

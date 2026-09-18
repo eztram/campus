@@ -12,7 +12,7 @@ import {
 
 function context({ method = 'GET', path, bucket, cursor = '' } = {}) {
   return {
-    request: new Request(`https://elo.seud.tv/api/gallery${cursor}`, { method }),
+    request: new Request(`https://elo.eztram.co/api/gallery${cursor}`, { method }),
     params: { path },
     env: { ELO_BUCKET: bucket },
   }
@@ -94,7 +94,7 @@ describe('media delivery', () => {
     const head = vi.fn().mockResolvedValue(imageObject('image/jpeg'))
     const response = await handleMediaRequest({
       ...context({ path: ['photo.jpg'], bucket: { head } }),
-      request: new Request('https://elo.seud.tv/media/photo.jpg', { method: 'HEAD' }),
+      request: new Request('https://elo.eztram.co/media/photo.jpg', { method: 'HEAD' }),
     })
 
     expect(head).toHaveBeenCalledWith('gallery/photo.jpg')
@@ -106,7 +106,7 @@ describe('media delivery', () => {
     const get = vi.fn()
     const response = await handleMediaRequest({
       ...context({ path: ['photo.jpg'], bucket: { get } }),
-      request: new Request('https://elo.seud.tv/media/photo.jpg', { method: 'POST' }),
+      request: new Request('https://elo.eztram.co/media/photo.jpg', { method: 'POST' }),
     })
 
     expect(response.status).toBe(405)

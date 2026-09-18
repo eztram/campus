@@ -1,6 +1,6 @@
 import { notificationDetails, safeAppUrl, shouldHandleFetch } from './sw-logic.js'
 
-const CACHE_NAME = 'elo-shell-v2'
+const CACHE_NAME = 'elo-shell-v3'
 const SHELL_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -36,8 +36,12 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put('/', response.clone()))
+        .then(async (response) => {
+          const cacheResponse = response.ok ? response.clone() : null
+          if (cacheResponse) {
+            const cache = await caches.open(CACHE_NAME)
+            await cache.put('/', cacheResponse)
+          }
           return response
         })
         .catch(() => caches.match('/')),
@@ -47,8 +51,12 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest') {
     event.respondWith(
-      caches.match(request).then((cached) => cached ?? fetch(request).then((response) => {
-        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()))
+      caches.match(request).then((cached) => cached ?? fetch(request).then(async (response) => {
+        const cacheResponse = response.ok ? response.clone() : null
+        if (cacheResponse) {
+          const cache = await caches.open(CACHE_NAME)
+          await cache.put(request, cacheResponse)
+        }
         return response
       })),
     )

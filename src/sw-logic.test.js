@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { notificationDetails, safeAppUrl, shouldHandleFetch } from '../public/sw-logic.js'
 
 describe('service worker notification routing', () => {
-  const origin = 'https://elo.seud.tv'
+  const origin = 'https://elo.eztram.co'
 
   it('keeps assignment routes on ELO', () => {
-    expect(safeAppUrl('/asignaciones/assignment-id', origin)).toBe('https://elo.seud.tv/asignaciones/assignment-id')
+    expect(safeAppUrl('/asignaciones/assignment-id', origin)).toBe('https://elo.eztram.co/asignaciones/assignment-id')
     expect(notificationDetails({
       title: 'Física',
       body: 'Taller de dinámica',
@@ -13,13 +13,13 @@ describe('service worker notification routing', () => {
     }, origin)).toEqual({
       title: 'Física',
       body: 'Taller de dinámica',
-      url: 'https://elo.seud.tv/asignaciones/assignment-id',
+      url: 'https://elo.eztram.co/asignaciones/assignment-id',
     })
   })
 
   it('does not open external notification URLs', () => {
-    expect(safeAppUrl('https://example.com/phishing', origin)).toBe('https://elo.seud.tv/')
-    expect(safeAppUrl('not a valid url%', origin)).toBe('https://elo.seud.tv/')
+    expect(safeAppUrl('https://example.com/phishing', origin)).toBe('https://elo.eztram.co/')
+    expect(safeAppUrl('not a valid url%', origin)).toBe('https://elo.eztram.co/')
   })
 
   it('does not cache API, media, external or write requests', () => {

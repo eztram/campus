@@ -1,4 +1,4 @@
-import { API_URL } from './config.js'
+import { ACADEMIC_API_URL, API_URL } from './config.js'
 
 async function request(path, signal) {
   const response = await fetch(`${API_URL}${path}`, {
@@ -15,6 +15,27 @@ async function request(path, signal) {
 
   const body = await response.json()
   if (body?.ok === false) throw new Error('Request failed')
+
+  return body?.data ?? body
+}
+
+async function academicRequest(path, signal) {
+  const response = await fetch(`${ACADEMIC_API_URL}${path}`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'include',
+    cache: 'no-store',
+    signal,
+  })
+
+  const body = await response.json().catch(() => null)
+  if (!response.ok || body?.ok === false) {
+    if (response.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('elo:session-expired'))
+    }
+    const error = new Error('Academic request failed')
+    error.status = response.status
+    throw error
+  }
 
   return body?.data ?? body
 }
@@ -71,27 +92,27 @@ function queryString(parameters) {
 }
 
 export function getAcademicNow(signal) {
-  return request('/public/now', signal)
+  return academicRequest('/now', signal)
 }
 
 export function getCalendar({ from, to }, signal) {
-  return request(`/public/calendar${queryString({ from, to })}`, signal)
+  return academicRequest(`/calendar${queryString({ from, to })}`, signal)
 }
 
 export function getSchedule(date, signal) {
-  return request(`/public/schedule${queryString({ date })}`, signal)
+  return academicRequest(`/schedule${queryString({ date })}`, signal)
 }
 
 export function getAssignments(filters, signal) {
-  return request(`/public/assignments${queryString(filters)}`, signal)
+  return academicRequest(`/assignments${queryString(filters)}`, signal)
 }
 
 export function getAssignment(id, signal) {
-  return request(`/public/assignments/${encodeURIComponent(id)}`, signal)
+  return academicRequest(`/assignments/${encodeURIComponent(id)}`, signal)
 }
 
 export function getSubjects(signal) {
-  return request('/public/subjects', signal)
+  return academicRequest('/subjects', signal)
 }
 
 export function getPushConfiguration(signal) {

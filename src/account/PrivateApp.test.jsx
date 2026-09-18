@@ -8,7 +8,7 @@ vi.mock('./AccountContext.jsx', () => ({ useAccount: vi.fn() }))
 describe('private application guard', () => {
   beforeEach(() => {
     vi.stubGlobal('window', {
-      location: { search: '', pathname: '/', href: 'https://elo.seud.tv/', assign: vi.fn() },
+      location: { search: '', pathname: '/', href: 'https://elo.eztram.co/', assign: vi.fn() },
       history: { replaceState: vi.fn() },
     })
   })
