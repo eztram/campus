@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { getAcademicNow, getAssignments, getCalendar, getSchedule } from '../api.js'
-import { arrayData, calendarActivities, isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
-import { addDays, dateKey, dateKeyFromInstant, ELO_TIME_ZONE, formatDateTime, timestamp } from '../academic/dates.js'
+import { arrayData, calendarActivities, isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS, upcomingAssignments } from '../academic/data.js'
+import { addDays, dateKey, dateKeyFromInstant, ELO_TIME_ZONE, formatDateTime } from '../academic/dates.js'
 import NowSummary from '../academic/NowSummary.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
 import { useMinuteNow } from '../academic/useMinuteNow.js'
@@ -41,8 +41,8 @@ export default function HomePage() {
   )
   const assignments = assignmentsRequest.status === 'success' ? arrayData(assignmentsRequest.data) : []
   const progress = useAssignmentProgress(assignments.map((assignment) => assignment.id))
-  const pending = assignments.filter((assignment) => assignment.status === 'pending' && !progress.progress.get(assignment.id)?.completed)
-    .sort((left, right) => (timestamp(left.due_at) ?? Number.MAX_SAFE_INTEGER) - (timestamp(right.due_at) ?? Number.MAX_SAFE_INTEGER))
+  const pending = upcomingAssignments(assignments, now)
+    .filter((assignment) => !progress.progress.get(assignment.id)?.completed)
   const tomorrow = addDays(today, 1)
   const dueTomorrow = pending.filter((assignment) => dateKeyFromInstant(assignment.due_at) === tomorrow).length
   const institutional = calendarRequest.status === 'success'

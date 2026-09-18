@@ -4,16 +4,26 @@ import { ArrowLeft } from 'lucide-react'
 import { getAssignments, getSubjects } from '../api.js'
 import AssignmentCard from '../academic/AssignmentCard.jsx'
 import { formatMonthGroup, monthGroup } from '../academic/dates.js'
-import { arrayData, STATUS_LABELS, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
+import { arrayData, STATUS_LABELS, subjectForFilter, subjectSlug, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
 import { personalAssignments } from '../account/progress.js'
 import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
 
 const VIEWS = new Set(['pending', 'overdue', 'completed', 'history'])
 
-function AssignmentFilters({ parameters, onApply }) {
-  const subjects = useRequest(getSubjects, [])
+export function assignmentViewUrl(view, subjectFilter = '', selectedSubject = null) {
+  const next = new URLSearchParams({ view })
+  if (subjectFilter) next.set('subject', selectedSubject ? subjectSlug(selectedSubject) : subjectFilter)
+  return `/asignaciones?${next.toString()}`
+}
 
+function readableSubjectFilter(value) {
+  if (!value || /^[0-9a-f-]{36}$/i.test(value)) return 'Cargando materia…'
+  const label = value.replace(/-/g, ' ')
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+function AssignmentFilters({ parameters, onApply, subjects }) {
   function submit(event) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -27,8 +37,8 @@ function AssignmentFilters({ parameters, onApply }) {
         <label>Materia
           <select name="subject" defaultValue={parameters.get('subject') ?? ''}>
             <option value="">Todas</option>
-            {subjects.status === 'success' && arrayData(subjects.data).map((subject) => (
-              <option key={subject.id} value={subject.id}>{subjectVisualName(subject)}</option>
+            {subjects.map((subject) => (
+              <option key={subject.id} value={subjectSlug(subject)}>{subjectVisualName(subject)}</option>
             ))}
           </select>
         </label>
@@ -93,20 +103,39 @@ export default function AssignmentsPage() {
   const [parameters, setParameters] = useSearchParams()
   const requestedView = parameters.get('view') ?? 'pending'
   const view = VIEWS.has(requestedView) ? requestedView : 'pending'
-  const filterKey = ['subject', 'status', 'type', 'from', 'to'].map((key) => `${key}=${parameters.get(key) ?? ''}`).join('&')
+  const subjectFilter = parameters.get('subject') ?? ''
+  const subjectsRequest = useRequest(getSubjects, [])
+  const subjects = subjectsRequest.status === 'success' ? arrayData(subjectsRequest.data) : []
+  const selectedSubject = subjectForFilter(subjects, subjectFilter)
+  const resolvedSubjectId = selectedSubject?.id ?? (/^[0-9a-f-]{36}$/i.test(subjectFilter) ? subjectFilter : '')
+  const filterKey = ['status', 'type', 'from', 'to'].map((key) => `${key}=${parameters.get(key) ?? ''}`).join('&')
+  const requestKey = `${filterKey}&subject=${resolvedSubjectId}&subjects=${subjectsRequest.status}`
   const filters = useMemo(() => Object.fromEntries(
-    ['subject', 'status', 'type', 'from', 'to'].map((key) => [key, parameters.get(key) ?? '']),
+    ['status', 'type', 'from', 'to'].map((key) => [key, parameters.get(key) ?? '']),
   ), [filterKey])
-  const request = useRequest((signal) => getAssignments(filters, signal), [filterKey])
+  const request = useRequest((signal) => {
+    if (subjectFilter && !resolvedSubjectId) return Promise.resolve([])
+    return getAssignments({ ...filters, subject: resolvedSubjectId }, signal)
+  }, [requestKey])
   const publicAssignments = request.status === 'success' ? arrayData(request.data) : []
   const progressState = useAssignmentProgress(publicAssignments.map((assignment) => assignment.id))
   const assignments = personalAssignments(publicAssignments, view, progressState.progress, new Date(), true)
-  const subjectFilter = parameters.get('subject')
+
+  useEffect(() => {
+    if (!selectedSubject || subjectFilter !== selectedSubject.id) return
+    const next = new URLSearchParams(parameters)
+    next.set('subject', subjectSlug(selectedSubject))
+    setParameters(next, { replace: true })
+  }, [parameters, selectedSubject, setParameters, subjectFilter])
 
   function applyFilters(values) {
     const next = new URLSearchParams({ view: 'history' })
     Object.entries(values).forEach(([key, value]) => { if (value) next.set(key, value) })
     setParameters(next)
+  }
+
+  function viewUrl(nextView) {
+    return assignmentViewUrl(nextView, subjectFilter, selectedSubject)
   }
 
   const emptyMessage = view === 'pending'
@@ -133,20 +162,20 @@ export default function AssignmentsPage() {
       <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Asignaciones</h1>
       <nav className="assignment-tabs" aria-label="Vistas de asignaciones">
-        <Link className={view === 'pending' ? 'selected' : ''} to="/asignaciones?view=pending">Pendientes</Link>
-        <Link className={view === 'overdue' ? 'selected' : ''} to="/asignaciones?view=overdue">Vencidas</Link>
-        <Link className={view === 'completed' ? 'selected' : ''} to="/asignaciones?view=completed">Realizadas</Link>
-        <Link className={view === 'history' ? 'selected' : ''} to="/asignaciones?view=history">Historial</Link>
+        <Link className={view === 'pending' ? 'selected' : ''} to={viewUrl('pending')}>Pendientes</Link>
+        <Link className={view === 'overdue' ? 'selected' : ''} to={viewUrl('overdue')}>Vencidas</Link>
+        <Link className={view === 'completed' ? 'selected' : ''} to={viewUrl('completed')}>Realizadas</Link>
+        <Link className={view === 'history' ? 'selected' : ''} to={viewUrl('history')}>Historial</Link>
       </nav>
 
       {subjectFilter && (
         <div className="active-subject-filter" role="status">
-          <span>Mostrando asignaciones de la materia seleccionada.</span>
+          <span><small>Materia</small><strong>{selectedSubject ? subjectVisualName(selectedSubject) : readableSubjectFilter(subjectFilter)}</strong></span>
           <Link to={`/asignaciones?view=${view}`}>Quitar filtro</Link>
         </div>
       )}
 
-      {view === 'history' && <AssignmentFilters parameters={parameters} onApply={applyFilters} />}
+      {view === 'history' && <AssignmentFilters parameters={parameters} onApply={applyFilters} subjects={subjects} />}
       {progressState.message && (
         <div className="account-inline-message" role="status">
           <p>{progressState.message}</p>

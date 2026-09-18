@@ -48,8 +48,39 @@ function cleanText(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
+function firstText(...values) {
+  for (const value of values) {
+    const cleaned = cleanText(value)
+    if (cleaned) return cleaned
+  }
+  return ''
+}
+
 export function normalizeScheduleItem(item) {
   const subject = item?.subject ?? {}
+  const period = item?.period ?? item?.time ?? item?.slot ?? {}
+  const startsAt = firstText(
+    item?.starts_at,
+    item?.start_time,
+    item?.start_at,
+    item?.startsAt,
+    item?.startTime,
+    item?.start,
+    period?.starts_at,
+    period?.start_time,
+    period?.start,
+  )
+  const endsAt = firstText(
+    item?.ends_at,
+    item?.end_time,
+    item?.end_at,
+    item?.endsAt,
+    item?.endTime,
+    item?.end,
+    period?.ends_at,
+    period?.end_time,
+    period?.end,
+  )
   const category = cleanText(item?.category ?? subject.category)
   const detail = cleanText(item?.detail ?? subject.detail)
   const displayName = cleanText(item?.display_name ?? item?.displayName ?? subject.display_name ?? subject.displayName)
@@ -64,6 +95,8 @@ export function normalizeScheduleItem(item) {
 
   return {
     ...item,
+    starts_at: startsAt,
+    ends_at: endsAt,
     visualTitle: title,
     visualDetail: normalizedDetail,
     visualKey: [title, normalizedDetail, item?.classroom ?? item?.location ?? '', item?.status ?? ''].join('|').toLocaleLowerCase('es'),
@@ -75,6 +108,22 @@ export function subjectVisualName(subject) {
   return normalized.visualDetail
     ? `${normalized.visualTitle} · ${normalized.visualDetail}`
     : normalized.visualTitle
+}
+
+export function subjectSlug(subject) {
+  const source = cleanText(subject?.slug) || subjectVisualName(subject)
+  return source
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export function subjectForFilter(subjects, value) {
+  const requested = cleanText(value)
+  if (!requested) return null
+  return arrayData(subjects).find((subject) => subject.id === requested || subjectSlug(subject) === requested) ?? null
 }
 
 export function groupConsecutiveSchedule(value) {
@@ -95,10 +144,11 @@ export function groupConsecutiveSchedule(value) {
 }
 
 export function scheduleTemporalState(item, selectedDate, now = new Date()) {
+  const normalized = item?.starts_at || item?.ends_at ? item : normalizeScheduleItem(item)
   const current = new Date(now).getTime()
-  const start = schoolTimeInstant(selectedDate, item?.starts_at)?.getTime()
-  const end = schoolTimeInstant(selectedDate, item?.ends_at)?.getTime()
-  if (!Number.isFinite(current) || !Number.isFinite(start)) return 'future'
+  const start = schoolTimeInstant(selectedDate, normalized.starts_at)?.getTime()
+  const end = schoolTimeInstant(selectedDate, normalized.ends_at)?.getTime()
+  if (!Number.isFinite(current) || !Number.isFinite(start)) return 'unknown'
   if (Number.isFinite(end) && current >= end) return 'past'
   if (current >= start && (!Number.isFinite(end) || current < end)) return 'current'
   return 'future'
@@ -175,6 +225,16 @@ export function filteredAssignments(assignments, view, now = new Date()) {
     const second = timestamp(right.due_at) ?? Number.MAX_SAFE_INTEGER
     return view === 'history' ? second - first : first - second
   })
+}
+
+export function upcomingAssignments(assignments, now = new Date()) {
+  const current = new Date(now).getTime()
+  return arrayData(assignments)
+    .filter((assignment) => {
+      const due = timestamp(assignment?.due_at)
+      return assignment?.status === 'pending' && due !== null && due > current
+    })
+    .sort((left, right) => timestamp(left.due_at) - timestamp(right.due_at))
 }
 
 export function visualStatus(assignment, now = new Date()) {

@@ -33,7 +33,7 @@ describe('effective schedule list', () => {
         <ScheduleList schedule={schedule.slice(0, 1)} date="2026-09-18" now={new Date('2026-09-18T12:00:00.000Z')} />
       </MemoryRouter>,
     )
-    expect(html).toContain('href="/asignaciones?subject=math"')
+    expect(html).toContain('href="/asignaciones?subject=matematica"')
   })
 
   it('repeats the full range and does not link pauses', () => {
@@ -51,5 +51,21 @@ describe('effective schedule list', () => {
     expect(html).toContain('09:30 – 09:50')
     expect(html).toContain('schedule-pause')
     expect(html).not.toContain('/asignaciones?subject=')
+  })
+
+  it('renders the real start_time/end_time API shape and marks it past', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ScheduleList schedule={[{
+          id: 'civic',
+          start_time: '07:40:00',
+          end_time: '08:00:00',
+          display_name: 'Acto Cívico',
+        }]} date="2026-09-18" now={new Date('2026-09-18T20:10:00.000Z')} />
+      </MemoryRouter>,
+    )
+    expect(html).toContain('07:40 – 08:00')
+    expect(html).toContain('temporal-past')
+    expect(html).not.toContain('Próxima')
   })
 })

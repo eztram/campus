@@ -18,6 +18,9 @@ import {
   normalizeScheduleItem,
   scheduleItems,
   scheduleTemporalState,
+  subjectForFilter,
+  subjectSlug,
+  upcomingAssignments,
   visualStatus,
 } from './data.js'
 
@@ -66,6 +69,17 @@ describe('academic data', () => {
     expect(visualStatus(assignments[1], now)).toBe('Vencida')
   })
 
+  it('only includes genuinely future pending assignments in upcoming lists', () => {
+    expect(upcomingAssignments([
+      { id: 'sep-14', status: 'pending', due_at: '2026-09-14T17:30:00.000Z' },
+      { id: 'sep-15', status: 'pending', due_at: '2026-09-15T12:45:00.000Z' },
+      { id: 'later-today', status: 'pending', due_at: '2026-09-18T23:00:00.000Z' },
+      { id: 'tomorrow', status: 'pending', due_at: '2026-09-19T12:00:00.000Z' },
+      { id: 'completed', status: 'completed', due_at: '2026-09-20T12:00:00.000Z' },
+      { id: 'missing-date', status: 'pending', due_at: null },
+    ], new Date('2026-09-18T22:00:00.000Z')).map(({ id }) => id)).toEqual(['later-today', 'tomorrow'])
+  })
+
   it('normalizes the real public calendar assignment wrapper', () => {
     const source = { id: 'a1', title: 'Examen', type: 'exam' }
     expect(calendarActivities([{
@@ -96,6 +110,21 @@ describe('academic data', () => {
     expect(groups[0]).toMatchObject({ starts_at: '14:20', ends_at: '16:00', visualTitle: 'Taller', visualDetail: 'Montaje' })
   })
 
+  it('maps the production schedule time aliases to the canonical fields', () => {
+    expect(normalizeScheduleItem({
+      start_time: '07:40:00',
+      end_time: '08:00:00',
+      display_name: 'Acto Cívico',
+    })).toMatchObject({
+      starts_at: '07:40:00',
+      ends_at: '08:00:00',
+    })
+    expect(normalizeScheduleItem({
+      period: { start: '08:00', end: '08:45' },
+      display_name: 'Matemática',
+    })).toMatchObject({ starts_at: '08:00', ends_at: '08:45' })
+  })
+
   it('never exposes known internal subject codes as the primary label', () => {
     expect(normalizeScheduleItem({ subject: { name: 'MDE_Electrodomésticos' } })).toMatchObject({
       visualTitle: 'Taller',
@@ -105,6 +134,17 @@ describe('academic data', () => {
     expect(normalizeScheduleItem({ subject: { name: 'P' } }).visualTitle).toBe('Pastoral')
   })
 
+  it('creates short subject URLs and resolves them back to the API id', () => {
+    const subjects = [
+      { id: '76e67453-7f61-4ab6-826e-4ec206509575', name: 'Español' },
+      { id: 'taller-id', display_name: 'Taller', detail: 'Potencia y Control' },
+    ]
+    expect(subjectSlug(subjects[0])).toBe('espanol')
+    expect(subjectSlug(subjects[1])).toBe('taller-potencia-y-control')
+    expect(subjectForFilter(subjects, 'espanol')).toBe(subjects[0])
+    expect(subjectForFilter(subjects, subjects[0].id)).toBe(subjects[0])
+  })
+
   it('marks past, current and future classes in Santo Domingo time', () => {
     const now = new Date('2026-09-18T14:15:00.000Z') // 10:15 in Santo Domingo
     expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-18', now)).toBe('past')
@@ -112,6 +152,10 @@ describe('academic data', () => {
     expect(scheduleTemporalState({ starts_at: '10:35', ends_at: '11:15' }, '2026-09-18', now)).toBe('future')
     expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-17', now)).toBe('past')
     expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-19', now)).toBe('future')
+  })
+
+  it('does not label a block as future when its time is absent', () => {
+    expect(scheduleTemporalState({ display_name: 'Acto Cívico' }, '2026-09-18', new Date())).toBe('unknown')
   })
 
   it.each([

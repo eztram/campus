@@ -6,6 +6,7 @@ import {
   isNonSubjectScheduleBlock,
   isSchedulePause,
   scheduleTemporalState,
+  subjectSlug,
 } from './data.js'
 
 function clockLabel(value) {
@@ -18,6 +19,10 @@ function ScheduleRow({ item, temporalState, next }) {
   const subjectId = item.subject_id ?? item.subject?.id
   const isPause = isSchedulePause(item)
   const isSubject = Boolean(subjectId) && !isNonSubjectScheduleBlock(item)
+  const subjectKey = subjectSlug(item.subject ?? {
+    display_name: item.visualTitle,
+    detail: item.visualDetail,
+  }) || subjectId
   const content = (
     <div className="schedule-content">
       <div className="schedule-title-line">
@@ -39,7 +44,7 @@ function ScheduleRow({ item, temporalState, next }) {
         <strong>{clockLabel(item.starts_at)}</strong>
       </time>
       {isSubject
-        ? <Link className="schedule-subject-link" to={`/asignaciones?subject=${encodeURIComponent(subjectId)}`}>{content}</Link>
+        ? <Link className="schedule-subject-link" to={`/asignaciones?subject=${encodeURIComponent(subjectKey)}`}>{content}</Link>
         : content}
     </article>
   )
