@@ -6,6 +6,7 @@ import {
   getAssignmentProgress,
   getCompletedAssignments,
   getCurrentAccount,
+  getStudents,
   loginHref,
   logoutAccount,
   uncompleteAssignment,
@@ -28,6 +29,7 @@ describe('same-origin account API', () => {
     await uncompleteAssignment('assignment/id')
     await getCompletedAssignments(2, 25)
     await getAccountSummary()
+    await getStudents()
     await logoutAccount()
 
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
@@ -37,13 +39,14 @@ describe('same-origin account API', () => {
       '/api/account/assignments/assignment%2Fid/complete',
       '/api/account/assignments/completed?page=2&limit=25',
       '/api/account/summary',
+      '/api/account/students',
       '/auth/logout',
     ])
     fetch.mock.calls.forEach(([, options]) => {
       expect(options.credentials).toBe('include')
       expect(options.cache).toBe('no-store')
     })
-    expect(fetch.mock.calls.map(([, options]) => options.method)).toEqual([undefined, undefined, 'POST', 'DELETE', undefined, undefined, 'POST'])
+    expect(fetch.mock.calls.map(([, options]) => options.method)).toEqual([undefined, undefined, 'POST', 'DELETE', undefined, undefined, undefined, 'POST'])
     expect(fetch.mock.calls[2][1].headers['Content-Type']).toBe('application/json')
     expect(fetch.mock.calls[2][1].body).toBe('{}')
   })

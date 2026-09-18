@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { formatDate, formatMonthGroup, monthGroup } from '../academic/dates.js'
 import { getAccountSummary, getCompletedAssignments } from '../account/api.js'
 import { useAccount } from '../account/AccountContext.jsx'
-import LoginButton from '../account/LoginButton.jsx'
 import { formatSecondsBeforeDue } from '../account/progress.js'
+import { formatListNumber } from '../account/students.js'
 
 function safeAvatar(user) {
   const value = user?.avatar_url ?? user?.avatarUrl ?? user?.avatar ?? user?.picture ?? user?.photoURL
@@ -91,20 +91,13 @@ export default function AccountPage() {
 
   const user = account.user
   const avatar = safeAvatar(user)
+  const listNumber = Number(user?.list_number ?? user?.listNumber ?? user?.student?.list_number ?? user?.student?.listNumber)
+  const enrollment = user?.enrollment ?? user?.student_id ?? user?.studentId ?? user?.matricula ?? user?.student?.enrollment ?? user?.student?.matricula
 
   return (
     <main className="page account-page">
       <Link className="back-link" to="/" aria-label="Volver">←</Link>
       <h1>Cuenta</h1>
-
-      {account.status === 'loading' && <p>Cargando...</p>}
-      {account.status === 'guest' && (
-        <section className="account-guest">
-          <p>Inicia sesión con Google para guardar tu progreso entre dispositivos y consultar tu historial.</p>
-          <p>ELO funciona sin cuenta.</p>
-          <LoginButton />
-        </section>
-      )}
 
       {account.status === 'authenticated' && (
         <>
@@ -116,6 +109,13 @@ export default function AccountPage() {
             </div>
             <button type="button" className="simple-button" onClick={account.logout}>Cerrar sesión</button>
           </section>
+
+          {(Number.isFinite(listNumber) || enrollment) && (
+            <section className="account-course-details">
+              {Number.isFinite(listNumber) && <div><span>Número de lista</span><strong>{formatListNumber(listNumber)}</strong></div>}
+              {enrollment && <div><span>Matrícula</span><strong>{enrollment}</strong></div>}
+            </section>
+          )}
 
           {status === 'loading' && <p>Cargando progreso...</p>}
           {message && <p role="status">{message}</p>}

@@ -5,8 +5,6 @@ import { formatDate, formatTime, isOverdue } from '../academic/dates.js'
 import { STATUS_LABELS, TYPE_LABELS, URGENCY_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
 import AssignmentResources from '../academic/AssignmentResources.jsx'
-import { useAccount } from '../account/AccountContext.jsx'
-import LoginButton from '../account/LoginButton.jsx'
 import { formatSecondsBeforeDue } from '../account/progress.js'
 import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
 
@@ -19,7 +17,6 @@ export default function AssignmentDetailPage() {
   const { id } = useParams()
   const request = useRequest((signal) => getAssignment(id, signal), [id])
   const assignment = request.data
-  const account = useAccount()
   const progressState = useAssignmentProgress(assignment ? [assignment.id] : [])
   const personalProgress = progressState.progress.get(id)
   const personallyCompleted = personalProgress?.completed === true
@@ -36,7 +33,7 @@ export default function AssignmentDetailPage() {
         <>
           {assignment.subject?.name && <p className="detail-subject label">{assignment.subject.name}</p>}
           <h1>{assignment.title}</h1>
-          {account.status === 'authenticated' && (assignment.status === 'pending' || personallyCompleted) && (
+          {(assignment.status === 'pending' || personallyCompleted) && (
             <section className="detail-progress">
               <label>
                 <input
@@ -70,7 +67,6 @@ export default function AssignmentDetailPage() {
           {progressState.message && (
             <div className="account-inline-message" role="status">
               <p>{progressState.message}</p>
-              {account.status === 'guest' && <LoginButton>Iniciar sesión</LoginButton>}
             </div>
           )}
           {assignment.description && <p className="detail-description">{assignment.description}</p>}

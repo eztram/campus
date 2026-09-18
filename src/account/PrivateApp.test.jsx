@@ -1,0 +1,45 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import PrivateApp, { accessDeniedFromSearch } from './PrivateApp.jsx'
+import { useAccount } from './AccountContext.jsx'
+
+vi.mock('./AccountContext.jsx', () => ({ useAccount: vi.fn() }))
+
+describe('private application guard', () => {
+  beforeEach(() => {
+    vi.stubGlobal('window', {
+      location: { search: '', pathname: '/', href: 'https://elo.seud.tv/', assign: vi.fn() },
+      history: { replaceState: vi.fn() },
+    })
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('renders only the minimal loading screen while checking the session', () => {
+    vi.mocked(useAccount).mockReturnValue({ status: 'loading', user: null })
+    const html = renderToStaticMarkup(<PrivateApp><p>Contenido privado</p></PrivateApp>)
+    expect(html).toContain('<h1>ELO</h1>')
+    expect(html).toContain('Cargando...')
+    expect(html).not.toContain('Contenido privado')
+  })
+
+  it('renders only login for an unauthenticated visitor', () => {
+    vi.mocked(useAccount).mockReturnValue({ status: 'guest', user: null })
+    const html = renderToStaticMarkup(<PrivateApp><p>Contenido privado</p></PrivateApp>)
+    expect(html).toContain('Continuar con Google')
+    expect(html).toContain('Solo pueden acceder estudiantes autorizados del curso.')
+    expect(html).not.toContain('Contenido privado')
+  })
+
+  it('mounts private routes only after authentication', () => {
+    vi.mocked(useAccount).mockReturnValue({ status: 'authenticated', user: { name: 'Amir' } })
+    const html = renderToStaticMarkup(<PrivateApp><p>Contenido privado</p></PrivateApp>)
+    expect(html).toContain('Contenido privado')
+  })
+
+  it('recognizes roster rejection without exposing backend details', () => {
+    expect(accessDeniedFromSearch('?error=access_denied')).toBe(true)
+    expect(accessDeniedFromSearch('?auth=error&reason=not_in_roster')).toBe(true)
+    expect(accessDeniedFromSearch('?auth=success')).toBe(false)
+  })
+})

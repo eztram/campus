@@ -25,6 +25,9 @@ export async function accountFetch(path, options = {}) {
   }
 
   if (!response.ok || body?.ok === false) {
+    if (response.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('elo:session-expired'))
+    }
     throw new AccountApiError('Account request failed', response.status, body?.error)
   }
   return body?.data ?? body
@@ -57,6 +60,10 @@ export function uncompleteAssignment(id, signal) {
 
 export function getAccountSummary(signal) {
   return accountFetch('/api/account/summary', { signal })
+}
+
+export function getStudents(signal) {
+  return accountFetch('/api/account/students', { signal })
 }
 
 export function getCompletedAssignments(page = 1, limit = 25, signal) {

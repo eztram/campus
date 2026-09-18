@@ -23,17 +23,23 @@ export function AccountProvider({ children }) {
     return () => controller.abort()
   }, [refresh])
 
+  useEffect(() => {
+    const handleExpiredSession = () => setAccount({ status: 'guest', user: null })
+    window.addEventListener('elo:session-expired', handleExpiredSession)
+    return () => window.removeEventListener('elo:session-expired', handleExpiredSession)
+  }, [])
+
   const expireSession = useCallback(() => {
     setAccount({ status: 'guest', user: null })
   }, [])
 
   const logout = useCallback(async () => {
+    setAccount({ status: 'guest', user: null })
     try {
       await logoutAccount()
     } catch {
       // Local account state is cleared even if the remote session already expired.
     }
-    setAccount({ status: 'guest', user: null })
   }, [])
 
   const value = useMemo(() => ({ ...account, refresh, expireSession, logout }), [account, refresh, expireSession, logout])

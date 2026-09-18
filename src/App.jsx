@@ -16,11 +16,17 @@ import AssignmentDetailPage from './pages/AssignmentDetailPage.jsx'
 import AssignmentsPage from './pages/AssignmentsPage.jsx'
 import SchedulePage from './pages/SchedulePage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
-import InstallElo from './components/InstallElo.jsx'
-import NotificationTeaser from './components/NotificationTeaser.jsx'
 import AccountPage from './pages/AccountPage.jsx'
+import StudentsPage from './pages/StudentsPage.jsx'
+import HomePage from './pages/HomePage.jsx'
+import ExpensesPage from './pages/ExpensesPage.jsx'
+import BottomNav from './components/BottomNav.jsx'
+import PrivateApp from './account/PrivateApp.jsx'
 
-const FALLBACK_OPTIONS = [{ label: 'Aportes', slug: 'aportes' }]
+const REQUIRED_TRANSPARENCY_OPTIONS = [
+  { label: 'Aportes', slug: 'aportes' },
+  { label: 'Gastos', slug: 'gastos' },
+]
 
 function PageTitle({ children }) {
   useEffect(() => {
@@ -57,32 +63,16 @@ function StandardPage({ title, titleText, backTo, children }) {
   )
 }
 
-function HomePage() {
-  return (
-    <main className="home">
-      <PageTitle>ELO</PageTitle>
-      <h1>ELO</h1>
-      <div className="box-list home-actions">
-        <MenuLink to="/horario">Horario</MenuLink>
-        <MenuLink to="/asignaciones">Asignaciones</MenuLink>
-        <MenuLink to="/transparencia">Transparencia</MenuLink>
-        <MenuLink to="/galeria">Galería</MenuLink>
-      </div>
-      <div className="home-secondary-actions">
-        <Link to="/notificaciones">Notificaciones</Link>
-        <Link to="/cuenta">Cuenta</Link>
-        <InstallElo compact />
-      </div>
-      <NotificationTeaser />
-    </main>
-  )
-}
-
 function TransparencyPage() {
   const request = useRequest(getTransparency, [])
   const remoteOptions =
     request.status === 'success' ? transparencyOptions(request.data) : []
-  const options = remoteOptions.length ? remoteOptions : FALLBACK_OPTIONS
+  const options = [
+    ...REQUIRED_TRANSPARENCY_OPTIONS.map((required) =>
+      remoteOptions.find((option) => option.slug === required.slug) ?? required),
+    ...remoteOptions.filter((option) =>
+      !REQUIRED_TRANSPARENCY_OPTIONS.some((required) => required.slug === option.slug)),
+  ]
 
   return (
     <StandardPage title="Transparencia" titleText="Transparencia — ELO" backTo="/">
@@ -223,21 +213,32 @@ function NotFoundPage() {
   )
 }
 
-export default function App() {
+function AuthenticatedApp() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/transparencia" element={<TransparencyPage />} />
-      <Route path="/transparencia/aportes" element={<ContributionsPage />} />
-      <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
-      <Route path="/galeria" element={<GalleryPage />} />
-      <Route path="/horario" element={<SchedulePage />} />
-      <Route path="/calendario" element={<Navigate to="/horario?view=month" replace />} />
-      <Route path="/asignaciones" element={<AssignmentsPage />} />
-      <Route path="/asignaciones/:id" element={<AssignmentDetailPage />} />
-      <Route path="/notificaciones" element={<NotificationsPage />} />
-      <Route path="/cuenta" element={<AccountPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <div className="app-shell">
+      <div className="app-content">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/transparencia" element={<TransparencyPage />} />
+          <Route path="/transparencia/aportes" element={<ContributionsPage />} />
+          <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
+          <Route path="/transparencia/gastos" element={<ExpensesPage />} />
+          <Route path="/galeria" element={<GalleryPage />} />
+          <Route path="/horario" element={<SchedulePage />} />
+          <Route path="/calendario" element={<Navigate to="/horario?view=month" replace />} />
+          <Route path="/asignaciones" element={<AssignmentsPage />} />
+          <Route path="/asignaciones/:id" element={<AssignmentDetailPage />} />
+          <Route path="/estudiantes" element={<StudentsPage />} />
+          <Route path="/notificaciones" element={<NotificationsPage />} />
+          <Route path="/cuenta" element={<AccountPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </div>
+      <BottomNav />
+    </div>
   )
+}
+
+export default function App() {
+  return <PrivateApp><AuthenticatedApp /></PrivateApp>
 }

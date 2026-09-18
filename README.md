@@ -1,6 +1,6 @@
 # ELO
 
-Frontend público del Taller de Electrónica de ITESA 5to A.
+Aplicación privada del Taller de Electrónica de ITESA 5to A.
 
 ## Desarrollo
 
@@ -76,13 +76,18 @@ Las tres operaciones sobre `:id` envían el token recibido como
 ese identificador y token de gestión; la clave VAPID privada nunca forma parte
 del frontend.
 
-## Cuentas opcionales
+## Acceso privado
 
-Las cuentas de estudiantes utilizan exclusivamente el BFF first-party de ELO.
+Toda la interfaz está protegida por la sesión del BFF first-party de ELO. Antes
+de renderizar una ruta, el frontend consulta `GET /api/account/me`; sin una
+sesión válida muestra únicamente la entrada con Google. No se almacenan tokens
+de Google o de sesión en el navegador.
+
 Todas las peticiones privadas incluyen la cookie de sesión con
 `credentials: include` y usan `cache: no-store`:
 
 - `GET /api/account/me`
+- `GET /api/account/students`
 - `GET /api/account/assignments/progress?ids=...`
 - `POST /api/account/assignments/:id/complete`
 - `DELETE /api/account/assignments/:id/complete`
@@ -92,5 +97,7 @@ Todas las peticiones privadas incluyen la cookie de sesión con
 
 El login navega a `/auth/login?returnTo=...`. OAuth, el handoff y la cookie
 HttpOnly se gestionan en el BFF; el frontend no recibe ni persiste tokens de
-Google o de sesión. El progreso personal se combina solamente en memoria con
-las asignaciones públicas.
+Google o de sesión. El directorio de estudiantes conserva en memoria solamente
+el número de lista y los nombres necesarios para mostrarlo; no guarda el roster
+en `localStorage`. El progreso personal se combina solamente en memoria con las
+asignaciones.

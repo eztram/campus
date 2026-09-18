@@ -1,0 +1,36 @@
+import { useEffect } from 'react'
+import { getStudents } from '../account/api.js'
+import { formatListNumber, studentItems } from '../account/students.js'
+import { useRequest } from '../hooks.js'
+
+export default function StudentsPage() {
+  const request = useRequest(getStudents, [])
+  const students = request.status === 'success' ? studentItems(request.data) : []
+
+  useEffect(() => { document.title = 'Estudiantes — ELO' }, [])
+
+  return (
+    <main className="page students-page">
+      <div className="students-heading">
+        <h1>Estudiantes</h1>
+        {request.status === 'success' && <span>{students.length}</span>}
+      </div>
+      {request.status === 'loading' && <p>Cargando...</p>}
+      {request.status === 'error' && <p role="alert">No se pudo cargar el directorio.</p>}
+      {request.status === 'success' && !students.length && <p>No hay estudiantes publicados.</p>}
+      {students.length > 0 && (
+        <ol className="students-list">
+          {students.map((student) => (
+            <li key={student.key}>
+              <span>{formatListNumber(student.listNumber)}</span>
+              <div>
+                {student.firstNames && <strong>{student.firstNames}</strong>}
+                {student.lastNames && <span>{student.lastNames}</span>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </main>
+  )
+}

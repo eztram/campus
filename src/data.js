@@ -23,6 +23,10 @@ function transparencySlug(item) {
     return 'aportes'
   }
 
+  if (slug === 'expenses' || slug === 'gastos' || label?.toLowerCase() === 'gastos') {
+    return 'gastos'
+  }
+
   return slug
 }
 
