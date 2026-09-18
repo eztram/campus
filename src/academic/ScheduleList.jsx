@@ -1,61 +1,52 @@
-import { clockMinutes, formatTime, minutesInTimeZone } from './dates.js'
-import { groupConsecutiveSchedule, TYPE_LABELS } from './data.js'
+import { Link } from 'react-router-dom'
+import { clockMinutes } from './dates.js'
+import { groupConsecutiveSchedule, scheduleTemporalState } from './data.js'
 
-function ScheduleRow({ item }) {
+function clockLabel(value) {
+  const match = String(value ?? '').match(/^(\d{1,2}):(\d{2})/)
+  return match ? `${match[1].padStart(2, '0')}:${match[2]}` : value ?? ''
+}
+
+function ScheduleRow({ item, temporalState, next }) {
   const location = item.classroom ?? item.location
+  const subjectId = item.subject_id ?? item.subject?.id
+  const content = (
+    <div className="schedule-content">
+      {item.status === 'cancelled' && <p className="label">Cancelada</p>}
+      {temporalState === 'current' && <p className="label schedule-state-label">Ahora</p>}
+      {next && <p className="label schedule-state-label">Próxima</p>}
+      <h3>{item.visualTitle}</h3>
+      {item.visualDetail && <p className="schedule-detail">{item.visualDetail}</p>}
+      {location && <p>{location}</p>}
+    </div>
+  )
 
   return (
-    <article className={`schedule-row ${item.status === 'cancelled' ? 'cancelled' : ''}`}>
-      <p className="schedule-time">{item.starts_at ?? ''}</p>
-      <div>
-        {item.status === 'cancelled' && <p className="label">Cancelada</p>}
-        <h3>{item.visualTitle}</h3>
-        {item.visualDetail && <p className="schedule-detail">{item.visualDetail}</p>}
-        {(item.starts_at || item.ends_at) && <p>{item.starts_at}{item.ends_at ? ` — ${item.ends_at}` : ''}</p>}
-        {location && <p>{location}</p>}
-      </div>
+    <article className={`schedule-row temporal-${temporalState} ${next ? 'temporal-next' : ''} ${item.status === 'cancelled' ? 'cancelled' : ''}`}>
+      <time className="schedule-time">
+        <strong>{clockLabel(item.starts_at)}</strong>
+        {item.ends_at && <span>– {clockLabel(item.ends_at)}</span>}
+      </time>
+      {subjectId
+        ? <Link className="schedule-subject-link" to={`/asignaciones?subject=${encodeURIComponent(subjectId)}`}>{content}</Link>
+        : content}
     </article>
   )
 }
 
-function ActivityRow({ activity }) {
-  const label = activity.kind === 'assignment'
-    ? TYPE_LABELS[activity.type] ?? 'Entrega'
-    : TYPE_LABELS[activity.type] ?? 'Evento'
-
-  return (
-    <article className="schedule-row activity-row">
-      <p className="schedule-time">{formatTime(activity.at)}</p>
-      <div>
-        <p className="label">{label}</p>
-        <h3>{activity.title}</h3>
-        {activity.subject?.name && <p>{activity.subject.name}</p>}
-        {activity.location && <p>{activity.location}</p>}
-      </div>
-    </article>
-  )
-}
-
-export default function ScheduleList({ schedule = [], activities = [] }) {
+export default function ScheduleList({ schedule = [], date, now = new Date(), compact = false }) {
   const classes = groupConsecutiveSchedule(schedule)
-  if (!classes.length && !activities.length) return <p>No hay clases para este día.</p>
-
-  const rows = [
-    ...classes.map((item, index) => ({
-      key: `schedule-${item.id ?? `${item.starts_at}-${index}`}`,
-      order: clockMinutes(item.starts_at) ?? Number.MAX_SAFE_INTEGER,
-      content: <ScheduleRow item={item} />,
-    })),
-    ...activities.map((activity) => ({
-      key: `${activity.kind}-${activity.id}`,
-      order: minutesInTimeZone(activity.at) ?? Number.MAX_SAFE_INTEGER,
-      content: <ActivityRow activity={activity} />,
-    })),
-  ].sort((left, right) => left.order - right.order)
+  if (!classes.length) return <p>No hay clases para este día.</p>
+  const states = classes.map((item) => scheduleTemporalState(item, date, now))
+  const nextIndex = states.findIndex((state) => state === 'future')
 
   return (
-    <div className="schedule-list">
-      {rows.map((row) => <div className="schedule-row-wrapper" key={row.key}>{row.content}</div>)}
+    <div className={compact ? 'schedule-list schedule-list-compact' : 'schedule-list'}>
+      {classes.map((item, index) => (
+        <div className="schedule-row-wrapper" key={`schedule-${item.id ?? `${clockMinutes(item.starts_at)}-${index}`}`}>
+          <ScheduleRow item={item} temporalState={states[index]} next={index === nextIndex} />
+        </div>
+      ))}
     </div>
   )
 }

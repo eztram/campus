@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatDateTime, isOverdue, relativeDue } from './dates.js'
-import { TYPE_LABELS, URGENCY_LABELS, visualStatus } from './data.js'
+import { subjectVisualName, TYPE_LABELS, URGENCY_LABELS, visualStatus } from './data.js'
 import { resourcesOf } from './resources.js'
 import { formatSecondsBeforeDue } from '../account/progress.js'
 
@@ -32,7 +32,7 @@ export default function AssignmentCard({
           />
         )}
         <Link className="assignment-card-link" to={`/asignaciones/${assignment.id}`}>
-          <p className="label">{assignment.subject?.name ?? TYPE_LABELS[assignment.type] ?? 'Asignación'}</p>
+          <p className="label">{assignment.subject ? subjectVisualName(assignment.subject) : TYPE_LABELS[assignment.type] ?? 'Asignación'}</p>
           <h2>{assignment.title}</h2>
           {assignment.description && <p className="assignment-excerpt">{assignment.description}</p>}
           {assignment.due_at && (

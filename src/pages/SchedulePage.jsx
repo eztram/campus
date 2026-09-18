@@ -11,10 +11,11 @@ import {
   formatDayKey,
   startOfWeek,
 } from '../academic/dates.js'
-import { activitiesForDate, calendarActivities, scheduleItems, TYPE_LABELS } from '../academic/data.js'
+import { calendarActivities, isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
 import { MonthCalendarView } from './CalendarPage.jsx'
 import NowSummary from '../academic/NowSummary.jsx'
+import { useMinuteNow } from '../academic/useMinuteNow.js'
 
 function PageTitle() {
   useEffect(() => {
@@ -23,27 +24,38 @@ function PageTitle() {
   return null
 }
 
-function Upcoming({ request }) {
+function Upcoming({ request, kind }) {
   if (request.status === 'loading') return <p>Cargando...</p>
   if (request.status === 'error') return <p>No se pudo cargar.</p>
-  const activities = calendarActivities(request.data)
-  if (!activities.length) return <p>No hay actividades.</p>
+  const activities = calendarActivities(request.data).filter((activity) => kind === 'tasks'
+    ? activity.kind === 'assignment'
+    : activity.kind !== 'assignment')
+  if (!activities.length) return <p>{kind === 'tasks' ? 'No hay tareas próximas.' : 'No hay eventos próximos.'}</p>
 
   return (
-    <div className="upcoming-list">
+    <div className={kind === 'tasks' ? 'upcoming-task-list' : 'institutional-event-list'}>
       {activities.map((activity) => (
-        <article className="upcoming-item" key={`${activity.kind}-${activity.id}`}>
-          <p className="label">{activity.kind === 'assignment' ? TYPE_LABELS[activity.type] ?? 'Entrega' : TYPE_LABELS[activity.type] ?? 'Evento'}</p>
-          <h3>{activity.title}</h3>
-          <time dateTime={activity.at}>{formatDateTime(activity.at)}</time>
-          {activity.subject?.name && <p>{activity.subject.name}</p>}
-        </article>
+        kind === 'tasks' ? (
+          <Link className="upcoming-task" to={`/asignaciones/${activity.id}`} key={`${activity.kind}-${activity.id}`}>
+            <p className="label">{TYPE_LABELS[activity.type] ?? 'Tarea'}</p>
+            <h3>{activity.title}</h3>
+            <time dateTime={activity.at}>{formatDateTime(activity.at)}</time>
+            {activity.subject && <p>{subjectVisualName(activity.subject)}</p>}
+          </Link>
+        ) : (
+          <article className={`institutional-event ${isImportantInstitutionalEvent(activity) ? 'important-event' : ''}`} key={`${activity.kind}-${activity.id}`}>
+            <p className="label">Evento · ITESA</p>
+            <h3>{activity.title}</h3>
+            <time dateTime={activity.at}>{formatDateTime(activity.at)}</time>
+            {activity.location && <p>{activity.location}</p>}
+          </article>
+        )
       ))}
     </div>
   )
 }
 
-function WeekSchedule({ selected, activities }) {
+function WeekSchedule({ selected, now }) {
   const monday = startOfWeek(selected)
   const days = Array.from({ length: 5 }, (_, index) => addDays(monday, index))
   const request = useRequest(
@@ -59,7 +71,7 @@ function WeekSchedule({ selected, activities }) {
       {days.map((day, index) => (
         <section className="week-day" key={day}>
           <h3>{formatDayKey(day, { weekday: true })}</h3>
-          <ScheduleList schedule={scheduleItems(request.data[index])} activities={activitiesForDate(activities, day)} />
+          <ScheduleList schedule={scheduleItems(request.data[index])} date={day} now={now} />
         </section>
       ))}
     </div>
@@ -67,7 +79,8 @@ function WeekSchedule({ selected, activities }) {
 }
 
 export default function SchedulePage() {
-  const today = dateKey()
+  const now = useMinuteNow()
+  const today = dateKey(now)
   const [selected, setSelected] = useState(today)
   const [parameters, setParameters] = useSearchParams()
   const requestedView = parameters.get('view')
@@ -79,25 +92,16 @@ export default function SchedulePage() {
     setParameters(next)
   }
   const range = useMemo(() => ({ from: today, to: addDays(today, 7) }), [today])
-  const scheduleRange = useMemo(() => {
-    const from = startOfWeek(selected)
-    return { from, to: addDays(from, 6) }
-  }, [selected])
   const nowRequest = useRequest(getAcademicNow, [])
   const calendarRequest = useRequest((signal) => getCalendar(range, signal), [range.from, range.to])
-  const scheduleCalendarRequest = useRequest(
-    (signal) => getCalendar(scheduleRange, signal),
-    [scheduleRange.from, scheduleRange.to],
-  )
   const scheduleRequest = useRequest((signal) => getSchedule(selected, signal), [selected])
-  const activities = scheduleCalendarRequest.status === 'success' ? calendarActivities(scheduleCalendarRequest.data) : []
 
   return (
     <main className={`page academic-page schedule-page schedule-view-${view}`}>
       <PageTitle />
       <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Horario</h1>
-      <NowSummary request={nowRequest} />
+      <NowSummary request={nowRequest} now={now} />
 
       <section className="academic-section">
         <div className="section-heading">
@@ -114,18 +118,23 @@ export default function SchedulePage() {
           {scheduleRequest.status === 'loading' && <p>Cargando...</p>}
           {scheduleRequest.status === 'error' && <p>No se pudo cargar.</p>}
           {scheduleRequest.status === 'success' && (
-            <ScheduleList schedule={scheduleItems(scheduleRequest.data)} activities={activitiesForDate(activities, selected)} />
+            <ScheduleList schedule={scheduleItems(scheduleRequest.data)} date={selected} now={now} />
           )}
         </div>
         <div className={`weekly-view ${view === 'week' ? 'active' : ''}`}>
-          {view === 'week' && <WeekSchedule selected={selected} activities={activities} />}
+          {view === 'week' && <WeekSchedule selected={selected} now={now} />}
         </div>
         {view === 'month' && <MonthCalendarView />}
       </section>
 
       <section className="academic-section">
-        <h2>Próximas</h2>
-        <Upcoming request={calendarRequest} />
+        <h2>Próximas tareas</h2>
+        <Upcoming request={calendarRequest} kind="tasks" />
+      </section>
+
+      <section className="academic-section institutional-section">
+        <h2>Eventos / ITESA</h2>
+        <Upcoming request={calendarRequest} kind="events" />
       </section>
     </main>
   )

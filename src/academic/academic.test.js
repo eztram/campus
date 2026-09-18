@@ -12,8 +12,10 @@ import {
   calendarActivities,
   filteredAssignments,
   groupConsecutiveSchedule,
+  isImportantInstitutionalEvent,
   normalizeScheduleItem,
   scheduleItems,
+  scheduleTemporalState,
   visualStatus,
 } from './data.js'
 
@@ -94,5 +96,19 @@ describe('academic data', () => {
     })
     expect(normalizeScheduleItem({ subject: { name: 'EF' } }).visualTitle).toBe('Educación Física')
     expect(normalizeScheduleItem({ subject: { name: 'P' } }).visualTitle).toBe('Pastoral')
+  })
+
+  it('marks past, current and future classes in Santo Domingo time', () => {
+    const now = new Date('2026-09-18T14:15:00.000Z') // 10:15 in Santo Domingo
+    expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-18', now)).toBe('past')
+    expect(scheduleTemporalState({ starts_at: '10:00', ends_at: '10:35' }, '2026-09-18', now)).toBe('current')
+    expect(scheduleTemporalState({ starts_at: '10:35', ends_at: '11:15' }, '2026-09-18', now)).toBe('future')
+    expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-17', now)).toBe('past')
+    expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-19', now)).toBe('future')
+  })
+
+  it('keeps important institutional events visually identifiable', () => {
+    expect(isImportantInstitutionalEvent({ title: 'Eucaristía de inicio de curso' })).toBe(true)
+    expect(isImportantInstitutionalEvent({ title: 'Reunión ordinaria' })).toBe(false)
   })
 })

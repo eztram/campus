@@ -1,4 +1,4 @@
-import { dateKeyFromInstant, isOverdue, timestamp } from './dates.js'
+import { clockMinutes, dateKey, dateKeyFromInstant, isOverdue, minutesInTimeZone, timestamp } from './dates.js'
 
 export const TYPE_LABELS = {
   homework: 'Tarea',
@@ -70,6 +70,13 @@ export function normalizeScheduleItem(item) {
   }
 }
 
+export function subjectVisualName(subject) {
+  const normalized = normalizeScheduleItem({ subject })
+  return normalized.visualDetail
+    ? `${normalized.visualTitle} · ${normalized.visualDetail}`
+    : normalized.visualTitle
+}
+
 export function groupConsecutiveSchedule(value) {
   const sorted = scheduleItems(value)
     .map(normalizeScheduleItem)
@@ -85,6 +92,20 @@ export function groupConsecutiveSchedule(value) {
     groups.push({ ...item, groupedIds: item.id ? [item.id] : [] })
     return groups
   }, [])
+}
+
+export function scheduleTemporalState(item, selectedDate, now = new Date()) {
+  const today = dateKey(now)
+  if (selectedDate < today) return 'past'
+  if (selectedDate > today) return 'future'
+
+  const current = minutesInTimeZone(now)
+  const start = clockMinutes(item?.starts_at)
+  const end = clockMinutes(item?.ends_at)
+  if (current === null || start === null) return 'future'
+  if (end !== null && current >= end) return 'past'
+  if (current >= start && (end === null || current < end)) return 'current'
+  return 'future'
 }
 
 export function calendarActivities(value) {
@@ -115,6 +136,12 @@ export function activitiesForDate(activities, key) {
     const end = activity.endsAt ? dateKeyFromInstant(activity.endsAt) : start
     return start && end && key >= start && key <= end
   })
+}
+
+export function isImportantInstitutionalEvent(activity) {
+  const source = activity?.source ?? activity ?? {}
+  if (source.important === true || ['IMPORTANT', 'URGENT'].includes(source.urgency_level)) return true
+  return /eucarist[ií]a|acto\s+(?:c[ií]vico|especial)|actividad\s+especial/i.test(activity?.title ?? source.title ?? '')
 }
 
 export function filteredAssignments(assignments, view, now = new Date()) {

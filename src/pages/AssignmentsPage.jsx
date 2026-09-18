@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { getAssignments, getSubjects } from '../api.js'
 import AssignmentCard from '../academic/AssignmentCard.jsx'
 import { formatMonthGroup, monthGroup } from '../academic/dates.js'
-import { arrayData, STATUS_LABELS, TYPE_LABELS } from '../academic/data.js'
+import { arrayData, STATUS_LABELS, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
 import { personalAssignments } from '../account/progress.js'
 import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
@@ -28,7 +28,7 @@ function AssignmentFilters({ parameters, onApply }) {
           <select name="subject" defaultValue={parameters.get('subject') ?? ''}>
             <option value="">Todas</option>
             {subjects.status === 'success' && arrayData(subjects.data).map((subject) => (
-              <option key={subject.id} value={subject.id}>{subject.name}</option>
+              <option key={subject.id} value={subject.id}>{subjectVisualName(subject)}</option>
             ))}
           </select>
         </label>
@@ -101,6 +101,7 @@ export default function AssignmentsPage() {
   const publicAssignments = request.status === 'success' ? arrayData(request.data) : []
   const progressState = useAssignmentProgress(publicAssignments.map((assignment) => assignment.id))
   const assignments = personalAssignments(publicAssignments, view, progressState.progress, new Date(), true)
+  const subjectFilter = parameters.get('subject')
 
   function applyFilters(values) {
     const next = new URLSearchParams({ view: 'history' })
@@ -137,6 +138,13 @@ export default function AssignmentsPage() {
         <Link className={view === 'completed' ? 'selected' : ''} to="/asignaciones?view=completed">Realizadas</Link>
         <Link className={view === 'history' ? 'selected' : ''} to="/asignaciones?view=history">Historial</Link>
       </nav>
+
+      {subjectFilter && (
+        <div className="active-subject-filter" role="status">
+          <span>Mostrando asignaciones de la materia seleccionada.</span>
+          <Link to={`/asignaciones?view=${view}`}>Quitar filtro</Link>
+        </div>
+      )}
 
       {view === 'history' && <AssignmentFilters parameters={parameters} onApply={applyFilters} />}
       {progressState.message && (
