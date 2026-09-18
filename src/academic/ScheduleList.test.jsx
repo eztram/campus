@@ -35,4 +35,21 @@ describe('effective schedule list', () => {
     )
     expect(html).toContain('href="/asignaciones?subject=math"')
   })
+
+  it('repeats the full range and does not link pauses', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ScheduleList schedule={[{
+          id: 'break',
+          starts_at: '09:30',
+          ends_at: '09:50',
+          display_name: 'Receso',
+          subject: { id: 'break-subject' },
+        }]} date="2026-09-18" now={new Date('2026-09-18T13:40:00.000Z')} />
+      </MemoryRouter>,
+    )
+    expect(html).toContain('09:30 – 09:50')
+    expect(html).toContain('schedule-pause')
+    expect(html).not.toContain('/asignaciones?subject=')
+  })
 })

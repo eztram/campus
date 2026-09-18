@@ -7,9 +7,11 @@ import {
   isOverdue,
   startOfWeek,
   monthGrid,
+  schoolTimeInstant,
 } from './dates.js'
 import {
   calendarActivities,
+  currentAndNextSchedule,
   filteredAssignments,
   groupConsecutiveSchedule,
   isImportantInstitutionalEvent,
@@ -24,6 +26,11 @@ describe('ELO timezone dates', () => {
     const instant = new Date('2026-09-10T04:30:00.000Z')
     expect(dateKey(instant)).toBe('2026-09-10')
     expect(dateKeyFromInstant(instant)).toBe('2026-09-10')
+  })
+
+  it('constructs school wall times as real Santo Domingo instants', () => {
+    expect(schoolTimeInstant('2026-09-18', '07:40').toISOString()).toBe('2026-09-18T11:40:00.000Z')
+    expect(schoolTimeInstant('2026-09-18', '14:20').toISOString()).toBe('2026-09-18T18:20:00.000Z')
   })
 
   it('performs calendar arithmetic without timezone drift', () => {
@@ -105,6 +112,30 @@ describe('academic data', () => {
     expect(scheduleTemporalState({ starts_at: '10:35', ends_at: '11:15' }, '2026-09-18', now)).toBe('future')
     expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-17', now)).toBe('past')
     expect(scheduleTemporalState({ starts_at: '08:00', ends_at: '08:45' }, '2026-09-19', now)).toBe('future')
+  })
+
+  it.each([
+    ['07:30', null, 'Acto Cívico'],
+    ['07:50', 'Acto Cívico', 'Matemática'],
+    ['08:20', 'Matemática', 'Receso'],
+    ['09:40', 'Receso', 'Almuerzo'],
+    ['12:30', 'Almuerzo', 'Taller'],
+    ['14:30', 'Taller', null],
+    ['16:10', null, null],
+  ])('resolves the school day at %s in Santo Domingo', (clock, currentTitle, nextTitle) => {
+    const schedule = [
+      { starts_at: '07:40', ends_at: '08:00', display_name: 'Acto Cívico' },
+      { starts_at: '08:00', ends_at: '08:45', display_name: 'Matemática' },
+      { starts_at: '09:30', ends_at: '09:50', display_name: 'Receso' },
+      { starts_at: '12:00', ends_at: '13:20', display_name: 'Almuerzo' },
+      { starts_at: '14:20', ends_at: '15:10', display_name: 'Taller' },
+    ]
+    const [hour, minute] = clock.split(':').map(Number)
+    const now = new Date(Date.UTC(2026, 8, 18, hour + 4, minute))
+    const result = currentAndNextSchedule(schedule, '2026-09-18', now)
+    expect(result.current?.visualTitle ?? null).toBe(currentTitle)
+    expect(result.next?.visualTitle ?? null).toBe(nextTitle)
+    if (clock === '16:10') expect(result.finished).toBe(true)
   })
 
   it('keeps important institutional events visually identifiable', () => {

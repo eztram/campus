@@ -1,8 +1,33 @@
 :root {
   font-family: Arial, sans-serif;
-  color: #000;
-  background: #fff;
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f3f3f3;
+  --text: #111111;
+  --muted: #666666;
+  --border: #111111;
+  --border-soft: #c9c9c9;
+  --focus: #111111;
+  --lightbox-bg: #111111;
+  --lightbox-text: #f5f5f5;
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111;
+  --surface: #171717;
+  --surface-subtle: #1a1a1a;
+  --text: #f5f5f5;
+  --muted: #aaaaaa;
+  --border: #666666;
+  --border-soft: #3f3f3f;
+  --focus: #f5f5f5;
+  --lightbox-bg: #090909;
+  --lightbox-text: #f5f5f5;
 }
 
 * {
@@ -18,11 +43,12 @@ body,
 }
 
 body {
-  background: #fff;
+  background: var(--bg);
+  color: var(--text);
 }
 
 a {
-  color: #000;
+  color: var(--text);
 }
 
 .home {
@@ -508,20 +534,20 @@ input[type='date'] {
 }
 
 .schedule-list {
-  border-top: 1px solid #000;
+  border-top: 1px solid var(--border);
 }
 
 .schedule-row {
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid #000;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--border-soft);
   transition: opacity 160ms ease, background-color 160ms ease;
 }
 
 .schedule-row-wrapper:not(:last-child) .schedule-row {
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--border-soft);
 }
 
 .schedule-row.cancelled {
@@ -529,20 +555,60 @@ input[type='date'] {
 }
 
 .schedule-time {
-  display: grid;
-  align-content: start;
-  gap: 3px;
+  display: block;
+  padding: 17px 14px 17px 0;
   font-size: 0.8rem;
   font-style: normal;
   line-height: 1.2;
+  text-align: right;
 }
 
 .schedule-time strong {
   font-size: 1rem;
 }
 
-.schedule-time span {
-  color: #4a4a4a;
+.schedule-content {
+  position: relative;
+  min-height: 68px;
+  padding: 15px 36px 15px 18px;
+  border-left: 1px solid var(--border-soft);
+}
+
+.schedule-content h3,
+.schedule-content p {
+  margin: 0;
+}
+
+.schedule-title-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.schedule-title-line h3 {
+  margin-right: auto;
+  font-size: 1rem;
+}
+
+.schedule-detail {
+  margin-top: 3px !important;
+}
+
+.schedule-range {
+  margin-top: 6px !important;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.schedule-chevron {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  transform: translateY(-50%);
 }
 
 .schedule-subject-link {
@@ -558,28 +624,38 @@ input[type='date'] {
 }
 
 .schedule-subject-link:focus-visible {
-  outline: 2px solid #000;
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
 .schedule-row.temporal-past {
-  opacity: 0.52;
+  opacity: 0.44;
 }
 
 .schedule-row.temporal-current {
-  padding-right: 12px;
-  padding-left: 12px;
-  border-left: 4px solid #000;
-  background: #f3f3f3;
+  border-left: 4px solid var(--text);
+  background: var(--surface-subtle);
   opacity: 1;
 }
 
-.schedule-row.temporal-next {
-  border-bottom-width: 2px;
+.schedule-row.temporal-current .schedule-time {
+  padding-left: 8px;
+  font-weight: 700;
 }
 
 .schedule-state-label {
-  margin-bottom: 8px;
+  font-size: 0.7rem;
+}
+
+.schedule-pause .schedule-content h3 {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.schedule-pause .schedule-content {
+  min-height: 58px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .week-grid {
@@ -1140,8 +1216,166 @@ input[type='date'] {
 
   .schedule-row {
     grid-template-columns: 68px minmax(0, 1fr);
-    gap: 10px;
+    gap: 0;
   }
+
+  .schedule-time {
+    padding-right: 10px;
+  }
+
+  .schedule-content {
+    padding-right: 30px;
+    padding-left: 13px;
+  }
+}
+
+/* Shared theme surfaces. Photos and resource images are intentionally untouched. */
+.appearance-settings {
+  margin-top: 0;
+  padding: 18px 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.appearance-settings fieldset {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.appearance-settings legend {
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.appearance-settings label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.appearance-settings input,
+.progress-checkbox {
+  accent-color: var(--text);
+}
+
+html[data-theme] body * {
+  border-color: var(--border);
+}
+
+html[data-theme] :where(
+  .box-link,
+  .simple-button,
+  .view-switch button,
+  .day-navigation button,
+  .assignment-tabs a,
+  .assignment-card,
+  .upcoming-item,
+  .filters select,
+  .filters input,
+  .resource-file,
+  .resource-images button,
+  .calendar-month-navigation button,
+  .calendar-events button,
+  .calendar-dialog,
+  .calendar-dialog-close,
+  .calendar-mobile-day button,
+  .account-prompt-close,
+  .bottom-nav,
+  table
+) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.notification-teaser,
+.plain-box,
+.upcoming-task,
+.home-task-item,
+.detail-progress,
+.account-prompt,
+.auth-denied {
+  color: var(--text);
+}
+
+html[data-theme] .bottom-nav a {
+  color: var(--muted);
+}
+
+html[data-theme] .bottom-nav a.active {
+  border-top-color: var(--text);
+  color: var(--text);
+}
+
+html[data-theme] .bottom-nav-icon {
+  color: currentColor;
+}
+
+html[data-theme] :where(
+  .upcoming-task,
+  .assignment-card-link,
+  .completed-history-item,
+  .home-task-item,
+  .home-event-list a,
+  .transparency-page a,
+  .students-page a
+) {
+  color: var(--text);
+}
+
+html[data-theme] :where(.gallery-image, .resource-images img) {
+  background: var(--surface);
+}
+
+html[data-theme] input {
+  accent-color: var(--text);
+}
+
+.box-link:hover,
+.box-link:focus-visible,
+.simple-button:hover,
+.simple-button:focus-visible,
+.view-switch button.active,
+.assignment-tabs a.active,
+.calendar-mobile-day button:hover,
+.calendar-mobile-day button:focus-visible {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.lightbox {
+  background: var(--lightbox-bg);
+}
+
+.lightbox button {
+  border-color: var(--lightbox-text);
+  background: var(--lightbox-bg);
+  color: var(--lightbox-text);
+}
+
+.lightbox button:hover,
+.lightbox button:focus-visible {
+  background: var(--lightbox-text);
+  color: var(--lightbox-bg);
+}
+
+.calendar-backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+:focus-visible {
+  outline-color: var(--focus);
+}
+
+[data-theme="dark"] .resource-images img,
+[data-theme="dark"] .gallery-image img,
+[data-theme="dark"] .lightbox img,
+[data-theme="dark"] .account-identity img,
+[data-theme="dark"] .google-login-button img {
+  filter: none;
 }
 
 .expenses-page {

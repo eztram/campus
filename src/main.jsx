@@ -5,7 +5,9 @@ import App from './App.jsx'
 import './styles.css'
 import { registerServiceWorker } from './registerServiceWorker.js'
 import { AccountProvider } from './account/AccountContext.jsx'
+import { applyTheme, readTheme } from './theme.js'
 
+applyTheme(readTheme())
 registerServiceWorker()
 
 createRoot(document.getElementById('root')).render(

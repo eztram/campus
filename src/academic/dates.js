@@ -154,3 +154,49 @@ export function clockMinutes(value) {
   const match = String(value ?? '').match(/^(\d{1,2}):(\d{2})/)
   return match ? Number(match[1]) * 60 + Number(match[2]) : null
 }
+
+const zonedDateTimeFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: ELO_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
+
+function zonedPartsTimestamp(value) {
+  const valueParts = parts(zonedDateTimeFormatter, new Date(value))
+  return Date.UTC(
+    Number(valueParts.year),
+    Number(valueParts.month) - 1,
+    Number(valueParts.day),
+    Number(valueParts.hour),
+    Number(valueParts.minute),
+    Number(valueParts.second),
+  )
+}
+
+export function schoolTimeInstant(dayKey, clockValue) {
+  const dayMatch = String(dayKey ?? '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  const timeMatch = String(clockValue ?? '').match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
+
+  if (!dayMatch || !timeMatch) {
+    const absolute = new Date(clockValue)
+    return Number.isNaN(absolute.getTime()) ? null : absolute
+  }
+
+  const [, year, month, day] = dayMatch
+  const [, hour, minute, second = '0'] = timeMatch
+  const desiredWallTime = Date.UTC(
+    Number(year), Number(month) - 1, Number(day),
+    Number(hour), Number(minute), Number(second),
+  )
+
+  let instant = desiredWallTime
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    instant += desiredWallTime - zonedPartsTimestamp(instant)
+  }
+  return new Date(instant)
+}

@@ -7,6 +7,7 @@ import { useAccount } from '../account/AccountContext.jsx'
 import { formatSecondsBeforeDue } from '../account/progress.js'
 import { formatListNumber } from '../account/students.js'
 import { usePushStatus } from '../push-status.js'
+import { readTheme, saveTheme } from '../theme.js'
 
 function safeAvatar(user) {
   const value = user?.avatar_url ?? user?.avatarUrl ?? user?.avatar ?? user?.picture ?? user?.photoURL
@@ -30,7 +31,14 @@ export default function AccountPage() {
   const [history, setHistory] = useState({ items: [], pagination: null })
   const [status, setStatus] = useState('loading')
   const [message, setMessage] = useState('')
+  const [theme, setTheme] = useState(readTheme)
   const push = usePushStatus()
+
+  function changeTheme(value) {
+    setTheme(saveTheme(value))
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.content = value === 'dark' ? '#111111' : '#ffffff'
+  }
 
   useEffect(() => {
     document.title = 'Cuenta — ELO'
@@ -101,6 +109,21 @@ export default function AccountPage() {
     <main className="page account-page">
       <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Cuenta</h1>
+
+      <section className="account-section appearance-settings" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Apariencia</h2>
+        <fieldset>
+          <legend>Tema</legend>
+          <label>
+            <input type="radio" name="theme" value="light" checked={theme === 'light'} onChange={() => changeTheme('light')} />
+            Claro
+          </label>
+          <label>
+            <input type="radio" name="theme" value="dark" checked={theme === 'dark'} onChange={() => changeTheme('dark')} />
+            Oscuro
+          </label>
+        </fieldset>
+      </section>
 
       {account.status === 'authenticated' && (
         <>

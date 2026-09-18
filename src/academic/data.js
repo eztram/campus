@@ -1,4 +1,4 @@
-import { clockMinutes, dateKey, dateKeyFromInstant, isOverdue, minutesInTimeZone, timestamp } from './dates.js'
+import { dateKeyFromInstant, isOverdue, schoolTimeInstant, timestamp } from './dates.js'
 
 export const TYPE_LABELS = {
   homework: 'Tarea',
@@ -95,17 +95,37 @@ export function groupConsecutiveSchedule(value) {
 }
 
 export function scheduleTemporalState(item, selectedDate, now = new Date()) {
-  const today = dateKey(now)
-  if (selectedDate < today) return 'past'
-  if (selectedDate > today) return 'future'
-
-  const current = minutesInTimeZone(now)
-  const start = clockMinutes(item?.starts_at)
-  const end = clockMinutes(item?.ends_at)
-  if (current === null || start === null) return 'future'
-  if (end !== null && current >= end) return 'past'
-  if (current >= start && (end === null || current < end)) return 'current'
+  const current = new Date(now).getTime()
+  const start = schoolTimeInstant(selectedDate, item?.starts_at)?.getTime()
+  const end = schoolTimeInstant(selectedDate, item?.ends_at)?.getTime()
+  if (!Number.isFinite(current) || !Number.isFinite(start)) return 'future'
+  if (Number.isFinite(end) && current >= end) return 'past'
+  if (current >= start && (!Number.isFinite(end) || current < end)) return 'current'
   return 'future'
+}
+
+export function currentAndNextSchedule(value, selectedDate, now = new Date()) {
+  const items = groupConsecutiveSchedule(value)
+  const states = items.map((item) => scheduleTemporalState(item, selectedDate, now))
+  const currentIndex = states.findIndex((state) => state === 'current')
+  const nextIndex = states.findIndex((state) => state === 'future')
+  return {
+    current: currentIndex >= 0 ? items[currentIndex] : null,
+    next: nextIndex >= 0 ? items[nextIndex] : null,
+    finished: items.length > 0 && states.every((state) => state === 'past'),
+  }
+}
+
+export function isSchedulePause(item) {
+  const normalized = item?.visualTitle ? item : normalizeScheduleItem(item)
+  const text = `${normalized.visualTitle} ${normalized.visualDetail}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  return /\b(receso|almuerzo)\b/.test(text)
+}
+
+export function isNonSubjectScheduleBlock(item) {
+  const normalized = item?.visualTitle ? item : normalizeScheduleItem(item)
+  const text = `${normalized.visualTitle} ${normalized.visualDetail}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  return isSchedulePause(normalized) || /\bacto civico\b/.test(text)
 }
 
 export function calendarActivities(value) {

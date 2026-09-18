@@ -1,5 +1,5 @@
-import { normalizeScheduleItem, scheduleItems } from './data.js'
-import { clockMinutes, formatDateTime, minutesInTimeZone } from './dates.js'
+import { currentAndNextSchedule, normalizeScheduleItem, scheduleItems } from './data.js'
+import { dateKey, formatDateTime } from './dates.js'
 
 export default function NowSummary({ request, now = new Date() }) {
   if (request.status === 'loading') return <p>Cargando...</p>
@@ -7,18 +7,9 @@ export default function NowSummary({ request, now = new Date() }) {
 
   const data = request.data ?? {}
   const classes = scheduleItems(data.today_classes)
-  const currentMinutes = minutesInTimeZone(now)
-  const detectedCurrent = classes.find((item) => {
-    const start = clockMinutes(item.starts_at)
-    const end = clockMinutes(item.ends_at)
-    return start !== null && end !== null && currentMinutes !== null && currentMinutes >= start && currentMinutes < end
-  })
-  const detectedNext = classes.find((item) => {
-    const start = clockMinutes(item.starts_at)
-    return start !== null && currentMinutes !== null && start > currentMinutes
-  })
-  const currentSource = classes.length ? detectedCurrent : data.current_class
-  const nextSource = classes.length ? detectedNext : data.next_class
+  const detected = currentAndNextSchedule(classes, dateKey(now), now)
+  const currentSource = classes.length ? detected.current : data.current_class
+  const nextSource = classes.length ? detected.next : data.next_class
   const current = currentSource ? normalizeScheduleItem(currentSource) : null
   const next = nextSource ? normalizeScheduleItem(nextSource) : null
 
@@ -34,7 +25,7 @@ export default function NowSummary({ request, now = new Date() }) {
             {!current.starts_at && current.ends_at && <p>Hasta {current.ends_at}</p>}
             {(current.classroom ?? current.location) && <p>{current.classroom ?? current.location}</p>}
           </>
-        ) : <p>Sin clase ahora.</p>}
+        ) : <p>{detected.finished ? 'Jornada terminada.' : 'Sin clase ahora.'}</p>}
       </section>
       <section className="plain-box">
         <p className="label">Próximo</p>
