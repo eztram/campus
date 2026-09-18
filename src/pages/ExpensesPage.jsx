@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { availableMoney, EXPENSE_STATE, formatMoney } from '../expenses.js'
 
 function SummaryItem({ label, value, available = false }) {
@@ -16,7 +17,7 @@ export default function ExpensesPage() {
 
   return (
     <main className="page expenses-page">
-      <Link className="back-link" to="/transparencia" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/transparencia" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Gastos</h1>
 
       <section className="expense-summary" aria-label="Resumen del dinero">

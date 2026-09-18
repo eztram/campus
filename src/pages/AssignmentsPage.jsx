@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { getAssignments, getSubjects } from '../api.js'
 import AssignmentCard from '../academic/AssignmentCard.jsx'
 import { formatMonthGroup, monthGroup } from '../academic/dates.js'
@@ -128,7 +129,7 @@ export default function AssignmentsPage() {
 
   return (
     <main className="page academic-page">
-      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Asignaciones</h1>
       <nav className="assignment-tabs" aria-label="Vistas de asignaciones">
         <Link className={view === 'pending' ? 'selected' : ''} to="/asignaciones?view=pending">Pendientes</Link>

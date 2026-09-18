@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { getCalendar } from '../api.js'
 import {
   addMonths,
@@ -37,7 +38,7 @@ function ActivityDetails({ activity, onClose }) {
   return (
     <div className="calendar-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <section className="calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="calendar-dialog-title">
-        <button className="calendar-dialog-close" type="button" onClick={onClose} aria-label="Cerrar" autoFocus>×</button>
+        <button className="calendar-dialog-close" type="button" onClick={onClose} aria-label="Cerrar" autoFocus><X aria-hidden="true" /></button>
         <p className="label">{activityLabel(activity)}</p>
         <h2 id="calendar-dialog-title">{activity.title}</h2>
         <time dateTime={activity.at}>{formatDateTime(activity.at, { year: true })}</time>
@@ -120,9 +121,9 @@ export function MonthCalendarView() {
       <div className="calendar-controls">
         <button className="simple-button" type="button" onClick={() => setMonth(today.slice(0, 7))}>Hoy</button>
         <div className="calendar-month-navigation">
-          <button type="button" onClick={() => setMonth(addMonths(month, -1))} aria-label="Mes anterior">←</button>
+          <button type="button" onClick={() => setMonth(addMonths(month, -1))} aria-label="Mes anterior"><ChevronLeft aria-hidden="true" /></button>
           <strong>{formatMonthTitle(month)}</strong>
-          <button type="button" onClick={() => setMonth(addMonths(month, 1))} aria-label="Mes siguiente">→</button>
+          <button type="button" onClick={() => setMonth(addMonths(month, 1))} aria-label="Mes siguiente"><ChevronRight aria-hidden="true" /></button>
         </div>
       </div>
 
@@ -146,7 +147,7 @@ export default function CalendarPage() {
 
   return (
     <main className="page academic-page">
-      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Calendario</h1>
       <MonthCalendarView />
     </main>

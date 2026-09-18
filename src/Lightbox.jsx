@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 export default function Lightbox({ items, index, onChange, onClose, label = 'Imagen ampliada' }) {
   const touchStartX = useRef(null)
@@ -44,10 +45,10 @@ export default function Lightbox({ items, index, onChange, onClose, label = 'Ima
       onTouchStart={(event) => { touchStartX.current = event.touches[0].clientX }}
       onTouchEnd={handleTouchEnd}
     >
-      <button className="lightbox-close" type="button" onClick={onClose} aria-label="Cerrar" autoFocus>×</button>
-      <button className="lightbox-previous" type="button" onClick={previous} aria-label="Anterior">←</button>
+      <button className="lightbox-close" type="button" onClick={onClose} aria-label="Cerrar" autoFocus><X aria-hidden="true" /></button>
+      <button className="lightbox-previous" type="button" onClick={previous} aria-label="Anterior"><ChevronLeft aria-hidden="true" /></button>
       <img src={items[index].url} alt={items[index].alt ?? ''} />
-      <button className="lightbox-next" type="button" onClick={next} aria-label="Siguiente">→</button>
+      <button className="lightbox-next" type="button" onClick={next} aria-label="Siguiente"><ChevronRight aria-hidden="true" /></button>
     </div>
   )
 }

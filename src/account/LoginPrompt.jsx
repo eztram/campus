@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import LoginButton from './LoginButton.jsx'
+import { X } from 'lucide-react'
 
 const DISMISSED_KEY = 'elo.account.prompt.dismissed'
 
@@ -26,7 +27,7 @@ export default function LoginPrompt() {
 
   return (
     <aside className="account-prompt">
-      <button type="button" className="account-prompt-close" onClick={dismiss} aria-label="Cerrar aviso">×</button>
+      <button type="button" className="account-prompt-close" onClick={dismiss} aria-label="Cerrar aviso"><X aria-hidden="true" /></button>
       <p>Inicia sesión con Google para tachar tareas, guardar tu progreso y consultar tu historial.</p>
       <p className="account-prompt-note">ELO funciona sin cuenta. Iniciar sesión no es obligatorio.</p>
       <LoginButton />

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, BellRing, LogOut } from 'lucide-react'
 import { formatDate, formatMonthGroup, monthGroup } from '../academic/dates.js'
 import { getAccountSummary, getCompletedAssignments } from '../account/api.js'
 import { useAccount } from '../account/AccountContext.jsx'
 import { formatSecondsBeforeDue } from '../account/progress.js'
 import { formatListNumber } from '../account/students.js'
+import { usePushStatus } from '../push-status.js'
 
 function safeAvatar(user) {
   const value = user?.avatar_url ?? user?.avatarUrl ?? user?.avatar ?? user?.picture ?? user?.photoURL
@@ -28,6 +30,7 @@ export default function AccountPage() {
   const [history, setHistory] = useState({ items: [], pagination: null })
   const [status, setStatus] = useState('loading')
   const [message, setMessage] = useState('')
+  const push = usePushStatus()
 
   useEffect(() => {
     document.title = 'Cuenta — ELO'
@@ -96,7 +99,7 @@ export default function AccountPage() {
 
   return (
     <main className="page account-page">
-      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Cuenta</h1>
 
       {account.status === 'authenticated' && (
@@ -107,7 +110,6 @@ export default function AccountPage() {
               <strong>{user?.name ?? user?.display_name ?? user?.displayName ?? 'Estudiante'}</strong>
               {user?.email && <span>{user.email}</span>}
             </div>
-            <button type="button" className="simple-button" onClick={account.logout}>Cerrar sesión</button>
           </section>
 
           {(Number.isFinite(listNumber) || enrollment) && (
@@ -132,6 +134,17 @@ export default function AccountPage() {
                     <span>Promedio respecto a la entrega</span>
                   </div>
                 )}
+              </div>
+            </section>
+          )}
+
+          {push.status === 'active' && (
+            <section className="account-section account-notifications">
+              <h2>Notificaciones</h2>
+              <div>
+                <BellRing aria-hidden="true" />
+                <strong>Activadas</strong>
+                <Link className="simple-button" to="/notificaciones">Administrar</Link>
               </div>
             </section>
           )}
@@ -164,6 +177,9 @@ export default function AccountPage() {
               )}
             </section>
           )}
+          <button type="button" className="simple-button icon-button account-logout" onClick={account.logout}>
+            <LogOut aria-hidden="true" />Cerrar sesión
+          </button>
         </>
       )}
     </main>

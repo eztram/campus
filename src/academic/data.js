@@ -29,6 +29,64 @@ export function arrayData(value) {
   return Array.isArray(value) ? value : []
 }
 
+export function scheduleItems(value) {
+  if (Array.isArray(value)) return value
+  for (const key of ['schedule', 'classes', 'entries', 'items']) {
+    if (Array.isArray(value?.[key])) return value[key]
+  }
+  return []
+}
+
+const SUBJECT_ALIASES = {
+  P: { title: 'Pastoral' },
+  EF: { title: 'Educación Física' },
+  ELO_5: { title: 'Taller' },
+  FOL_5: { title: 'Taller', detail: 'Educación Laboral' },
+}
+
+function cleanText(value) {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+export function normalizeScheduleItem(item) {
+  const subject = item?.subject ?? {}
+  const category = cleanText(item?.category ?? subject.category)
+  const detail = cleanText(item?.detail ?? subject.detail)
+  const displayName = cleanText(item?.display_name ?? item?.displayName ?? subject.display_name ?? subject.displayName)
+  const rawName = cleanText(subject.name ?? item?.title ?? item?.name)
+  const alias = SUBJECT_ALIASES[rawName]
+  const prefixedDetail = /^(?:MDE|MEE)_/i.test(rawName) ? rawName.replace(/^[^_]+_/, '').trim() : ''
+
+  let title = displayName || category || alias?.title || rawName || 'Clase'
+  let normalizedDetail = detail || alias?.detail || prefixedDetail
+  if (prefixedDetail && !category && !displayName) title = 'Taller'
+  if (normalizedDetail === title) normalizedDetail = ''
+
+  return {
+    ...item,
+    visualTitle: title,
+    visualDetail: normalizedDetail,
+    visualKey: [title, normalizedDetail, item?.classroom ?? item?.location ?? '', item?.status ?? ''].join('|').toLocaleLowerCase('es'),
+  }
+}
+
+export function groupConsecutiveSchedule(value) {
+  const sorted = scheduleItems(value)
+    .map(normalizeScheduleItem)
+    .sort((left, right) => String(left.starts_at ?? '').localeCompare(String(right.starts_at ?? '')))
+
+  return sorted.reduce((groups, item) => {
+    const previous = groups.at(-1)
+    if (previous && previous.visualKey === item.visualKey && previous.ends_at === item.starts_at) {
+      previous.ends_at = item.ends_at
+      previous.groupedIds = [...previous.groupedIds, item.id].filter(Boolean)
+      return groups
+    }
+    groups.push({ ...item, groupedIds: item.id ? [item.id] : [] })
+    return groups
+  }, [])
+}
+
 export function calendarActivities(value) {
   return arrayData(value).flatMap((entry, index) => {
     if (!entry || typeof entry !== 'object') return []

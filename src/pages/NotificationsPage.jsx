@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import {
   createPushSubscription,
   deletePushSubscription,
@@ -115,6 +116,7 @@ export default function NotificationsPage() {
         writePushManagement(nextManagement)
         setManagement(nextManagement)
         setState({ status: 'active', message: 'Notificaciones activadas.' })
+        window.dispatchEvent(new Event('elo:push-changed'))
       } catch (error) {
         if (!existing) await subscription.unsubscribe()
         throw error
@@ -159,6 +161,7 @@ export default function NotificationsPage() {
       writePushManagement(null)
       setManagement(null)
       setState({ status: 'inactive', message: 'Notificaciones desactivadas.' })
+      window.dispatchEvent(new Event('elo:push-changed'))
     } catch {
       setState({ status: 'active', message: 'No se pudieron desactivar las notificaciones.' })
     }
@@ -169,7 +172,7 @@ export default function NotificationsPage() {
 
   return (
     <main className="page notification-page">
-      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Notificaciones</h1>
 
       {requiresAppleInstall ? (

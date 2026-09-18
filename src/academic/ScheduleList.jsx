@@ -1,16 +1,16 @@
 import { clockMinutes, formatTime, minutesInTimeZone } from './dates.js'
-import { TYPE_LABELS } from './data.js'
+import { groupConsecutiveSchedule, TYPE_LABELS } from './data.js'
 
 function ScheduleRow({ item }) {
-  const subject = item.subject?.name ?? item.title ?? 'Clase'
   const location = item.classroom ?? item.location
 
   return (
     <article className={`schedule-row ${item.status === 'cancelled' ? 'cancelled' : ''}`}>
       <p className="schedule-time">{item.starts_at ?? ''}</p>
       <div>
-        <p className="label">{item.status === 'cancelled' ? 'Cancelada' : 'Clase'}</p>
-        <h3>{subject}</h3>
+        {item.status === 'cancelled' && <p className="label">Cancelada</p>}
+        <h3>{item.visualTitle}</h3>
+        {item.visualDetail && <p className="schedule-detail">{item.visualDetail}</p>}
         {(item.starts_at || item.ends_at) && <p>{item.starts_at}{item.ends_at ? ` — ${item.ends_at}` : ''}</p>}
         {location && <p>{location}</p>}
       </div>
@@ -37,10 +37,11 @@ function ActivityRow({ activity }) {
 }
 
 export default function ScheduleList({ schedule = [], activities = [] }) {
-  if (!schedule.length && !activities.length) return <p>No hay actividades.</p>
+  const classes = groupConsecutiveSchedule(schedule)
+  if (!classes.length && !activities.length) return <p>No hay clases para este día.</p>
 
   const rows = [
-    ...schedule.map((item, index) => ({
+    ...classes.map((item, index) => ({
       key: `schedule-${item.id ?? `${item.starts_at}-${index}`}`,
       order: clockMinutes(item.starts_at) ?? Number.MAX_SAFE_INTEGER,
       content: <ScheduleRow item={item} />,

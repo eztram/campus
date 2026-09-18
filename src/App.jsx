@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import {
   getContribution,
   getContributions,
@@ -39,7 +40,7 @@ function PageTitle({ children }) {
 function BackLink({ to }) {
   return (
     <Link className="back-link" to={to} aria-label="Volver">
-      ←
+      <ArrowLeft aria-hidden="true" />
     </Link>
   )
 }

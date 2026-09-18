@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { getAcademicNow, getCalendar, getSchedule } from '../api.js'
 import DaySelector from '../academic/DaySelector.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
@@ -10,7 +11,7 @@ import {
   formatDayKey,
   startOfWeek,
 } from '../academic/dates.js'
-import { activitiesForDate, arrayData, calendarActivities, TYPE_LABELS } from '../academic/data.js'
+import { activitiesForDate, calendarActivities, scheduleItems, TYPE_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
 import { MonthCalendarView } from './CalendarPage.jsx'
 import NowSummary from '../academic/NowSummary.jsx'
@@ -58,7 +59,7 @@ function WeekSchedule({ selected, activities }) {
       {days.map((day, index) => (
         <section className="week-day" key={day}>
           <h3>{formatDayKey(day, { weekday: true })}</h3>
-          <ScheduleList schedule={arrayData(request.data[index])} activities={activitiesForDate(activities, day)} />
+          <ScheduleList schedule={scheduleItems(request.data[index])} activities={activitiesForDate(activities, day)} />
         </section>
       ))}
     </div>
@@ -94,7 +95,7 @@ export default function SchedulePage() {
   return (
     <main className={`page academic-page schedule-page schedule-view-${view}`}>
       <PageTitle />
-      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Horario</h1>
       <NowSummary request={nowRequest} />
 
@@ -113,7 +114,7 @@ export default function SchedulePage() {
           {scheduleRequest.status === 'loading' && <p>Cargando...</p>}
           {scheduleRequest.status === 'error' && <p>No se pudo cargar.</p>}
           {scheduleRequest.status === 'success' && (
-            <ScheduleList schedule={arrayData(scheduleRequest.data)} activities={activitiesForDate(activities, selected)} />
+            <ScheduleList schedule={scheduleItems(scheduleRequest.data)} activities={activitiesForDate(activities, selected)} />
           )}
         </div>
         <div className={`weekly-view ${view === 'week' ? 'active' : ''}`}>

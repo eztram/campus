@@ -1,27 +1,28 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supportsPush } from '../pwa.js'
+import { Bell } from 'lucide-react'
+import { usePushStatus } from '../push-status.js'
+import InstallElo from './InstallElo.jsx'
 
 export default function NotificationTeaser() {
-  const [visible, setVisible] = useState(false)
+  const { status } = usePushStatus()
+  if (status === 'checking' || status === 'active' || status === 'unsupported') return null
 
-  useEffect(() => {
-    if (!supportsPush() || Notification.permission === 'denied') return
-    let active = true
-    navigator.serviceWorker.getRegistration('/')
-      .then((registration) => registration?.pushManager.getSubscription())
-      .then((subscription) => {
-        if (active) setVisible(!subscription)
-      })
-      .catch(() => {})
-    return () => { active = false }
-  }, [])
+  if (status === 'denied') {
+    return <p className="notification-blocked">Las notificaciones están bloqueadas en este dispositivo.</p>
+  }
 
-  if (!visible) return null
   return (
     <div className="notification-teaser">
-      <span>Recibe recordatorios de tareas</span>
-      <Link className="simple-button" to="/notificaciones">Activar</Link>
+      <Bell aria-hidden="true" />
+      <div>
+        <strong>Activa las notificaciones</strong>
+        <p>{status === 'requires-install'
+          ? 'Instala ELO en tu pantalla de inicio para recibir notificaciones.'
+          : 'Recibe avisos de nuevas tareas y recordatorios antes de entregar.'}</p>
+        {status === 'requires-install'
+          ? <InstallElo label="Instalar ELO" />
+          : <Link className="simple-button" to="/notificaciones">Activar notificaciones</Link>}
+      </div>
     </div>
   )
 }

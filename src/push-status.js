@@ -1,0 +1,51 @@
+import { useCallback, useEffect, useState } from 'react'
+import { isAppleMobile, isStandalone, supportsPush } from './pwa.js'
+
+export function pushStatus({ supported, appleMobile, standalone, permission, subscription }) {
+  if (appleMobile && !standalone) return 'requires-install'
+  if (!supported) return 'unsupported'
+  if (permission === 'denied') return 'denied'
+  return permission === 'granted' && subscription ? 'active' : 'inactive'
+}
+
+export function usePushStatus() {
+  const initial = pushStatus({
+    supported: supportsPush(),
+    appleMobile: isAppleMobile(),
+    standalone: isStandalone(),
+    permission: typeof Notification === 'undefined' ? 'default' : Notification.permission,
+    subscription: null,
+  })
+  const [status, setStatus] = useState(initial === 'inactive' ? 'checking' : initial)
+
+  const refresh = useCallback(async () => {
+    const supported = supportsPush()
+    const appleMobile = isAppleMobile()
+    const standalone = isStandalone()
+    const permission = typeof Notification === 'undefined' ? 'default' : Notification.permission
+    if ((appleMobile && !standalone) || !supported || permission === 'denied') {
+      setStatus(pushStatus({ supported, appleMobile, standalone, permission, subscription: null }))
+      return
+    }
+    setStatus('checking')
+    try {
+      const registration = await navigator.serviceWorker.getRegistration('/')
+      const subscription = await registration?.pushManager.getSubscription()
+      setStatus(pushStatus({ supported, appleMobile, standalone, permission, subscription }))
+    } catch {
+      setStatus('unsupported')
+    }
+  }, [])
+
+  useEffect(() => {
+    refresh()
+    window.addEventListener('focus', refresh)
+    window.addEventListener('elo:push-changed', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('elo:push-changed', refresh)
+    }
+  }, [refresh])
+
+  return { status, refresh }
+}

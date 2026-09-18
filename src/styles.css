@@ -52,10 +52,17 @@ h1 {
 }
 
 .back-link {
-  display: inline-block;
-  font-size: 1.5rem;
-  line-height: 1;
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
+}
+
+.back-link svg {
+  width: 24px;
+  height: 24px;
 }
 
 .box-list {
@@ -104,13 +111,51 @@ h1 {
 }
 
 .notification-teaser {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 4px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 14px;
+  margin: 0 0 34px;
+  padding: 18px;
+  border: 2px solid #000;
+}
+
+.notification-teaser > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.notification-teaser > div {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.notification-teaser strong {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.notification-teaser p,
+.notification-blocked {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.notification-blocked {
+  margin-bottom: 30px;
   font-size: 0.9rem;
+}
+
+.icon-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-button svg {
+  width: 18px;
+  height: 18px;
 }
 
 .box-link {
@@ -386,6 +431,10 @@ input[type='date'] {
   font-size: 1.1rem;
 }
 
+.schedule-detail {
+  font-size: 0.95rem;
+}
+
 .plain-box p,
 .assignment-card p,
 .upcoming-item p,
@@ -413,6 +462,22 @@ input[type='date'] {
   margin-bottom: 8px;
   text-align: center;
   text-transform: uppercase;
+}
+
+.date-navigation button,
+.calendar-month-navigation button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.date-navigation svg,
+.calendar-month-navigation svg,
+.calendar-dialog-close svg {
+  width: 22px;
+  height: 22px;
 }
 
 .day-selector {
@@ -1144,7 +1209,7 @@ input[type='date'] {
   }
 
   .notification-teaser {
-    max-width: 240px;
+    width: 100%;
   }
 
 }
@@ -1587,9 +1652,13 @@ input[type='date'] {
 }
 
 .bottom-nav-icon {
-  font-size: 1.25rem;
-  font-weight: 400;
-  line-height: 1;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+
+.bottom-nav a.active .bottom-nav-icon {
+  stroke-width: 2.5;
 }
 
 .home-page {
@@ -1621,6 +1690,7 @@ input[type='date'] {
 .home-tasks-summary > div {
   display: grid;
   gap: 6px;
+  min-width: 0;
 }
 
 .home-tasks-summary p,
@@ -1631,6 +1701,37 @@ input[type='date'] {
 
 .home-tasks-summary strong {
   font-size: 1.2rem;
+}
+
+.home-summary-item {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+  color: #000;
+  text-decoration: none;
+}
+
+.home-summary-item > span {
+  font-weight: 700;
+}
+
+.home-summary-item time,
+.home-institutional time {
+  font-size: 0.85rem;
+}
+
+.home-institutional > h2 {
+  margin: 0 0 14px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.home-institutional article {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid #000;
 }
 
 .home-more > h2 {
@@ -1677,7 +1778,6 @@ input[type='date'] {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid #000;
 }
 
 .students-list li {
@@ -1686,6 +1786,10 @@ input[type='date'] {
   gap: 14px;
   padding: 15px 0;
   border-bottom: 1px solid #000;
+}
+
+.students-list li:last-child {
+  border-bottom: 0;
 }
 
 .students-list li > span {
@@ -1724,6 +1828,25 @@ input[type='date'] {
   text-transform: uppercase;
 }
 
+.account-notifications > div {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.account-notifications svg {
+  width: 22px;
+  height: 22px;
+}
+
+.account-logout {
+  margin-top: 38px;
+}
+
 .lightbox {
   z-index: 30;
 }
@@ -1745,5 +1868,20 @@ input[type='date'] {
 
   .account-course-details {
     grid-template-columns: 1fr;
+  }
+
+  .account-notifications > div {
+    grid-template-columns: 24px 1fr;
+  }
+
+  .account-notifications .simple-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .home-institutional article {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
   }
 }

@@ -11,6 +11,9 @@ import {
 import {
   calendarActivities,
   filteredAssignments,
+  groupConsecutiveSchedule,
+  normalizeScheduleItem,
+  scheduleItems,
   visualStatus,
 } from './data.js'
 
@@ -71,5 +74,25 @@ describe('academic data', () => {
       endsAt: null,
       source,
     }])
+  })
+
+  it('reads wrapped effective schedules and groups only matching consecutive blocks', () => {
+    const schedule = scheduleItems({ schedule: [
+      { id: '1', starts_at: '14:20', ends_at: '15:10', subject: { display_name: 'Taller', detail: 'Montaje' } },
+      { id: '2', starts_at: '15:10', ends_at: '16:00', subject: { display_name: 'Taller', detail: 'Montaje' } },
+      { id: '3', starts_at: '16:10', ends_at: '17:00', subject: { display_name: 'Pastoral' } },
+    ] })
+    const groups = groupConsecutiveSchedule(schedule)
+    expect(groups).toHaveLength(2)
+    expect(groups[0]).toMatchObject({ starts_at: '14:20', ends_at: '16:00', visualTitle: 'Taller', visualDetail: 'Montaje' })
+  })
+
+  it('never exposes known internal subject codes as the primary label', () => {
+    expect(normalizeScheduleItem({ subject: { name: 'MDE_Electrodomésticos' } })).toMatchObject({
+      visualTitle: 'Taller',
+      visualDetail: 'Electrodomésticos',
+    })
+    expect(normalizeScheduleItem({ subject: { name: 'EF' } }).visualTitle).toBe('Educación Física')
+    expect(normalizeScheduleItem({ subject: { name: 'P' } }).visualTitle).toBe('Pastoral')
   })
 })

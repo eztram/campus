@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { getAssignment } from '../api.js'
 import { formatDate, formatTime, isOverdue } from '../academic/dates.js'
 import { STATUS_LABELS, TYPE_LABELS, URGENCY_LABELS } from '../academic/data.js'
@@ -26,7 +27,7 @@ export default function AssignmentDetailPage() {
 
   return (
     <main className="page academic-page detail-page">
-      <Link className="back-link" to="/asignaciones" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/asignaciones" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       {request.status === 'loading' && <p>Cargando...</p>}
       {request.status === 'error' && <p>{request.error?.status === 404 ? 'No encontrado.' : 'No se pudo cargar.'}</p>}
       {request.status === 'success' && assignment && (

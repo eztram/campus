@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { getAllGalleryItems } from './gallery.js'
 import Lightbox from './Lightbox.jsx'
 
@@ -27,7 +28,7 @@ export default function GalleryPage() {
 
   return (
     <main className="page gallery-page">
-      <Link className="back-link" to="/" aria-label="Volver">←</Link>
+      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Galería</h1>
 
       {state.status === 'loading' && !state.items.length && <p role="status">Cargando...</p>}
