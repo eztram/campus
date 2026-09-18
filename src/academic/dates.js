@@ -87,12 +87,14 @@ export function formatTime(value) {
 export function formatDate(value, options = {}) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value ?? ''
-  return new Intl.DateTimeFormat('es-DO', {
+  const label = new Intl.DateTimeFormat('es-DO', {
     timeZone: ELO_TIME_ZONE,
+    weekday: options.weekday ? 'long' : undefined,
     day: 'numeric',
     month: options.long ? 'long' : 'short',
     ...(options.year ? { year: 'numeric' } : {}),
   }).format(date)
+  return options.weekday ? label.charAt(0).toUpperCase() + label.slice(1) : label
 }
 
 export function formatDateTime(value, options = {}) {

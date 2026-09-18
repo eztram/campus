@@ -7,6 +7,7 @@ import ScheduleList from '../academic/ScheduleList.jsx'
 import {
   addDays,
   dateKey,
+  formatDate,
   formatDateTime,
   formatDayKey,
   startOfWeek,
@@ -39,14 +40,14 @@ function Upcoming({ request, kind }) {
           <Link className="upcoming-task" to={`/asignaciones/${activity.id}`} key={`${activity.kind}-${activity.id}`}>
             <p className="label">{TYPE_LABELS[activity.type] ?? 'Tarea'}</p>
             <h3>{activity.title}</h3>
-            <time dateTime={activity.at}>{formatDateTime(activity.at)}</time>
+            <time dateTime={activity.at}>{formatDateTime(activity.at, { weekday: true, long: true })}</time>
             {activity.subject && <p>{subjectVisualName(activity.subject)}</p>}
           </Link>
         ) : (
           <article className={`institutional-event ${isImportantInstitutionalEvent(activity) ? 'important-event' : ''}`} key={`${activity.kind}-${activity.id}`}>
             <p className="label">Evento · ITESA</p>
             <h3>{activity.title}</h3>
-            <time dateTime={activity.at}>{formatDateTime(activity.at)}</time>
+            <time dateTime={activity.at}>{formatDate(activity.at, { weekday: true, long: true })}</time>
             {activity.location && <p>{activity.location}</p>}
           </article>
         )

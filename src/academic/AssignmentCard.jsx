@@ -37,7 +37,7 @@ export default function AssignmentCard({
           {assignment.description && <p className="assignment-excerpt">{assignment.description}</p>}
           {assignment.due_at && (
             <>
-              <time dateTime={assignment.due_at}>{formatDateTime(assignment.due_at)}</time>
+              <time dateTime={assignment.due_at}>{formatDateTime(assignment.due_at, { weekday: true, long: true })}</time>
               <p>{relativeDue(assignment.due_at)}</p>
             </>
           )}

@@ -74,7 +74,7 @@ export default function AssignmentDetailPage() {
           <div className="detail-fields">
             {assignment.due_at && (
               <Field label={isOverdue(assignment) ? 'Venció' : 'Entrega'}>
-                <time dateTime={assignment.due_at}>{formatDate(assignment.due_at, { long: true, year: true })}<br />{formatTime(assignment.due_at)}</time>
+                <time dateTime={assignment.due_at}>{formatDate(assignment.due_at, { weekday: true, long: true, year: true })}<br />{formatTime(assignment.due_at)}</time>
               </Field>
             )}
             <Field label="Tipo">{TYPE_LABELS[assignment.type] ?? assignment.type}</Field>

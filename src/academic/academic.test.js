@@ -4,6 +4,8 @@ import {
   addMonths,
   dateKey,
   dateKeyFromInstant,
+  formatDate,
+  formatDateTime,
   isOverdue,
   startOfWeek,
   monthGrid,
@@ -34,6 +36,14 @@ describe('ELO timezone dates', () => {
   it('constructs school wall times as real Santo Domingo instants', () => {
     expect(schoolTimeInstant('2026-09-18', '07:40').toISOString()).toBe('2026-09-18T11:40:00.000Z')
     expect(schoolTimeInstant('2026-09-18', '14:20').toISOString()).toBe('2026-09-18T18:20:00.000Z')
+  })
+
+  it('formats tasks with weekday and lets all-day events omit the artificial time', () => {
+    const value = '2026-09-21T12:00:00.000Z'
+    expect(formatDateTime(value, { weekday: true, long: true })).toContain('Lunes, 21 de septiembre')
+    expect(formatDateTime(value, { weekday: true, long: true })).toContain('8:00 a. m.')
+    expect(formatDate(value, { weekday: true, long: true })).toBe('Lunes, 21 de septiembre')
+    expect(formatDate(value, { weekday: true, long: true })).not.toContain('a. m.')
   })
 
   it('performs calendar arithmetic without timezone drift', () => {

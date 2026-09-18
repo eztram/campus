@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { getAcademicNow, getAssignments, getCalendar, getSchedule } from '../api.js'
 import { arrayData, calendarActivities, isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS, upcomingAssignments } from '../academic/data.js'
-import { addDays, dateKey, dateKeyFromInstant, ELO_TIME_ZONE, formatDateTime } from '../academic/dates.js'
+import { addDays, dateKey, dateKeyFromInstant, ELO_TIME_ZONE, formatDate, formatDateTime } from '../academic/dates.js'
 import NowSummary from '../academic/NowSummary.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
 import { useMinuteNow } from '../academic/useMinuteNow.js'
@@ -92,7 +92,7 @@ export default function HomePage() {
                 <Link className={`home-task-item urgency-${String(assignment.urgency_level ?? 'low').toLowerCase()}`} to={`/asignaciones/${assignment.id}`} key={assignment.id}>
                   <span className="label">{TYPE_LABELS[assignment.type] ?? 'Tarea'}{assignment.urgency_level === 'URGENT' ? ' · Urgente' : ''}</span>
                   <strong>{assignment.title}</strong>
-                  {assignment.due_at && <time dateTime={assignment.due_at}>{formatDateTime(assignment.due_at)}</time>}
+                  {assignment.due_at && <time dateTime={assignment.due_at}>{formatDateTime(assignment.due_at, { weekday: true, long: true })}</time>}
                   {assignment.subject && <span>{subjectVisualName(assignment.subject)}</span>}
                 </Link>
               ))}
@@ -115,7 +115,7 @@ export default function HomePage() {
             <article className={isImportantInstitutionalEvent(activity) ? 'important-event' : ''} key={`${activity.kind}-${activity.id}`}>
               <span className="label">Evento · ITESA</span>
               <strong>{activity.title}</strong>
-              <time dateTime={activity.at}>{formatDateTime(activity.at)}</time>
+              <time dateTime={activity.at}>{formatDate(activity.at, { weekday: true, long: true })}</time>
             </article>
           ))}
           </div>

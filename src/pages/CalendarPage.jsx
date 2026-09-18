@@ -5,6 +5,7 @@ import { getCalendar } from '../api.js'
 import {
   addMonths,
   dateKey,
+  formatDate,
   formatDateTime,
   formatDayKey,
   formatMonthTitle,
@@ -41,8 +42,12 @@ function ActivityDetails({ activity, onClose }) {
         <button className="calendar-dialog-close" type="button" onClick={onClose} aria-label="Cerrar" autoFocus><X aria-hidden="true" /></button>
         <p className="label">{activityLabel(activity)}</p>
         <h2 id="calendar-dialog-title">{activity.title}</h2>
-        <time dateTime={activity.at}>{formatDateTime(activity.at, { year: true })}</time>
-        {activity.endsAt && <p>Hasta {formatDateTime(activity.endsAt, { year: true })}</p>}
+        <time dateTime={activity.at}>{activity.kind === 'assignment'
+          ? formatDateTime(activity.at, { weekday: true, long: true, year: true })
+          : formatDate(activity.at, { weekday: true, long: true, year: true })}</time>
+        {activity.endsAt && <p>Hasta {activity.kind === 'assignment'
+          ? formatDateTime(activity.endsAt, { weekday: true, long: true, year: true })
+          : formatDate(activity.endsAt, { weekday: true, long: true, year: true })}</p>}
         {activity.subject?.name && <p>{activity.subject.name}</p>}
         {activity.location && <p>{activity.location}</p>}
         {activity.source?.description && <p>{activity.source.description}</p>}
@@ -96,7 +101,9 @@ function MobileCalendar({ days, month, activities, onSelect }) {
             <button type="button" key={`${activity.kind}-${activity.id}-${index}`} onClick={() => onSelect(activity)}>
               <span className="label">{activityLabel(activity)}</span>
               <strong>{activity.title}</strong>
-              <time dateTime={activity.at}>{formatDateTime(activity.at)}</time>
+              <time dateTime={activity.at}>{activity.kind === 'assignment'
+                ? formatDateTime(activity.at, { weekday: true, long: true })
+                : formatDate(activity.at, { weekday: true, long: true })}</time>
             </button>
           ))}
         </section>
