@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { getAcademicNow, getAssignments, getCalendar, getSchedule } from '../api.js'
 import { arrayData, calendarActivities, isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS, upcomingAssignments } from '../academic/data.js'
-import { addDays, dateKey, dateKeyFromInstant, ELO_TIME_ZONE, formatDate, formatDateTime } from '../academic/dates.js'
+import { addDays, CAMPUS_TIME_ZONE, dateKey, dateKeyFromInstant, formatDate, formatDateTime } from '../academic/dates.js'
 import NowSummary from '../academic/NowSummary.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
 import { useMinuteNow } from '../academic/useMinuteNow.js'
@@ -18,7 +18,7 @@ function firstName(user) {
 
 export function greetingForTime(value = new Date()) {
   const hour = Number(new Intl.DateTimeFormat('en', {
-    timeZone: ELO_TIME_ZONE,
+    timeZone: CAMPUS_TIME_ZONE,
     hour: '2-digit',
     hourCycle: 'h23',
   }).format(value))
@@ -49,12 +49,12 @@ export default function HomePage() {
     ? calendarActivities(calendarRequest.data).filter((activity) => activity.kind !== 'assignment').slice(0, 3)
     : []
 
-  useEffect(() => { document.title = 'ELO' }, [])
+  useEffect(() => { document.title = 'eztram Campus' }, [])
 
   return (
     <main className="page home-page">
       <header className="home-header">
-        <h1>ELO</h1>
+        <h1>eztram Campus</h1>
         <p>{greetingForTime(now)}, {firstName(account.user)}</p>
       </header>
 

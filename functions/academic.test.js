@@ -5,7 +5,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 function context({ method = 'GET', path = 'assignments', cookie = '' } = {}) {
   return {
-    request: new Request(`https://elo.eztram.co/api/academic/${path}?status=pending`, {
+    request: new Request(`https://campus.eztram.co/api/academic/${path}?status=pending`, {
       method,
       headers: cookie ? { Cookie: cookie } : {},
     }),
@@ -15,7 +15,7 @@ function context({ method = 'GET', path = 'assignments', cookie = '' } = {}) {
 }
 
 describe('academic BFF', () => {
-  it('allows only the academic read endpoints used by ELO', () => {
+  it('allows only the academic read endpoints used by Campus', () => {
     expect(isAllowedAcademicPath('now')).toBe(true)
     expect(isAllowedAcademicPath('assignments/id-1')).toBe(true)
     expect(isAllowedAcademicPath('assignments/id-1/resources')).toBe(false)
@@ -37,12 +37,12 @@ describe('academic BFF', () => {
     vi.stubGlobal('fetch', fetch)
 
     const response = await handleAcademicRequest(context({
-      cookie: '__Host-elo_account=session-token; other=value',
+      cookie: '__Host-campus_account=session-token; other=value',
     }))
 
     expect(response.status).toBe(200)
     expect(fetch).toHaveBeenCalledWith(
-      new URL('https://api.eztram.co/elo/v1/public/assignments?status=pending'),
+      new URL('https://api.eztram.co/campus/v1/public/assignments?status=pending'),
       expect.objectContaining({
         method: 'GET',
         headers: expect.objectContaining({ Authorization: 'Bearer session-token' }),
@@ -52,7 +52,7 @@ describe('academic BFF', () => {
   })
 
   it('rejects writes instead of acting as an open API proxy', async () => {
-    const response = await handleAcademicRequest(context({ method: 'POST', cookie: '__Host-elo_account=token' }))
+    const response = await handleAcademicRequest(context({ method: 'POST', cookie: '__Host-campus_account=token' }))
     expect(response.status).toBe(405)
   })
 })

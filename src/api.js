@@ -30,7 +30,7 @@ async function academicRequest(path, signal) {
   const body = await response.json().catch(() => null)
   if (!response.ok || body?.ok === false) {
     if (response.status === 401 && typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('elo:session-expired'))
+      window.dispatchEvent(new Event('campus:session-expired'))
     }
     const error = new Error('Academic request failed')
     error.status = response.status

@@ -8,7 +8,7 @@ vi.mock('./AccountContext.jsx', () => ({ useAccount: vi.fn() }))
 describe('private application guard', () => {
   beforeEach(() => {
     vi.stubGlobal('window', {
-      location: { search: '', pathname: '/', href: 'https://elo.eztram.co/', assign: vi.fn() },
+      location: { search: '', pathname: '/', href: 'https://campus.eztram.co/', assign: vi.fn() },
       history: { replaceState: vi.fn() },
     })
   })
@@ -18,7 +18,7 @@ describe('private application guard', () => {
   it('renders only the minimal loading screen while checking the session', () => {
     vi.mocked(useAccount).mockReturnValue({ status: 'loading', user: null })
     const html = renderToStaticMarkup(<PrivateApp><p>Contenido privado</p></PrivateApp>)
-    expect(html).toContain('<h1>ELO</h1>')
+    expect(html).toContain('<h1>eztram Campus</h1>')
     expect(html).toContain('Cargando...')
     expect(html).not.toContain('Contenido privado')
   })

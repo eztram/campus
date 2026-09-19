@@ -69,7 +69,8 @@ export async function handleAssignmentMediaRequest(context) {
   if (method !== 'GET' && method !== 'HEAD') {
     return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
   }
-  if (!context.env?.ELO_BUCKET) return new Response('Not Found', { status: 404 })
+  const bucket = context.env?.CAMPUS_BUCKET ?? context.env?.ELO_BUCKET
+  if (!bucket) return new Response('Not Found', { status: 404 })
 
   const path = requestedPath(context.params)
   if (!isSafeAssignmentPath(path)) return new Response('Not Found', { status: 404 })
@@ -77,8 +78,8 @@ export async function handleAssignmentMediaRequest(context) {
   try {
     const key = `${ASSIGNMENTS_PREFIX}${path}`
     const object = method === 'HEAD'
-      ? await context.env.ELO_BUCKET.head(key)
-      : await context.env.ELO_BUCKET.get(key)
+      ? await bucket.head(key)
+      : await bucket.get(key)
     if (!object) return new Response('Not Found', { status: 404 })
 
     const headers = headersFor(object, path)

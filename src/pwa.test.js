@@ -58,8 +58,14 @@ describe('Push data', () => {
     const local = storage()
     writePushManagement({ id: 'device', token: 'manage', endpoint: 'private' }, local)
     expect(readPushManagement(local)).toEqual({ id: 'device', token: 'manage' })
-    expect(local.getItem('elo.push.management.v1')).not.toContain('private')
+    expect(local.getItem('campus.push.management.v1')).not.toContain('private')
     writePushManagement(null, local)
     expect(readPushManagement(local)).toBeNull()
+  })
+
+  it('reads the previous ELO push management record during migration', () => {
+    const local = storage()
+    local.setItem('elo.push.management.v1', JSON.stringify({ id: 'legacy-device', token: 'legacy-token' }))
+    expect(readPushManagement(local)).toEqual({ id: 'legacy-device', token: 'legacy-token' })
   })
 })

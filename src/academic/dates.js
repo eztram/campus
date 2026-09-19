@@ -1,7 +1,7 @@
-export const ELO_TIME_ZONE = 'America/Santo_Domingo'
+export const CAMPUS_TIME_ZONE = 'America/Santo_Domingo'
 
 const dateKeyFormatter = new Intl.DateTimeFormat('en-CA', {
-  timeZone: ELO_TIME_ZONE,
+  timeZone: CAMPUS_TIME_ZONE,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
@@ -78,7 +78,7 @@ export function formatTime(value) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value ?? ''
   return new Intl.DateTimeFormat('es-DO', {
-    timeZone: ELO_TIME_ZONE,
+    timeZone: CAMPUS_TIME_ZONE,
     hour: 'numeric',
     minute: '2-digit',
   }).format(date)
@@ -88,7 +88,7 @@ export function formatDate(value, options = {}) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value ?? ''
   const label = new Intl.DateTimeFormat('es-DO', {
-    timeZone: ELO_TIME_ZONE,
+    timeZone: CAMPUS_TIME_ZONE,
     weekday: options.weekday ? 'long' : undefined,
     day: 'numeric',
     month: options.long ? 'long' : 'short',
@@ -144,7 +144,7 @@ export function minutesInTimeZone(value) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
   const valueParts = parts(new Intl.DateTimeFormat('en', {
-    timeZone: ELO_TIME_ZONE,
+    timeZone: CAMPUS_TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -158,7 +158,7 @@ export function clockMinutes(value) {
 }
 
 const zonedDateTimeFormatter = new Intl.DateTimeFormat('en-CA', {
-  timeZone: ELO_TIME_ZONE,
+  timeZone: CAMPUS_TIME_ZONE,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',

@@ -76,7 +76,7 @@ function TransparencyPage() {
   ]
 
   return (
-    <StandardPage title="Transparencia" titleText="Transparencia — ELO" backTo="/">
+    <StandardPage title="Transparencia" titleText="Transparencia — eztram Campus" backTo="/">
       <div className="box-list">
         {options.map((option) => (
           <MenuLink key={option.slug} to={`/transparencia/${option.slug}`}>
@@ -94,7 +94,7 @@ function ContributionsPage() {
   return (
     <StandardPage
       title="Aportes"
-      titleText="Aportes — ELO"
+      titleText="Aportes — eztram Campus"
       backTo="/transparencia"
     >
       {request.status === 'loading' && <p role="status">Cargando...</p>}
@@ -176,7 +176,7 @@ function ContributionPage() {
 
   if (request.status === 'loading') {
     return (
-      <StandardPage title="Aportes" titleText="Aportes — ELO" backTo="/transparencia/aportes">
+      <StandardPage title="Aportes" titleText="Aportes — eztram Campus" backTo="/transparencia/aportes">
         <p role="status">Cargando...</p>
       </StandardPage>
     )
@@ -184,7 +184,7 @@ function ContributionPage() {
 
   if (request.status === 'error') {
     return (
-      <StandardPage title="Aportes" titleText="Aportes — ELO" backTo="/transparencia/aportes">
+      <StandardPage title="Aportes" titleText="Aportes — eztram Campus" backTo="/transparencia/aportes">
         <p role="alert">No se pudo cargar.</p>
       </StandardPage>
     )
@@ -195,7 +195,7 @@ function ContributionPage() {
   return (
     <StandardPage
       title={sheet.title}
-      titleText={`${sheet.title} — ELO`}
+      titleText={`${sheet.title} — eztram Campus`}
       backTo="/transparencia/aportes"
     >
       {sheet.description && <p className="description">{sheet.description}</p>}
@@ -207,7 +207,7 @@ function ContributionPage() {
 function NotFoundPage() {
   return (
     <main className="page">
-      <PageTitle>No encontrado — ELO</PageTitle>
+      <PageTitle>No encontrado — eztram Campus</PageTitle>
       <BackLink to="/" />
       <p>No encontrado.</p>
     </main>

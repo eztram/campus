@@ -26,7 +26,7 @@ import {
   visualStatus,
 } from './data.js'
 
-describe('ELO timezone dates', () => {
+describe('Campus timezone dates', () => {
   it('uses America/Santo_Domingo when resolving calendar days', () => {
     const instant = new Date('2026-09-10T04:30:00.000Z')
     expect(dateKey(instant)).toBe('2026-09-10')

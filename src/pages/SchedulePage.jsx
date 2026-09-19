@@ -20,7 +20,7 @@ import { useMinuteNow } from '../academic/useMinuteNow.js'
 
 function PageTitle() {
   useEffect(() => {
-    document.title = 'Horario — ELO'
+    document.title = 'Horario — eztram Campus'
   }, [])
   return null
 }

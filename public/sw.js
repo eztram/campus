@@ -1,13 +1,14 @@
 import { notificationDetails, safeAppUrl, shouldHandleFetch } from './sw-logic.js'
 
-const CACHE_NAME = 'elo-shell-v3'
+const CACHE_NAME = 'campus-shell-v2'
 const SHELL_URLS = [
   '/',
   '/manifest.webmanifest',
-  '/icons/elo.svg',
-  '/icons/elo-192.png',
-  '/icons/elo-512.png',
-  '/icons/elo-maskable-512.png',
+  '/icons/favicon.ico',
+  '/icons/favicon-32x32.png',
+  '/icons/apple-touch-icon.png',
+  '/icons/android-chrome-192x192.png',
+  '/icons/android-chrome-512x512.png',
 ]
 
 self.addEventListener('install', (event) => {
@@ -75,8 +76,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(Promise.all([
     self.registration.showNotification(title, {
       body,
-      icon: '/icons/elo-192.png',
-      badge: '/icons/elo-192.png',
+      icon: '/icons/android-chrome-192x192.png',
+      badge: '/icons/android-chrome-192x192.png',
       tag: typeof payload.tag === 'string' ? payload.tag : undefined,
       data: { url },
     }),

@@ -5,10 +5,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/elo-api': {
+      '/campus-api': {
         target: 'https://api.eztram.co',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/elo-api/, '/elo/v1'),
+        rewrite: (path) => path.replace(/^\/campus-api/, '/campus/v1'),
       },
     },
   },

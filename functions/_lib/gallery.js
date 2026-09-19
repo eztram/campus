@@ -85,12 +85,13 @@ function requestedMediaPath(params) {
 
 export async function handleGalleryRequest(context) {
   if (context.request.method !== 'GET') return methodNotAllowed()
-  if (!context.env?.ELO_BUCKET) return json({ error: 'unavailable' }, { status: 500 })
+  const bucket = context.env?.CAMPUS_BUCKET ?? context.env?.ELO_BUCKET
+  if (!bucket) return json({ error: 'unavailable' }, { status: 500 })
 
   const cursor = new URL(context.request.url).searchParams.get('cursor') || undefined
 
   try {
-    const result = await context.env.ELO_BUCKET.list({
+    const result = await bucket.list({
       prefix: GALLERY_PREFIX,
       cursor,
       limit: 1000,
@@ -111,7 +112,8 @@ export async function handleGalleryRequest(context) {
 export async function handleMediaRequest(context) {
   const method = context.request.method
   if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed()
-  if (!context.env?.ELO_BUCKET) return new Response('Not Found', { status: 404 })
+  const bucket = context.env?.CAMPUS_BUCKET ?? context.env?.ELO_BUCKET
+  if (!bucket) return new Response('Not Found', { status: 404 })
 
   const path = requestedMediaPath(context.params)
   if (!isSafeImagePath(path)) return new Response('Not Found', { status: 404 })
@@ -120,8 +122,8 @@ export async function handleMediaRequest(context) {
 
   try {
     const object = method === 'HEAD'
-      ? await context.env.ELO_BUCKET.head(key)
-      : await context.env.ELO_BUCKET.get(key)
+      ? await bucket.head(key)
+      : await bucket.get(key)
 
     if (!object) return new Response('Not Found', { status: 404 })
 

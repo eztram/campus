@@ -1,4 +1,4 @@
-const SESSION_COOKIE = '__Host-elo_account'
+const SESSION_COOKIE = '__Host-campus_account'
 const EXACT_PATHS = new Set(['now', 'calendar', 'schedule', 'assignments', 'subjects'])
 
 function parseCookies(value) {
@@ -54,7 +54,7 @@ export async function handleAcademicRequest(context) {
 
   const apiBase = String(env?.API_BASE_URL || 'https://api.eztram.co').replace(/\/+$/, '')
   const requestUrl = new URL(request.url)
-  const upstream = new URL(`${apiBase}/elo/v1/public/${path}${requestUrl.search}`)
+  const upstream = new URL(`${apiBase}/campus/v1/public/${path}${requestUrl.search}`)
   const response = await fetch(upstream, {
     method: request.method,
     headers: {

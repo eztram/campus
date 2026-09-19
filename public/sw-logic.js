@@ -12,7 +12,7 @@ export function safeAppUrl(value, origin) {
 
 export function notificationDetails(payload, origin) {
   return {
-    title: typeof payload?.title === 'string' ? payload.title : 'ELO',
+    title: typeof payload?.title === 'string' ? payload.title : 'Campus',
     body: typeof payload?.body === 'string' ? payload.body : 'Tienes una nueva notificación.',
     url: safeAppUrl(payload?.url, origin),
   }
@@ -22,5 +22,5 @@ export function shouldHandleFetch(request, origin) {
   if (request.method !== 'GET') return false
   const url = new URL(request.url)
   if (url.origin !== origin) return false
-  return !['/api/', '/auth/', '/media/', '/elo-api/'].some((prefix) => url.pathname.startsWith(prefix))
+  return !['/api/', '/auth/', '/media/', '/campus-api/'].some((prefix) => url.pathname.startsWith(prefix))
 }

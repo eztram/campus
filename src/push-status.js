@@ -40,10 +40,10 @@ export function usePushStatus() {
   useEffect(() => {
     refresh()
     window.addEventListener('focus', refresh)
-    window.addEventListener('elo:push-changed', refresh)
+    window.addEventListener('campus:push-changed', refresh)
     return () => {
       window.removeEventListener('focus', refresh)
-      window.removeEventListener('elo:push-changed', refresh)
+      window.removeEventListener('campus:push-changed', refresh)
     }
   }, [refresh])
 

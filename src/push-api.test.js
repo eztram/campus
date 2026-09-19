@@ -26,11 +26,11 @@ describe('public Push API', () => {
     await deletePushSubscription('device/id', 'management-token')
 
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      'https://api.eztram.co/elo/v1/public/push/config',
-      'https://api.eztram.co/elo/v1/public/push/subscriptions',
-      'https://api.eztram.co/elo/v1/public/push/subscriptions/device%2Fid',
-      'https://api.eztram.co/elo/v1/public/push/subscriptions/device%2Fid',
-      'https://api.eztram.co/elo/v1/public/push/subscriptions/device%2Fid',
+      'https://api.eztram.co/campus/v1/public/push/config',
+      'https://api.eztram.co/campus/v1/public/push/subscriptions',
+      'https://api.eztram.co/campus/v1/public/push/subscriptions/device%2Fid',
+      'https://api.eztram.co/campus/v1/public/push/subscriptions/device%2Fid',
+      'https://api.eztram.co/campus/v1/public/push/subscriptions/device%2Fid',
     ])
     expect(fetch.mock.calls.map(([, options]) => options.method)).toEqual(['GET', 'POST', 'GET', 'PATCH', 'DELETE'])
     expect(fetch.mock.calls[1][1].body).toBe(JSON.stringify({ subscription: { endpoint: 'push-endpoint' }, preferences: { reminders: true } }))

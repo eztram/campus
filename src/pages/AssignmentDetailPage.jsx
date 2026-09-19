@@ -22,7 +22,7 @@ export default function AssignmentDetailPage() {
   const personalProgress = progressState.progress.get(id)
   const personallyCompleted = personalProgress?.completed === true
   useEffect(() => {
-    document.title = assignment?.title ? `${assignment.title} — ELO` : 'Asignación — ELO'
+    document.title = assignment?.title ? `${assignment.title} — eztram Campus` : 'Asignación — eztram Campus'
   }, [assignment?.title])
 
   return (

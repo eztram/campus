@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Download } from 'lucide-react'
 import { isAppleMobile, isStandalone } from '../pwa.js'
 
-export default function InstallElo({ compact = false, label = 'Instalar ELO' }) {
+export default function InstallCampus({ compact = false, label = 'Instalar Campus' }) {
   const [installPrompt, setInstallPrompt] = useState(null)
   const [showInstructions, setShowInstructions] = useState(false)
   const [standalone, setStandalone] = useState(() => isStandalone())
@@ -46,7 +46,7 @@ export default function InstallElo({ compact = false, label = 'Instalar ELO' }) 
     <div className={compact ? 'install-control compact' : 'install-control'}>
       <button type="button" className="simple-button icon-button" onClick={install}><Download aria-hidden="true" />{label}</button>
       {showInstructions && appleMobile && (
-        <p>Para instalar ELO:<br />Compartir → Añadir a pantalla de inicio</p>
+        <p>Para instalar Campus:<br />Compartir → Añadir a pantalla de inicio</p>
       )}
     </div>
   )

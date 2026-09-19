@@ -41,7 +41,7 @@ export default function AccountPage() {
   }
 
   useEffect(() => {
-    document.title = 'Cuenta — ELO'
+    document.title = 'Cuenta — eztram Campus'
     if (account.status !== 'authenticated') {
       setSummary(null)
       setHistory({ items: [], pagination: null })

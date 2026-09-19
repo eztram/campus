@@ -63,7 +63,7 @@ describe('same-origin account API', () => {
     await expect(getCurrentAccount()).rejects.toBeInstanceOf(AccountApiError)
   })
 
-  it('returns to the current ELO path without putting personal data in the URL', () => {
+  it('returns to the current Campus path without putting personal data in the URL', () => {
     const href = loginHref({ pathname: '/asignaciones/abc', search: '?view=completed' })
     expect(href).toBe('/auth/login?returnTo=%2Fasignaciones%2Fabc%3Fview%3Dcompleted')
   })

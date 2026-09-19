@@ -6,6 +6,7 @@ function fakeStorage(initial = {}) {
   return {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
   }
 }
 
@@ -13,7 +14,7 @@ function fakeRoot() {
   return { dataset: {}, style: {} }
 }
 
-describe('ELO theme preference', () => {
+describe('Campus theme preference', () => {
   it('applies and persists dark mode across a new read', () => {
     const storage = fakeStorage()
     const root = fakeRoot()
@@ -29,5 +30,14 @@ describe('ELO theme preference', () => {
     expect(saveTheme('light', storage, root)).toBe('light')
     expect(readTheme(storage)).toBe('light')
     expect(applyTheme('system', root)).toBe('light')
+  })
+
+  it('migrates the previous ELO preference without losing dark mode', () => {
+    const storage = fakeStorage({ elo_theme: 'dark' })
+    const root = fakeRoot()
+    expect(readTheme(storage)).toBe('dark')
+    saveTheme(readTheme(storage), storage, root)
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+    expect(storage.getItem('elo_theme')).toBeNull()
   })
 })

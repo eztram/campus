@@ -7,7 +7,7 @@ export default function StudentsPage() {
   const request = useRequest(getStudents, [])
   const students = request.status === 'success' ? studentItems(request.data) : []
 
-  useEffect(() => { document.title = 'Estudiantes — ELO' }, [])
+  useEffect(() => { document.title = 'Estudiantes — eztram Campus' }, [])
 
   return (
     <main className="page students-page">

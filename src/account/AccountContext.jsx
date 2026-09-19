@@ -25,8 +25,8 @@ export function AccountProvider({ children }) {
 
   useEffect(() => {
     const handleExpiredSession = () => setAccount({ status: 'guest', user: null })
-    window.addEventListener('elo:session-expired', handleExpiredSession)
-    return () => window.removeEventListener('elo:session-expired', handleExpiredSession)
+    window.addEventListener('campus:session-expired', handleExpiredSession)
+    return () => window.removeEventListener('campus:session-expired', handleExpiredSession)
   }, [])
 
   const expireSession = useCallback(() => {

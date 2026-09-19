@@ -13,7 +13,7 @@ function SummaryItem({ label, value, available = false }) {
 }
 
 export default function ExpensesPage() {
-  useEffect(() => { document.title = 'Gastos — ELO' }, [])
+  useEffect(() => { document.title = 'Gastos — eztram Campus' }, [])
 
   return (
     <main className="page expenses-page">

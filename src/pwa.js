@@ -9,7 +9,8 @@ export const DEFAULT_PUSH_PREFERENCES = Object.freeze({
   reminder_3_hours: true,
 })
 
-const PUSH_MANAGEMENT_KEY = 'elo.push.management.v1'
+const PUSH_MANAGEMENT_KEY = 'campus.push.management.v1'
+const LEGACY_PUSH_MANAGEMENT_KEY = 'elo.push.management.v1'
 
 export function isStandalone(windowObject = window, navigatorObject = navigator) {
   return windowObject.matchMedia?.('(display-mode: standalone)').matches === true
@@ -58,7 +59,7 @@ export function preferencesFromResponse(response) {
 
 export function readPushManagement(storage = localStorage) {
   try {
-    const value = JSON.parse(storage.getItem(PUSH_MANAGEMENT_KEY))
+    const value = JSON.parse(storage.getItem(PUSH_MANAGEMENT_KEY) ?? storage.getItem(LEGACY_PUSH_MANAGEMENT_KEY))
     return typeof value?.id === 'string' && typeof value?.token === 'string' ? value : null
   } catch {
     return null
@@ -68,9 +69,11 @@ export function readPushManagement(storage = localStorage) {
 export function writePushManagement(value, storage = localStorage) {
   if (!value) {
     storage.removeItem(PUSH_MANAGEMENT_KEY)
+    storage.removeItem(LEGACY_PUSH_MANAGEMENT_KEY)
     return
   }
   storage.setItem(PUSH_MANAGEMENT_KEY, JSON.stringify({ id: value.id, token: value.token }))
+  storage.removeItem(LEGACY_PUSH_MANAGEMENT_KEY)
 }
 
 export function updateAppBadge(count, navigatorObject = navigator) {

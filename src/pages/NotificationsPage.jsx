@@ -8,7 +8,7 @@ import {
   getPushSubscription,
   updatePushPreferences,
 } from '../api.js'
-import InstallElo from '../components/InstallElo.jsx'
+import InstallCampus from '../components/InstallCampus.jsx'
 import {
   DEFAULT_PUSH_PREFERENCES,
   isAppleMobile,
@@ -49,7 +49,7 @@ export default function NotificationsPage() {
   const [management, setManagement] = useState(() => readPushManagement())
 
   useEffect(() => {
-    document.title = 'Notificaciones — ELO'
+    document.title = 'Notificaciones — eztram Campus'
     if (requiresAppleInstall) {
       setState({ status: 'requires-install', message: '' })
       return
@@ -116,7 +116,7 @@ export default function NotificationsPage() {
         writePushManagement(nextManagement)
         setManagement(nextManagement)
         setState({ status: 'active', message: 'Notificaciones activadas.' })
-        window.dispatchEvent(new Event('elo:push-changed'))
+        window.dispatchEvent(new Event('campus:push-changed'))
       } catch (error) {
         if (!existing) await subscription.unsubscribe()
         throw error
@@ -161,7 +161,7 @@ export default function NotificationsPage() {
       writePushManagement(null)
       setManagement(null)
       setState({ status: 'inactive', message: 'Notificaciones desactivadas.' })
-      window.dispatchEvent(new Event('elo:push-changed'))
+      window.dispatchEvent(new Event('campus:push-changed'))
     } catch {
       setState({ status: 'active', message: 'No se pudieron desactivar las notificaciones.' })
     }
@@ -177,8 +177,8 @@ export default function NotificationsPage() {
 
       {requiresAppleInstall ? (
         <section className="notification-intro">
-          <p>Instala ELO en tu pantalla de inicio para activar notificaciones.</p>
-          <InstallElo label="Cómo instalar" />
+          <p>Instala Campus en tu pantalla de inicio para activar notificaciones.</p>
+          <InstallCampus label="Cómo instalar" />
         </section>
       ) : (
         <>

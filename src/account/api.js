@@ -26,7 +26,7 @@ export async function accountFetch(path, options = {}) {
 
   if (!response.ok || body?.ok === false) {
     if (response.status === 401 && typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('elo:session-expired'))
+      window.dispatchEvent(new Event('campus:session-expired'))
     }
     throw new AccountApiError('Account request failed', response.status, body?.error)
   }

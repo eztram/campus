@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { notificationDetails, safeAppUrl, shouldHandleFetch } from '../public/sw-logic.js'
 
 describe('service worker notification routing', () => {
-  const origin = 'https://elo.eztram.co'
+  const origin = 'https://campus.eztram.co'
 
-  it('keeps assignment routes on ELO', () => {
-    expect(safeAppUrl('/asignaciones/assignment-id', origin)).toBe('https://elo.eztram.co/asignaciones/assignment-id')
+  it('keeps assignment routes on Campus', () => {
+    expect(safeAppUrl('/asignaciones/assignment-id', origin)).toBe('https://campus.eztram.co/asignaciones/assignment-id')
     expect(notificationDetails({
       title: 'Física',
       body: 'Taller de dinámica',
@@ -13,13 +13,13 @@ describe('service worker notification routing', () => {
     }, origin)).toEqual({
       title: 'Física',
       body: 'Taller de dinámica',
-      url: 'https://elo.eztram.co/asignaciones/assignment-id',
+      url: 'https://campus.eztram.co/asignaciones/assignment-id',
     })
   })
 
   it('does not open external notification URLs', () => {
-    expect(safeAppUrl('https://example.com/phishing', origin)).toBe('https://elo.eztram.co/')
-    expect(safeAppUrl('not a valid url%', origin)).toBe('https://elo.eztram.co/')
+    expect(safeAppUrl('https://example.com/phishing', origin)).toBe('https://campus.eztram.co/')
+    expect(safeAppUrl('not a valid url%', origin)).toBe('https://campus.eztram.co/')
   })
 
   it('does not cache API, media, external or write requests', () => {
@@ -27,7 +27,7 @@ describe('service worker notification routing', () => {
     expect(shouldHandleFetch({ method: 'GET', url: `${origin}/api/gallery` }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'GET', url: `${origin}/auth/login?returnTo=%2Fcuenta` }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'GET', url: `${origin}/media/001.jpeg` }, origin)).toBe(false)
-    expect(shouldHandleFetch({ method: 'GET', url: 'https://api.eztram.co/elo/v1/public/assignments' }, origin)).toBe(false)
+    expect(shouldHandleFetch({ method: 'GET', url: 'https://api.eztram.co/campus/v1/public/assignments' }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'POST', url: `${origin}/` }, origin)).toBe(false)
   })
 })

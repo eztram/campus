@@ -29,7 +29,7 @@ export function registerServiceWorker() {
       document.addEventListener('visibilitychange', checkForUpdate)
       window.setInterval(checkForUpdate, 60 * 60 * 1000)
     } catch {
-      // ELO remains usable as a regular website when registration is unavailable.
+      // Campus remains usable as a regular website when registration is unavailable.
     }
   })
 }

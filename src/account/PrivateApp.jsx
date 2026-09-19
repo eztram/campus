@@ -19,22 +19,22 @@ function clearAuthErrors() {
 }
 
 export function LoadingScreen() {
-  useEffect(() => { document.title = 'ELO' }, [])
-  return <main className="auth-screen"><h1>ELO</h1><p>Cargando...</p></main>
+  useEffect(() => { document.title = 'eztram Campus' }, [])
+  return <main className="auth-screen"><h1>eztram Campus</h1><p>Cargando...</p></main>
 }
 
 export function LoginScreen() {
   const [denied] = useState(() => accessDeniedFromSearch(window.location.search))
   useEffect(() => {
-    document.title = 'ELO'
+    document.title = 'eztram Campus'
     if (ERROR_KEYS.some((key) => new URLSearchParams(window.location.search).has(key))) clearAuthErrors()
   }, [denied])
 
   return (
     <main className="auth-screen">
-      <h1>ELO</h1>
+      <h1>eztram Campus</h1>
       <p className="auth-course">Taller de Electrónica<br />ITESA 5to A</p>
-      {denied && <p className="auth-denied" role="alert">Esta cuenta no tiene acceso a ELO.</p>}
+      {denied && <p className="auth-denied" role="alert">Esta cuenta no tiene acceso a eztram Campus.</p>}
       <LoginButton>{denied ? 'Intentar con otra cuenta' : 'Continuar con Google'}</LoginButton>
       <p className="auth-note">Solo pueden acceder estudiantes autorizados del curso.</p>
     </main>

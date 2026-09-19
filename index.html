@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#ffffff" />
     <script>
       try {
-        const theme = localStorage.getItem('elo_theme') === 'dark' ? 'dark' : 'light'
+        const storedTheme = localStorage.getItem('campus_theme') ?? localStorage.getItem('elo_theme')
+        const theme = storedTheme === 'dark' ? 'dark' : 'light'
         document.documentElement.dataset.theme = theme
         document.documentElement.style.colorScheme = theme
         document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111111' : '#ffffff'
@@ -14,15 +15,17 @@
         document.documentElement.dataset.theme = 'light'
       }
     </script>
-    <meta name="description" content="Taller de Electrónica ELO" />
+    <meta name="description" content="eztram Campus" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="ELO" />
+    <meta name="apple-mobile-web-app-title" content="Campus" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icons/elo.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/elo-180.png" />
-    <title>ELO</title>
+    <link rel="icon" href="/icons/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icons/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icons/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>eztram Campus</title>
   </head>
   <body>
     <div id="root"></div>

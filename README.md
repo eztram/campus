@@ -1,6 +1,9 @@
-# ELO
+# Campus
 
 Aplicación privada del Taller de Electrónica de ITESA 5to A.
+
+Dominio de producción: `https://campus.eztram.co`. La configuración de Wrangler
+usa el nombre `campus` y despliega `dist` como proyecto de Pages.
 
 ## Desarrollo
 
@@ -9,7 +12,7 @@ npm install
 npm run dev
 ```
 
-La URL de la API se configura con `VITE_ELO_API_URL`. Consulta `.env.example`.
+La URL de la API se configura con `VITE_CAMPUS_API_URL`. Consulta `.env.example`.
 
 ## Verificación
 
@@ -23,11 +26,14 @@ plataformas compatibles, como Cloudflare Pages y Netlify.
 
 ## Galería en Cloudflare Pages
 
-La galería obtiene su contenido del binding R2 `ELO_BUCKET`. En el proyecto de
+La galería obtiene su contenido del binding R2 `CAMPUS_BUCKET`. En el proyecto de
 Pages, configura el binding desde **Settings > Bindings > Add > R2 bucket**:
 
-- Variable name: `ELO_BUCKET`
-- Bucket: `elo-bucket`
+- Variable name: `CAMPUS_BUCKET`
+- Bucket recomendado: `campus-bucket`
+
+Durante la migración, las Functions todavía aceptan `ELO_BUCKET` como fallback
+para no interrumpir la galería ni los materiales antes de renombrar el binding.
 
 Después, vuelve a desplegar el proyecto. Las fotografías se leen únicamente de
 la carpeta `gallery/` del bucket.
@@ -35,7 +41,7 @@ la carpeta `gallery/` del bucket.
 Para subir una fotografía de prueba con Wrangler autenticado:
 
 ```sh
-npx wrangler r2 object put elo-bucket/gallery/001.jpg --file ./001.jpg --content-type image/jpeg --remote
+npx wrangler r2 object put campus-bucket/gallery/001.jpg --file ./001.jpg --content-type image/jpeg --remote
 ```
 
 La fotografía aparecerá automáticamente en `/galeria`.
@@ -47,7 +53,7 @@ no queda expuesto.
 ## Sección académica
 
 Las rutas `/horario`, `/calendario`, `/asignaciones` y `/asignaciones/:id` consumen los
-endpoints públicos configurados mediante `VITE_ELO_API_URL`. Las fechas se
+endpoints públicos configurados mediante `VITE_CAMPUS_API_URL`. Las fechas se
 interpretan y presentan usando la zona horaria `America/Santo_Domingo`.
 
 `/horario` reúne las vistas diaria, semanal y mensual. `/calendario` se conserva
@@ -58,9 +64,9 @@ está limitado al dominio de producción.
 
 ## PWA y Web Push
 
-ELO incluye manifest, iconos y un Service Worker registrable desde `/sw.js`.
+Campus incluye manifest, iconos y un Service Worker registrable desde `/sw.js`.
 El Service Worker conserva solamente el shell y los assets estáticos; no
-intercepta `/api`, `/media`, el proxy `/elo-api` ni peticiones a la API remota.
+intercepta `/api`, `/media`, el proxy `/campus-api` ni peticiones a la API remota.
 
 La ruta `/notificaciones` usa este contrato público, sin login:
 
@@ -78,7 +84,7 @@ del frontend.
 
 ## Acceso privado
 
-Toda la interfaz está protegida por la sesión del BFF first-party de ELO. Antes
+Toda la interfaz está protegida por la sesión del BFF first-party de Campus. Antes
 de renderizar una ruta, el frontend consulta `GET /api/account/me`; sin una
 sesión válida muestra únicamente la entrada con Google. No se almacenan tokens
 de Google o de sesión en el navegador.

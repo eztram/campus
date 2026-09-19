@@ -98,7 +98,7 @@ function HistoryList({ assignments, progressState }) {
 
 export default function AssignmentsPage() {
   useEffect(() => {
-    document.title = 'Asignaciones — ELO'
+    document.title = 'Asignaciones — eztram Campus'
   }, [])
   const [parameters, setParameters] = useSearchParams()
   const requestedView = parameters.get('view') ?? 'pending'

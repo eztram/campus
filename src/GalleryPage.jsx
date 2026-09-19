@@ -10,7 +10,7 @@ export default function GalleryPage() {
   const selectedIndex = state.items.findIndex((item) => item.key === selectedKey)
 
   useEffect(() => {
-    document.title = 'Galería — ELO'
+    document.title = 'Galería — eztram Campus'
     const controller = new AbortController()
 
     getAllGalleryItems(controller.signal, (items) => {

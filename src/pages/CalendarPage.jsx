@@ -149,7 +149,7 @@ export function MonthCalendarView() {
 
 export default function CalendarPage() {
   useEffect(() => {
-    document.title = 'Calendario — ELO'
+    document.title = 'Calendario — eztram Campus'
   }, [])
 
   return (
