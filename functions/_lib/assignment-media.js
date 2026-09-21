@@ -47,6 +47,13 @@ function shouldOpenInline(contentType) {
   return contentType.startsWith('image/') || contentType === 'application/pdf'
 }
 
+function notFound() {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'Cache-Control': 'private, no-store' },
+  })
+}
+
 function headersFor(object, path) {
   const headers = new Headers()
   object.writeHttpMetadata?.(headers)
@@ -72,17 +79,17 @@ export async function handleAssignmentMediaRequest(context) {
   // Production objects still live in the existing ELO_BUCKET binding.
   // CAMPUS_BUCKET remains only as a migration fallback.
   const bucket = context.env?.ELO_BUCKET ?? context.env?.CAMPUS_BUCKET
-  if (!bucket) return new Response('Not Found', { status: 404 })
+  if (!bucket) return notFound()
 
   const path = requestedPath(context.params)
-  if (!isSafeAssignmentPath(path)) return new Response('Not Found', { status: 404 })
+  if (!isSafeAssignmentPath(path)) return notFound()
 
   try {
     const key = `${ASSIGNMENTS_PREFIX}${path}`
     const object = method === 'HEAD'
       ? await bucket.head(key)
       : await bucket.get(key)
-    if (!object) return new Response('Not Found', { status: 404 })
+    if (!object) return notFound()
 
     const headers = headersFor(object, path)
     if (context.request.headers.get('If-None-Match') === object.httpEtag) {
@@ -92,6 +99,6 @@ export async function handleAssignmentMediaRequest(context) {
 
     return new Response(method === 'HEAD' ? null : object.body, { status: 200, headers })
   } catch {
-    return new Response('Not Found', { status: 404 })
+    return notFound()
   }
 }

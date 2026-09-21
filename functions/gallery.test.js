@@ -9,6 +9,7 @@ import {
   handleAssignmentMediaRequest,
   isSafeAssignmentPath,
 } from './_lib/assignment-media.js'
+import { onRequest as handleMediaRoute } from './media/[[path]].js'
 
 function context({ method = 'GET', path, bucket, cursor = '' } = {}) {
   return {
@@ -123,6 +124,18 @@ describe('media delivery', () => {
 })
 
 describe('assignment media delivery', () => {
+  it('routes assignment files through the generic Pages media catch-all', async () => {
+    const get = vi.fn().mockResolvedValue(imageObject('image/jpeg'))
+    const response = await handleMediaRoute({
+      request: new Request('https://campus.eztram.co/media/assignments/staging/file.jpeg'),
+      params: { path: ['assignments', 'staging', 'file.jpeg'] },
+      env: { ELO_BUCKET: { get } },
+    })
+
+    expect(response.status).toBe(200)
+    expect(get).toHaveBeenCalledWith('assignments/staging/file.jpeg')
+  })
+
   it('prefers the production ELO bucket when both bindings exist', async () => {
     const eloGet = vi.fn().mockResolvedValue(imageObject('application/pdf'))
     const campusGet = vi.fn().mockResolvedValue(null)

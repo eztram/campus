@@ -29,6 +29,13 @@ export function safeAssignmentPath(value) {
   }
 }
 
+export function assignmentResourceUrl(resource) {
+  const path = safeAssignmentPath(resource?.public_path)
+  if (!path || !resource?.id) return path
+  const separator = path.includes('?') ? '&' : '?'
+  return `${path}${separator}resource=${encodeURIComponent(resource.id)}`
+}
+
 export function safeExternalUrl(value) {
   if (typeof value !== 'string') return null
   try {

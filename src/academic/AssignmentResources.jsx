@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Lightbox from '../Lightbox.jsx'
 import {
+  assignmentResourceUrl,
   formatFileSize,
   isImageResource,
   resourceFormat,
@@ -12,7 +13,7 @@ import {
 } from './resources.js'
 
 function FileResource({ resource }) {
-  const href = safeAssignmentPath(resource.public_path)
+  const href = assignmentResourceUrl(resource)
   if (!href) return null
   const format = resourceFormat(resource)
   const size = formatFileSize(resource.size_bytes)
@@ -71,7 +72,7 @@ export default function AssignmentResources({ assignment }) {
   const [selectedImage, setSelectedImage] = useState(null)
   const lightboxItems = images.map((resource) => ({
     key: resource.public_path,
-    url: safeAssignmentPath(resource.public_path),
+    url: assignmentResourceUrl(resource),
     alt: resource.title ?? resource.filename ?? '',
   }))
   const selectedIndex = lightboxItems.findIndex((item) => item.key === selectedImage)
@@ -86,7 +87,7 @@ export default function AssignmentResources({ assignment }) {
         <div className="resource-images">
           {images.map((resource) => (
             <button type="button" key={resource.public_path} onClick={() => setSelectedImage(resource.public_path)}>
-              <img src={safeAssignmentPath(resource.public_path)} alt={resource.title ?? resource.filename ?? ''} loading="lazy" />
+              <img src={assignmentResourceUrl(resource)} alt={resource.title ?? resource.filename ?? ''} loading="lazy" />
               <span>{resource.title ?? resource.filename ?? 'Imagen'}</span>
             </button>
           ))}

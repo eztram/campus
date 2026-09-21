@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  assignmentResourceUrl,
   formatFileSize,
   isImageResource,
   resourceFormat,
@@ -31,6 +32,17 @@ describe('assignment resources', () => {
     expect(isImageResource({ filename: 'photo.JPG' })).toBe(true)
     expect(isImageResource({ mime_type: 'image/png' })).toBe(true)
     expect(isImageResource({ filename: 'guide.pdf' })).toBe(false)
+  })
+
+  it('versions assignment URLs to bypass stale negative CDN entries', () => {
+    expect(assignmentResourceUrl({
+      id: 'resource/id',
+      public_path: '/media/assignments/staging/photo.jpeg',
+    })).toBe('/media/assignments/staging/photo.jpeg?resource=resource%2Fid')
+    expect(assignmentResourceUrl({
+      id: 'resource-1',
+      public_path: '/media/assignments/staging/photo.jpeg?download=1',
+    })).toBe('/media/assignments/staging/photo.jpeg?download=1&resource=resource-1')
   })
 
   it('formats PDF, Word, PowerPoint and unknown files', () => {

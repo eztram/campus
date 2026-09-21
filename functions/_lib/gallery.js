@@ -113,10 +113,14 @@ export async function handleMediaRequest(context) {
   const method = context.request.method
   if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed()
   const bucket = context.env?.ELO_BUCKET ?? context.env?.CAMPUS_BUCKET
-  if (!bucket) return new Response('Not Found', { status: 404 })
+  const notFound = () => new Response('Not Found', {
+    status: 404,
+    headers: { 'Cache-Control': 'private, no-store' },
+  })
+  if (!bucket) return notFound()
 
   const path = requestedMediaPath(context.params)
-  if (!isSafeImagePath(path)) return new Response('Not Found', { status: 404 })
+  if (!isSafeImagePath(path)) return notFound()
 
   const key = `${GALLERY_PREFIX}${path}`
 
@@ -125,7 +129,7 @@ export async function handleMediaRequest(context) {
       ? await bucket.head(key)
       : await bucket.get(key)
 
-    if (!object) return new Response('Not Found', { status: 404 })
+    if (!object) return notFound()
 
     const headers = mediaHeaders(object, path)
     if (context.request.headers.get('If-None-Match') === object.httpEtag) {
@@ -138,6 +142,6 @@ export async function handleMediaRequest(context) {
       headers,
     })
   } catch {
-    return new Response('Not Found', { status: 404 })
+    return notFound()
   }
 }
