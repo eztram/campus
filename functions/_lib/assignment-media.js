@@ -69,7 +69,9 @@ export async function handleAssignmentMediaRequest(context) {
   if (method !== 'GET' && method !== 'HEAD') {
     return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
   }
-  const bucket = context.env?.CAMPUS_BUCKET ?? context.env?.ELO_BUCKET
+  // Production objects still live in the existing ELO_BUCKET binding.
+  // CAMPUS_BUCKET remains only as a migration fallback.
+  const bucket = context.env?.ELO_BUCKET ?? context.env?.CAMPUS_BUCKET
   if (!bucket) return new Response('Not Found', { status: 404 })
 
   const path = requestedPath(context.params)

@@ -26,14 +26,14 @@ plataformas compatibles, como Cloudflare Pages y Netlify.
 
 ## Galería en Cloudflare Pages
 
-La galería obtiene su contenido del binding R2 `CAMPUS_BUCKET`. En el proyecto de
+La galería y los materiales existentes obtienen su contenido del binding R2
+`ELO_BUCKET`. En el proyecto de
 Pages, configura el binding desde **Settings > Bindings > Add > R2 bucket**:
 
-- Variable name: `CAMPUS_BUCKET`
-- Bucket recomendado: `campus-bucket`
+- Variable name: `ELO_BUCKET`
+- Bucket: `elo-bucket`
 
-Durante la migración, las Functions todavía aceptan `ELO_BUCKET` como fallback
-para no interrumpir la galería ni los materiales antes de renombrar el binding.
+`CAMPUS_BUCKET` se acepta solamente como fallback para una migración futura.
 
 Después, vuelve a desplegar el proyecto. Las fotografías se leen únicamente de
 la carpeta `gallery/` del bucket.
@@ -41,7 +41,7 @@ la carpeta `gallery/` del bucket.
 Para subir una fotografía de prueba con Wrangler autenticado:
 
 ```sh
-npx wrangler r2 object put campus-bucket/gallery/001.jpg --file ./001.jpg --content-type image/jpeg --remote
+npx wrangler r2 object put elo-bucket/gallery/001.jpg --file ./001.jpg --content-type image/jpeg --remote
 ```
 
 La fotografía aparecerá automáticamente en `/galeria`.

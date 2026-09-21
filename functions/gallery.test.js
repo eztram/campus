@@ -18,6 +18,14 @@ function context({ method = 'GET', path, bucket, cursor = '' } = {}) {
   }
 }
 
+function contextWithBuckets({ method = 'GET', path, eloBucket, campusBucket } = {}) {
+  return {
+    request: new Request('https://campus.eztram.co/media/assignments/file.pdf', { method }),
+    params: { path },
+    env: { ELO_BUCKET: eloBucket, CAMPUS_BUCKET: campusBucket },
+  }
+}
+
 function imageObject(type) {
   return {
     body: 'image',
@@ -115,6 +123,20 @@ describe('media delivery', () => {
 })
 
 describe('assignment media delivery', () => {
+  it('prefers the production ELO bucket when both bindings exist', async () => {
+    const eloGet = vi.fn().mockResolvedValue(imageObject('application/pdf'))
+    const campusGet = vi.fn().mockResolvedValue(null)
+    const response = await handleAssignmentMediaRequest(contextWithBuckets({
+      path: ['file.pdf'],
+      eloBucket: { get: eloGet },
+      campusBucket: { get: campusGet },
+    }))
+
+    expect(response.status).toBe(200)
+    expect(eloGet).toHaveBeenCalledWith('assignments/file.pdf')
+    expect(campusGet).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['guide.pdf', 'application/pdf', 'inline'],
     ['photo.jpg', 'image/jpeg', 'inline'],

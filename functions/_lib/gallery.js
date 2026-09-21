@@ -85,7 +85,7 @@ function requestedMediaPath(params) {
 
 export async function handleGalleryRequest(context) {
   if (context.request.method !== 'GET') return methodNotAllowed()
-  const bucket = context.env?.CAMPUS_BUCKET ?? context.env?.ELO_BUCKET
+  const bucket = context.env?.ELO_BUCKET ?? context.env?.CAMPUS_BUCKET
   if (!bucket) return json({ error: 'unavailable' }, { status: 500 })
 
   const cursor = new URL(context.request.url).searchParams.get('cursor') || undefined
@@ -112,7 +112,7 @@ export async function handleGalleryRequest(context) {
 export async function handleMediaRequest(context) {
   const method = context.request.method
   if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed()
-  const bucket = context.env?.CAMPUS_BUCKET ?? context.env?.ELO_BUCKET
+  const bucket = context.env?.ELO_BUCKET ?? context.env?.CAMPUS_BUCKET
   if (!bucket) return new Response('Not Found', { status: 404 })
 
   const path = requestedMediaPath(context.params)
