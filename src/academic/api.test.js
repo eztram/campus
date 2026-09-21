@@ -41,4 +41,21 @@ describe('authenticated academic API', () => {
       expect(options.method).toBeUndefined()
     })
   })
+
+  it('preserves an academic 401 without expiring a confirmed account session', async () => {
+    const dispatchEvent = vi.fn()
+    vi.stubGlobal('window', { dispatchEvent })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: false, error: 'not_authenticated' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    ))
+
+    await expect(getAssignments()).rejects.toMatchObject({
+      status: 401,
+      code: 'not_authenticated',
+    })
+    expect(dispatchEvent).not.toHaveBeenCalled()
+  })
 })

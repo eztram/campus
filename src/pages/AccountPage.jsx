@@ -103,7 +103,7 @@ export default function AccountPage() {
   const user = account.user
   const avatar = safeAvatar(user)
   const listNumber = Number(user?.list_number ?? user?.listNumber ?? user?.student?.list_number ?? user?.student?.listNumber)
-  const enrollment = user?.enrollment ?? user?.student_id ?? user?.studentId ?? user?.matricula ?? user?.student?.enrollment ?? user?.student?.matricula
+  const enrollment = user?.student_code ?? user?.enrollment ?? user?.student_id ?? user?.studentId ?? user?.matricula ?? user?.student?.student_code ?? user?.student?.enrollment ?? user?.student?.matricula
 
   return (
     <main className="page account-page">

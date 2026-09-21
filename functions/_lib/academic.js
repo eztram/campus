@@ -1,5 +1,6 @@
-const SESSION_COOKIE = '__Host-campus_account'
+const SESSION_COOKIE = '__Host-elo_account'
 const EXACT_PATHS = new Set(['now', 'calendar', 'schedule', 'assignments', 'subjects'])
+const COURSE_PATHS = new Set(['now', 'calendar', 'schedule', 'assignments'])
 
 function parseCookies(value) {
   const result = {}
@@ -23,6 +24,11 @@ function requestedPath(params) {
 
 export function isAllowedAcademicPath(path) {
   if (EXACT_PATHS.has(path)) return true
+  const courseMatch = path.match(/^courses\/([^/]+)\/([^/]+)$/)
+  if (courseMatch) {
+    const [, courseId, resource] = courseMatch
+    return Boolean(courseId) && !courseId.includes('\\') && COURSE_PATHS.has(resource)
+  }
   if (!path.startsWith('assignments/')) return false
   const id = path.slice('assignments/'.length)
   return Boolean(id) && !id.includes('/') && !id.includes('\\') && !id.includes('\0')

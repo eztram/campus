@@ -41,6 +41,7 @@ describe('private application guard', () => {
 
   it('recognizes roster rejection without exposing backend details', () => {
     expect(accessDeniedFromSearch('?error=access_denied')).toBe(true)
+    expect(accessDeniedFromSearch('?auth_error=elo_access_denied')).toBe(true)
     expect(accessDeniedFromSearch('?auth=error&reason=not_in_roster')).toBe(true)
     expect(accessDeniedFromSearch('?auth=success')).toBe(false)
   })

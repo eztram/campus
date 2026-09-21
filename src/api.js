@@ -29,11 +29,9 @@ async function academicRequest(path, signal) {
 
   const body = await response.json().catch(() => null)
   if (!response.ok || body?.ok === false) {
-    if (response.status === 401 && typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('campus:session-expired'))
-    }
     const error = new Error('Academic request failed')
     error.status = response.status
+    error.code = body?.error
     throw error
   }
 
@@ -82,7 +80,7 @@ export function getContribution(slug, signal) {
   )
 }
 
-function queryString(parameters) {
+function queryString(parameters = {}) {
   const query = new URLSearchParams()
   Object.entries(parameters).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') query.set(key, value)

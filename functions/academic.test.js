@@ -18,6 +18,9 @@ describe('academic BFF', () => {
   it('allows only the academic read endpoints used by Campus', () => {
     expect(isAllowedAcademicPath('now')).toBe(true)
     expect(isAllowedAcademicPath('assignments/id-1')).toBe(true)
+    expect(isAllowedAcademicPath('courses/course-1/schedule')).toBe(true)
+    expect(isAllowedAcademicPath('courses/course-1/calendar')).toBe(true)
+    expect(isAllowedAcademicPath('courses/course-1/students')).toBe(false)
     expect(isAllowedAcademicPath('assignments/id-1/resources')).toBe(false)
     expect(isAllowedAcademicPath('account/me')).toBe(false)
     expect(isAllowedAcademicPath('../admin')).toBe(false)
@@ -37,7 +40,7 @@ describe('academic BFF', () => {
     vi.stubGlobal('fetch', fetch)
 
     const response = await handleAcademicRequest(context({
-      cookie: '__Host-campus_account=session-token; other=value',
+      cookie: '__Host-elo_account=session-token; other=value',
     }))
 
     expect(response.status).toBe(200)
@@ -52,7 +55,7 @@ describe('academic BFF', () => {
   })
 
   it('rejects writes instead of acting as an open API proxy', async () => {
-    const response = await handleAcademicRequest(context({ method: 'POST', cookie: '__Host-campus_account=token' }))
+    const response = await handleAcademicRequest(context({ method: 'POST', cookie: '__Host-elo_account=token' }))
     expect(response.status).toBe(405)
   })
 })

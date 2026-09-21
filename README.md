@@ -93,6 +93,7 @@ Todas las peticiones privadas incluyen la cookie de sesión con
 `credentials: include` y usan `cache: no-store`:
 
 - `GET /api/account/me`
+- `GET /api/account/context`
 - `GET /api/account/students`
 - `GET /api/account/assignments/progress?ids=...`
 - `POST /api/account/assignments/:id/complete`
@@ -107,3 +108,16 @@ Google o de sesión. El directorio de estudiantes conserva en memoria solamente
 el número de lista y los nombres necesarios para mostrarlo; no guarda el roster
 en `localStorage`. El progreso personal se combina solamente en memoria con las
 asignaciones.
+
+### Contrato de autenticacion
+
+Aunque la marca y las lecturas academicas usan Campus, el contrato interno de
+autenticacion conserva por compatibilidad `app=elo`, la cookie
+`__Host-elo_account`, el intercambio `/elo/v1/auth/session/exchange` y el header
+privado `X-Elo-Bff-Secret`. Esos nombres no deben migrarse a `campus`. Las
+lecturas academicas si se reenvian a `/campus/v1/public/*` mediante las rutas
+same-origin `/api/academic/*`.
+
+Un `401` de `/api/account/*` invalida la sesion local. En cambio, un `401`
+aislado de `/api/academic/*` se muestra como un fallo academico y no contradice
+por si solo una sesion ya confirmada por `/api/account/me`.

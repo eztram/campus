@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   AccountApiError,
   completeAssignment,
+  getAccountContext,
   getAccountSummary,
   getAssignmentProgress,
   getCompletedAssignments,
@@ -24,6 +25,7 @@ describe('same-origin account API', () => {
     vi.stubGlobal('fetch', fetch)
 
     await getCurrentAccount()
+    await getAccountContext()
     await getAssignmentProgress(['one', 'two'])
     await completeAssignment('assignment/id')
     await uncompleteAssignment('assignment/id')
@@ -34,6 +36,7 @@ describe('same-origin account API', () => {
 
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/account/me',
+      '/api/account/context',
       '/api/account/assignments/progress?ids=one%2Ctwo',
       '/api/account/assignments/assignment%2Fid/complete',
       '/api/account/assignments/assignment%2Fid/complete',
@@ -46,9 +49,9 @@ describe('same-origin account API', () => {
       expect(options.credentials).toBe('include')
       expect(options.cache).toBe('no-store')
     })
-    expect(fetch.mock.calls.map(([, options]) => options.method)).toEqual([undefined, undefined, 'POST', 'DELETE', undefined, undefined, undefined, 'POST'])
-    expect(fetch.mock.calls[2][1].headers['Content-Type']).toBe('application/json')
-    expect(fetch.mock.calls[2][1].body).toBe('{}')
+    expect(fetch.mock.calls.map(([, options]) => options.method)).toEqual([undefined, undefined, undefined, 'POST', 'DELETE', undefined, undefined, undefined, 'POST'])
+    expect(fetch.mock.calls[3][1].headers['Content-Type']).toBe('application/json')
+    expect(fetch.mock.calls[3][1].body).toBe('{}')
   })
 
   it('preserves 401 and backend error codes for session expiry', async () => {

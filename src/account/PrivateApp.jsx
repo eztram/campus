@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import LoginButton from './LoginButton.jsx'
 import { useAccount } from './AccountContext.jsx'
 
-const ERROR_KEYS = ['auth', 'error', 'reason', 'code']
+const ERROR_KEYS = ['auth', 'auth_error', 'error', 'reason', 'code']
 
 export function accessDeniedFromSearch(search) {
   const parameters = new URLSearchParams(search)

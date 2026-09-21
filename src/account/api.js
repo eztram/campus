@@ -37,6 +37,10 @@ export function getCurrentAccount(signal) {
   return accountFetch('/api/account/me', { signal })
 }
 
+export function getAccountContext(signal) {
+  return accountFetch('/api/account/context', { signal })
+}
+
 export function getAssignmentProgress(ids, signal) {
   if (!ids.length) return Promise.resolve([])
   return accountFetch(`/api/account/assignments/progress?ids=${encodeURIComponent(ids.join(','))}`, { signal })
