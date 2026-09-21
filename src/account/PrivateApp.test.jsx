@@ -27,7 +27,9 @@ describe('private application guard', () => {
     vi.mocked(useAccount).mockReturnValue({ status: 'guest', user: null })
     const html = renderToStaticMarkup(<PrivateApp><p>Contenido privado</p></PrivateApp>)
     expect(html).toContain('Continuar con Google')
-    expect(html).toContain('Solo pueden acceder estudiantes autorizados del curso.')
+    expect(html).not.toContain('Taller de Electrónica')
+    expect(html).not.toContain('ITESA 5to A')
+    expect(html).not.toContain('Solo pueden acceder estudiantes autorizados del curso.')
     expect(html).not.toContain('Contenido privado')
   })
 
