@@ -24,3 +24,7 @@ export function shouldHandleFetch(request, origin) {
   if (url.origin !== origin) return false
   return !['/api/', '/auth/', '/media/', '/campus-api/'].some((prefix) => url.pathname.startsWith(prefix))
 }
+
+export function isLegalPath(pathname) {
+  return pathname === '/legal' || pathname.startsWith('/legal/')
+}

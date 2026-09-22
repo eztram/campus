@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import LoginButton from './LoginButton.jsx'
 import { useAccount } from './AccountContext.jsx'
 
@@ -35,6 +36,10 @@ export function LoginScreen() {
       <h1>eztram Campus</h1>
       {denied && <p className="auth-denied" role="alert">Esta cuenta no tiene acceso a eztram Campus.</p>}
       <LoginButton>{denied ? 'Intentar con otra cuenta' : 'Continuar con Google'}</LoginButton>
+      <p className="auth-legal-note">
+        Al continuar, aceptas los <Link to="/legal/terminos">Términos de Servicio de eztram Campus</Link> y reconoces la{' '}
+        <Link to="/legal/privacidad">Política de Privacidad</Link> y la <Link to="/legal/cookies">Política de Cookies</Link>.
+      </p>
     </main>
   )
 }

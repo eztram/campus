@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { notificationDetails, safeAppUrl, shouldHandleFetch } from '../public/sw-logic.js'
+import { isLegalPath, notificationDetails, safeAppUrl, shouldHandleFetch } from '../public/sw-logic.js'
 
 describe('service worker notification routing', () => {
   const origin = 'https://campus.eztram.co'
@@ -29,5 +29,13 @@ describe('service worker notification routing', () => {
     expect(shouldHandleFetch({ method: 'GET', url: `${origin}/media/001.jpeg` }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'GET', url: 'https://api.eztram.co/campus/v1/public/assignments' }, origin)).toBe(false)
     expect(shouldHandleFetch({ method: 'POST', url: `${origin}/` }, origin)).toBe(false)
+  })
+
+  it('identifies every legal navigation for network-first handling', () => {
+    expect(isLegalPath('/legal')).toBe(true)
+    expect(isLegalPath('/legal/terminos')).toBe(true)
+    expect(isLegalPath('/legal/privacidad')).toBe(true)
+    expect(isLegalPath('/legal/cookies')).toBe(true)
+    expect(isLegalPath('/cuenta')).toBe(false)
   })
 })

@@ -1,6 +1,6 @@
-import { notificationDetails, safeAppUrl, shouldHandleFetch } from './sw-logic.js'
+import { isLegalPath, notificationDetails, safeAppUrl, shouldHandleFetch } from './sw-logic.js'
 
-const CACHE_NAME = 'campus-shell-v2'
+const CACHE_NAME = 'campus-shell-v3'
 const SHELL_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -41,11 +41,17 @@ self.addEventListener('fetch', (event) => {
           const cacheResponse = response.ok ? response.clone() : null
           if (cacheResponse) {
             const cache = await caches.open(CACHE_NAME)
-            await cache.put('/', cacheResponse)
+            await cache.put(isLegalPath(url.pathname) ? request : '/', cacheResponse)
           }
           return response
         })
-        .catch(() => caches.match('/')),
+        .catch(async () => {
+          if (isLegalPath(url.pathname)) {
+            const legalResponse = await caches.match(request)
+            if (legalResponse) return legalResponse
+          }
+          return caches.match('/')
+        }),
     )
     return
   }

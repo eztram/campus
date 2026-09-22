@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, BellRing, LogOut } from 'lucide-react'
+import { ArrowLeft, BellRing, Cookie, FileText, LogOut, Shield } from 'lucide-react'
 import { formatDate, formatMonthGroup, monthGroup } from '../academic/dates.js'
 import { getAccountSummary, getCompletedAssignments } from '../account/api.js'
 import { useAccount } from '../account/AccountContext.jsx'
@@ -205,6 +205,15 @@ export default function AccountPage() {
           </button>
         </>
       )}
+
+      <section className="account-section account-legal" aria-labelledby="account-legal-title">
+        <h2 id="account-legal-title">Legal</h2>
+        <nav aria-label="Documentos legales">
+          <Link to="/legal/terminos"><FileText aria-hidden="true" />Términos de servicio</Link>
+          <Link to="/legal/privacidad"><Shield aria-hidden="true" />Política de privacidad</Link>
+          <Link to="/legal/cookies"><Cookie aria-hidden="true" />Cookies y almacenamiento</Link>
+        </nav>
+      </section>
     </main>
   )
 }

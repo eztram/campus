@@ -23,6 +23,8 @@ import HomePage from './pages/HomePage.jsx'
 import ExpensesPage from './pages/ExpensesPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import PrivateApp from './account/PrivateApp.jsx'
+import { AccountProvider } from './account/AccountContext.jsx'
+import { CookiesPage, LegalIndexPage, PrivacyPage, TermsPage } from './legal/LegalPages.jsx'
 
 const REQUIRED_TRANSPARENCY_OPTIONS = [
   { label: 'Aportes', slug: 'aportes' },
@@ -241,5 +243,17 @@ function AuthenticatedApp() {
 }
 
 export default function App() {
-  return <PrivateApp><AuthenticatedApp /></PrivateApp>
+  return (
+    <Routes>
+      <Route path="/legal" element={<LegalIndexPage />} />
+      <Route path="/legal/terminos" element={<TermsPage />} />
+      <Route path="/legal/privacidad" element={<PrivacyPage />} />
+      <Route path="/legal/cookies" element={<CookiesPage />} />
+      <Route path="*" element={(
+        <AccountProvider>
+          <PrivateApp><AuthenticatedApp /></PrivateApp>
+        </AccountProvider>
+      )} />
+    </Routes>
+  )
 }
