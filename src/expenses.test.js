@@ -1,12 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { availableMoney, EXPENSE_STATE, formatMoney } from './expenses.js'
+import { expenseData, formatExpenseDate, formatMoney, receiptHref } from './expenses.js'
 
 describe('expense statement', () => {
-  it('calculates the available balance from received and spent money', () => {
-    expect(availableMoney(EXPENSE_STATE)).toBe(8180)
+  it('formats Dominican peso amounts without treating them as cents', () => {
+    expect(formatMoney(24500)).toBe('RD$ 24,500')
+    expect(formatMoney(-650)).toBe('RD$ -650')
   })
 
-  it('formats Dominican peso amounts without unnecessary decimals', () => {
-    expect(formatMoney(24500)).toBe('RD$ 24,500')
+  it('formats date-only expense values without shifting the day', () => {
+    expect(formatExpenseDate('2026-09-23')).toContain('23')
+    expect(formatExpenseDate('2026-09-23')).toContain('septiembre')
+  })
+
+  it('accepts only safe receipt locations', () => {
+    expect(receiptHref('/media/receipts/one.pdf')).toBe('/media/receipts/one.pdf')
+    expect(receiptHref({ url: 'https://example.com/receipt' })).toBe('https://example.com/receipt')
+    expect(receiptHref('javascript:alert(1)')).toBeNull()
+    expect(receiptHref(null)).toBeNull()
+  })
+
+  it('uses API arrays and supplies empty arrays only for absent collections', () => {
+    const value = expenseData({ summary: { remaining: -650 }, sources: [], expenses: [{ id: 'one' }] })
+    expect(value).toEqual({
+      summary: { remaining: -650 },
+      sources: [],
+      expenses: [{ id: 'one' }],
+    })
+    expect(expenseData(null)).toEqual({ summary: {}, sources: [], expenses: [] })
   })
 })

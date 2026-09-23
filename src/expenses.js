@@ -1,34 +1,41 @@
-export const EXPENSE_STATE = {
-  received: 24500,
-  spent: 16320,
-  sources: [
-    { name: 'Aportes del curso', amount: 15000 },
-    { name: 'Actividad de recaudación', amount: 8000 },
-    { name: 'Donación', amount: 1500 },
-  ],
-  movements: [
-    {
-      id: '2026-09-12-componentes',
-      date: '12 septiembre',
-      concept: 'Componentes electrónicos',
-      amount: 2850,
-      source: 'Aportes del curso',
-      description: 'Resistencias, LEDs y cables.',
-    },
-    {
-      id: '2026-09-08-montaje',
-      date: '08 septiembre',
-      concept: 'Materiales para montaje',
-      amount: 1470,
-      source: 'Actividad de recaudación',
-    },
-  ],
-}
-
-export function availableMoney(state = EXPENSE_STATE) {
-  return state.received - state.spent
-}
-
 export function formatMoney(value) {
-  return `RD$ ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value)}`
+  const amount = Number(value)
+  const safeAmount = Number.isFinite(amount) ? amount : 0
+  return `RD$ ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(safeAmount)}`
+}
+
+export function formatExpenseDate(value) {
+  const match = String(value ?? '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  const date = match
+    ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12))
+    : new Date(value)
+  if (Number.isNaN(date.getTime())) return value ?? ''
+  return new Intl.DateTimeFormat('es-DO', {
+    timeZone: match ? 'UTC' : 'America/Santo_Domingo',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+}
+
+export function receiptHref(receipt) {
+  const value = typeof receipt === 'string'
+    ? receipt
+    : receipt?.public_path ?? receipt?.url
+  if (typeof value !== 'string' || !value) return null
+  if (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) return value
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+export function expenseData(value) {
+  return {
+    summary: value?.summary ?? {},
+    sources: Array.isArray(value?.sources) ? value.sources : [],
+    expenses: Array.isArray(value?.expenses) ? value.expenses : [],
+  }
 }

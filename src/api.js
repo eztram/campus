@@ -80,6 +80,10 @@ export function getContribution(slug, signal) {
   )
 }
 
+export function getExpenses(signal) {
+  return request('/public/transparency/expenses', signal)
+}
+
 function queryString(parameters = {}) {
   const query = new URLSearchParams()
   Object.entries(parameters).forEach(([key, value]) => {
