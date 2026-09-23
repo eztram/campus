@@ -32,6 +32,12 @@ export function receiptHref(receipt) {
   }
 }
 
+export function fundSourceName(fundSource) {
+  if (typeof fundSource === 'string' && fundSource.trim()) return fundSource
+  if (typeof fundSource?.name === 'string' && fundSource.name.trim()) return fundSource.name
+  return 'No especificado'
+}
+
 export function expenseData(value) {
   return {
     summary: value?.summary ?? {},

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { expenseData, formatExpenseDate, formatMoney, receiptHref } from './expenses.js'
+import { expenseData, formatExpenseDate, formatMoney, fundSourceName, receiptHref } from './expenses.js'
 
 describe('expense statement', () => {
   it('formats Dominican peso amounts without treating them as cents', () => {
@@ -17,6 +17,12 @@ describe('expense statement', () => {
     expect(receiptHref({ url: 'https://example.com/receipt' })).toBe('https://example.com/receipt')
     expect(receiptHref('javascript:alert(1)')).toBeNull()
     expect(receiptHref(null)).toBeNull()
+  })
+
+  it('renders string, object and absent fund sources as text', () => {
+    expect(fundSourceName('Aportes del curso')).toBe('Aportes del curso')
+    expect(fundSourceName({ id: 'source-1', name: 'Actividad de recaudación' })).toBe('Actividad de recaudación')
+    expect(fundSourceName(null)).toBe('No especificado')
   })
 
   it('uses API arrays and supplies empty arrays only for absent collections', () => {

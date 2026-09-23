@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { getExpenses } from '../api.js'
-import { expenseData, formatExpenseDate, formatMoney, receiptHref } from '../expenses.js'
+import { expenseData, formatExpenseDate, formatMoney, fundSourceName, receiptHref } from '../expenses.js'
 import { useRequest } from '../hooks.js'
 
 function SummaryItem({ label, value, available = false }) {
@@ -61,7 +61,7 @@ export function ExpensesContent({ request }) {
                     <h3>{expense.title}</h3>
                     <strong>{formatMoney(expense.amount)}</strong>
                   </div>
-                  <p><span>Origen:</span><br />{expense.fund_source || 'No especificado'}</p>
+                  <p><span>Origen:</span><br />{fundSourceName(expense.fund_source)}</p>
                   {expense.description && <p>{expense.description}</p>}
                   {receipt && <p><a href={receipt} target="_blank" rel="noopener noreferrer">Ver comprobante</a></p>}
                 </article>

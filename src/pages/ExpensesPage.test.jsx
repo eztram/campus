@@ -43,4 +43,24 @@ describe('expenses page states', () => {
     expect(html).toContain('Compra de sacos')
     expect(html).toContain('No especificado')
   })
+
+  it('renders an object fund source without passing the object to React', () => {
+    const html = renderToStaticMarkup(<ExpensesContent request={{
+      status: 'success',
+      data: {
+        summary: { total_received: 1800, total_spent: 750, remaining: 1050 },
+        sources: [],
+        expenses: [{
+          id: 'expense-2',
+          title: 'Relleno de botellones del taller',
+          amount: 100,
+          spent_at: '2026-09-18',
+          fund_source: { id: 'source-1', name: 'Aportes para el encuentro entre culturas' },
+          receipt: null,
+        }],
+      },
+    }} />)
+    expect(html).toContain('Aportes para el encuentro entre culturas')
+    expect(html).not.toContain('[object Object]')
+  })
 })
