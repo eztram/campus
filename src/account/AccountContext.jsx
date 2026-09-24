@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { getCurrentAccount, logoutAccount } from './api.js'
+import { readStoredValue, removeStoredValue, storeValue } from '../offline.js'
 
 const AccountContext = createContext(null)
 
@@ -20,10 +21,22 @@ export function AccountProvider({ children }) {
     try {
       const result = await getCurrentAccount(signal)
       const identity = normalizeAccountResponse(result)
-      setAccount(identity ? { status: 'authenticated', ...identity } : { status: 'guest', user: null, student: null })
+      if (identity) {
+        storeValue('account', identity)
+        setAccount({ status: 'authenticated', ...identity })
+      } else {
+        removeStoredValue('account')
+        setAccount({ status: 'guest', user: null, student: null })
+      }
     } catch (error) {
       if (error.name === 'AbortError') return
-      setAccount({ status: 'guest', user: null, student: null })
+      const cached = readStoredValue('account')
+      if (!error.status && cached?.data?.user) {
+        setAccount({ status: 'authenticated', ...cached.data, cached: true })
+      } else {
+        if (error.status === 401 || error.status === 403) removeStoredValue('account')
+        setAccount({ status: 'guest', user: null, student: null })
+      }
     }
   }, [])
 
@@ -34,16 +47,21 @@ export function AccountProvider({ children }) {
   }, [refresh])
 
   useEffect(() => {
-    const handleExpiredSession = () => setAccount({ status: 'guest', user: null, student: null })
+    const handleExpiredSession = () => {
+      removeStoredValue('account')
+      setAccount({ status: 'guest', user: null, student: null })
+    }
     window.addEventListener('campus:session-expired', handleExpiredSession)
     return () => window.removeEventListener('campus:session-expired', handleExpiredSession)
   }, [])
 
   const expireSession = useCallback(() => {
+    removeStoredValue('account')
     setAccount({ status: 'guest', user: null, student: null })
   }, [])
 
   const logout = useCallback(async () => {
+    removeStoredValue('account')
     setAccount({ status: 'guest', user: null, student: null })
     try {
       await logoutAccount()

@@ -9,7 +9,8 @@ import { useMinuteNow } from '../academic/useMinuteNow.js'
 import { useAccount } from '../account/AccountContext.jsx'
 import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
 import NotificationTeaser from '../components/NotificationTeaser.jsx'
-import { useRequest } from '../hooks.js'
+import { useCachedRequest, useOnlineStatus } from '../hooks.js'
+import { formatStoredUpdate } from '../offline.js'
 
 function firstName(user) {
   const name = user?.name ?? user?.display_name ?? user?.displayName ?? ''
@@ -29,15 +30,18 @@ export function greetingForTime(value = new Date()) {
 
 export default function HomePage() {
   const account = useAccount()
+  const online = useOnlineStatus()
   const now = useMinuteNow()
   const today = dateKey(now)
+  const cacheScope = account.student?.id ?? account.user?.id ?? account.user?.sub ?? 'current'
   const calendarRange = { from: today, to: addDays(today, 7) }
-  const nowRequest = useRequest(getAcademicNow, [])
-  const scheduleRequest = useRequest((signal) => getSchedule(today, signal), [today])
-  const assignmentsRequest = useRequest((signal) => getAssignments({}, signal), [])
-  const calendarRequest = useRequest(
+  const nowRequest = useCachedRequest(`home-now:${cacheScope}:${today}`, getAcademicNow, [cacheScope, today])
+  const scheduleRequest = useCachedRequest(`home-schedule:${cacheScope}:${today}`, (signal) => getSchedule(today, signal), [cacheScope, today])
+  const assignmentsRequest = useCachedRequest(`home-assignments:${cacheScope}`, (signal) => getAssignments({}, signal), [cacheScope])
+  const calendarRequest = useCachedRequest(
+    `home-calendar:${cacheScope}:${calendarRange.from}:${calendarRange.to}`,
     (signal) => getCalendar(calendarRange, signal),
-    [calendarRange.from, calendarRange.to],
+    [cacheScope, calendarRange.from, calendarRange.to],
   )
   const assignments = assignmentsRequest.status === 'success' ? arrayData(assignmentsRequest.data) : []
   const progress = useAssignmentProgress(assignments.map((assignment) => assignment.id))
@@ -48,23 +52,32 @@ export default function HomePage() {
   const institutional = calendarRequest.status === 'success'
     ? calendarActivities(calendarRequest.data).filter((activity) => activity.kind !== 'assignment').slice(0, 3)
     : []
+  const requests = [nowRequest, scheduleRequest, assignmentsRequest, calendarRequest]
+  const networkFallback = account.cached || requests.some((request) => request.cached && request.error && !request.error.status)
+  const showingSavedData = !online || networkFallback
+  const lastUpdated = requests
+    .filter((request) => request.updatedAt)
+    .map((request) => request.updatedAt)
+    .sort()
+    .at(0)
 
   useEffect(() => { document.title = 'eztram Campus' }, [])
 
   return (
     <main className="page home-page">
+      {showingSavedData && <p className="offline-label" role="status">Sin internet</p>}
       <header className="home-header">
         <h1>eztram Campus</h1>
         <p>{greetingForTime(now)}, {firstName(account.user)}</p>
       </header>
 
-      <NotificationTeaser />
+      {!showingSavedData && <NotificationTeaser />}
 
       <section className="home-section">
         <NowSummary request={nowRequest} now={now} />
       </section>
 
-      <section className="home-section home-today-schedule">
+      {!showingSavedData && <section className="home-section home-today-schedule">
         <div className="home-section-heading">
           <h2>Hoy / Horario</h2>
           <Link to="/horario">Ver horario</Link>
@@ -74,26 +87,26 @@ export default function HomePage() {
         {scheduleRequest.status === 'success' && (
           <ScheduleList schedule={scheduleItems(scheduleRequest.data)} date={today} now={now} compact />
         )}
-      </section>
+      </section>}
 
       <section className="home-section home-task-section">
         <div className="home-section-heading">
           <h2>Próximas tareas</h2>
-          <Link to="/asignaciones">Ver todas</Link>
+          {!showingSavedData && <Link to="/asignaciones">Ver todas</Link>}
         </div>
         <div className="home-task-summary">
           {assignmentsRequest.status === 'loading' && <p>Cargando...</p>}
           {assignmentsRequest.status === 'error' && <p>No se pudo cargar.</p>}
           {assignmentsRequest.status === 'success' && (
             <>
-              <p className="home-task-count">{pending.length} pendientes · {dueTomorrow} {dueTomorrow === 1 ? 'vence' : 'vencen'} mañana</p>
+              {!showingSavedData && <p className="home-task-count">{pending.length} pendientes · {dueTomorrow} {dueTomorrow === 1 ? 'vence' : 'vencen'} mañana</p>}
               {!pending.length && <p>No hay tareas próximas.</p>}
               {pending.slice(0, 3).map((assignment) => (
-                <Link className={`home-task-item urgency-${String(assignment.urgency_level ?? 'low').toLowerCase()}`} to={`/asignaciones/${assignment.id}`} key={assignment.id}>
-                  <span className="label">{TYPE_LABELS[assignment.type] ?? 'Tarea'}{assignment.urgency_level === 'URGENT' ? ' · Urgente' : ''}</span>
+                <Link className={`home-task-item${showingSavedData ? ' offline-task-item' : ''} urgency-${String(assignment.urgency_level ?? 'low').toLowerCase()}`} to={`/asignaciones/${assignment.id}`} key={assignment.id}>
+                  {!showingSavedData && <span className="label">{TYPE_LABELS[assignment.type] ?? 'Tarea'}{assignment.urgency_level === 'URGENT' ? ' · Urgente' : ''}</span>}
                   <strong>{assignment.title}</strong>
-                  {assignment.due_at && <time dateTime={assignment.due_at}>{formatDateTime(assignment.due_at, { weekday: true, long: true })}</time>}
-                  {assignment.subject && <span>{subjectVisualName(assignment.subject)}</span>}
+                  {assignment.due_at && <time dateTime={assignment.due_at}>{showingSavedData && dateKeyFromInstant(assignment.due_at) === tomorrow ? 'Mañana' : formatDateTime(assignment.due_at, { weekday: true, long: true })}</time>}
+                  {!showingSavedData && assignment.subject && <span>{subjectVisualName(assignment.subject)}</span>}
                 </Link>
               ))}
             </>
@@ -101,7 +114,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-section home-institutional">
+      {!showingSavedData && <section className="home-section home-institutional">
         <div className="home-section-heading">
           <h2>Eventos / ITESA</h2>
           <Link to="/horario?view=month">Ver calendario</Link>
@@ -120,15 +133,22 @@ export default function HomePage() {
           ))}
           </div>
         )}
-      </section>
+      </section>}
 
-      <section className="home-section home-more">
+      {!showingSavedData && <section className="home-section home-more">
         <h2>Más</h2>
         <div className="box-list">
           <Link className="box-link" to="/galeria">Galería</Link>
           <Link className="box-link" to="/transparencia">Transparencia</Link>
         </div>
-      </section>
+      </section>}
+
+      {showingSavedData && (
+        <footer className="offline-footer">
+          <strong>Mostrando datos guardados</strong>
+          {lastUpdated && <span>{formatStoredUpdate(lastUpdated, now)}</span>}
+        </footer>
+      )}
     </main>
   )
 }
