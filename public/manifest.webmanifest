@@ -4,7 +4,7 @@
   "short_name": "Campus",
   "description": "eztram Campus",
   "lang": "es",
-  "start_url": "/",
+  "start_url": "/inicio",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",

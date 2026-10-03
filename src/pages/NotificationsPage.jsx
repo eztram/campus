@@ -172,7 +172,7 @@ export default function NotificationsPage() {
 
   return (
     <main className="page notification-page">
-      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
+      <Link className="back-link" to="/inicio" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Notificaciones</h1>
 
       {requiresAppleInstall ? (

@@ -159,7 +159,7 @@ export default function AssignmentsPage() {
 
   return (
     <main className="page academic-page">
-      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
+      <Link className="back-link" to="/inicio" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Asignaciones</h1>
       <nav className="assignment-tabs" aria-label="Vistas de asignaciones">
         <Link className={view === 'pending' ? 'selected' : ''} to={viewUrl('pending')}>Pendientes</Link>

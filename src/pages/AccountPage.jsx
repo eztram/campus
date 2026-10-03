@@ -107,7 +107,7 @@ export default function AccountPage() {
 
   return (
     <main className="page account-page">
-      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
+      <Link className="back-link" to="/inicio" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Cuenta</h1>
 
       <section className="account-section appearance-settings" aria-labelledby="appearance-title">

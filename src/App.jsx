@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import {
   getContribution,
@@ -21,6 +21,7 @@ import AccountPage from './pages/AccountPage.jsx'
 import StudentsPage from './pages/StudentsPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ExpensesPage from './pages/ExpensesPage.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import PrivateApp from './account/PrivateApp.jsx'
 import { AccountProvider } from './account/AccountContext.jsx'
@@ -30,6 +31,16 @@ const REQUIRED_TRANSPARENCY_OPTIONS = [
   { label: 'Aportes', slug: 'aportes' },
   { label: 'Gastos', slug: 'gastos' },
 ]
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
 
 function PageTitle({ children }) {
   useEffect(() => {
@@ -78,7 +89,7 @@ function TransparencyPage() {
   ]
 
   return (
-    <StandardPage title="Transparencia" titleText="Transparencia — eztram Campus" backTo="/">
+    <StandardPage title="Transparencia" titleText="Transparencia — eztram Campus" backTo="/inicio">
       <div className="box-list">
         {options.map((option) => (
           <MenuLink key={option.slug} to={`/transparencia/${option.slug}`}>
@@ -210,7 +221,7 @@ function NotFoundPage() {
   return (
     <main className="page">
       <PageTitle>No encontrado — eztram Campus</PageTitle>
-      <BackLink to="/" />
+      <BackLink to="/inicio" />
       <p>No encontrado.</p>
     </main>
   )
@@ -221,7 +232,7 @@ function AuthenticatedApp() {
     <div className="app-shell">
       <div className="app-content">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/inicio" element={<HomePage />} />
           <Route path="/transparencia" element={<TransparencyPage />} />
           <Route path="/transparencia/aportes" element={<ContributionsPage />} />
           <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
@@ -244,16 +255,20 @@ function AuthenticatedApp() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/legal" element={<LegalIndexPage />} />
-      <Route path="/legal/terminos" element={<TermsPage />} />
-      <Route path="/legal/privacidad" element={<PrivacyPage />} />
-      <Route path="/legal/cookies" element={<CookiesPage />} />
-      <Route path="*" element={(
-        <AccountProvider>
-          <PrivateApp><AuthenticatedApp /></PrivateApp>
-        </AccountProvider>
-      )} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<AccountProvider><LandingPage /></AccountProvider>} />
+        <Route path="/legal" element={<LegalIndexPage />} />
+        <Route path="/legal/terminos" element={<TermsPage />} />
+        <Route path="/legal/privacidad" element={<PrivacyPage />} />
+        <Route path="/legal/cookies" element={<CookiesPage />} />
+        <Route path="*" element={(
+          <AccountProvider>
+            <PrivateApp><AuthenticatedApp /></PrivateApp>
+          </AccountProvider>
+        )} />
+      </Routes>
+    </>
   )
 }

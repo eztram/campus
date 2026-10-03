@@ -25,11 +25,17 @@ describe('public legal pages', () => {
 
   it('links the index and document navigation only to canonical Spanish routes', () => {
     const html = renderRoute('/legal')
+    expect(html).toContain('aria-label="Volver a eztram Campus"')
+    expect(html).toContain('<svg')
+    expect(html).not.toContain('class="legal-brand"')
     expect(html).toContain('href="/legal/terminos"')
     expect(html).toContain('href="/legal/privacidad"')
     expect(html).toContain('href="/legal/cookies"')
     expect(html).not.toContain('href="/legal/terms"')
     expect(html).not.toContain('href="/legal/privacy"')
+    expect(html).toContain('class="landing-footer"')
+    expect(html).toContain('class="landing-copyright"')
+    expect(html).toContain('Todos los derechos reservados.')
   })
 
   it('contains all official contacts and the exact update date', () => {
@@ -85,6 +91,8 @@ describe('public legal pages', () => {
     expect(css).toContain('[data-theme="dark"]')
     expect(css).toContain('@media print')
     expect(css).toContain('.legal-navigation')
+    expect(css).toContain('@keyframes legal-content-in')
+    expect(css).toContain('.legal-public-layout .landing-footer')
   })
 
   it('adds permanent legacy redirects before the SPA fallback', () => {

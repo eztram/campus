@@ -28,7 +28,7 @@ export default function GalleryPage() {
 
   return (
     <main className="page gallery-page">
-      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
+      <Link className="back-link" to="/inicio" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Galería</h1>
 
       {state.status === 'loading' && !state.items.length && <p role="status">Cargando...</p>}

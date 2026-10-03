@@ -16,6 +16,7 @@ describe('bottom navigation', () => {
     expect(html).toContain('Tareas')
     expect(html).toContain('Estudiantes')
     expect(html).toContain('Cuenta')
+    expect(html).toContain('href="/inicio"')
     expect(html).toContain('href="/horario"')
     expect(html).toContain('href="/asignaciones"')
     expect(html).toContain('href="/estudiantes"')

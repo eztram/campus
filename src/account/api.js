@@ -78,11 +78,11 @@ export function logoutAccount(signal) {
   return accountFetch('/auth/logout', { method: 'POST', signal })
 }
 
-export function loginHref(locationObject = window.location) {
-  const returnTo = `${locationObject.pathname}${locationObject.search}`
+export function loginHref(locationObject = window.location, returnToOverride) {
+  const returnTo = returnToOverride ?? `${locationObject.pathname}${locationObject.search}`
   return `/auth/login?returnTo=${encodeURIComponent(returnTo)}`
 }
 
-export function beginGoogleLogin(locationObject = window.location) {
-  locationObject.assign(loginHref(locationObject))
+export function beginGoogleLogin(locationObject = window.location, returnToOverride) {
+  locationObject.assign(loginHref(locationObject, returnToOverride))
 }

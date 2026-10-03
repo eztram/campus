@@ -154,7 +154,7 @@ export default function CalendarPage() {
 
   return (
     <main className="page academic-page">
-      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
+      <Link className="back-link" to="/inicio" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Calendario</h1>
       <MonthCalendarView />
     </main>

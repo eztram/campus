@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import PublicFooter from '../components/PublicFooter.jsx'
 
 const SITE_URL = 'https://campus.eztram.co'
 const UPDATED_AT = '22 de septiembre de 2026'
@@ -50,7 +52,6 @@ function LegalMetadata({ page }) {
     setMeta('meta[property="og:url"]', 'content', `${SITE_URL}${metadata.path}`)
     setMeta('meta[name="twitter:title"]', 'content', metadata.title)
     setMeta('meta[name="twitter:description"]', 'content', metadata.description)
-
     return () => {
       document.title = 'eztram Campus'
       canonical?.setAttribute('href', `${SITE_URL}/`)
@@ -69,8 +70,7 @@ function LegalMetadata({ page }) {
 function LegalNavigation() {
   return (
     <nav className="legal-navigation" aria-label="Navegación legal">
-      <Link className="legal-back" to="/" aria-label="Volver a eztram Campus">← Campus</Link>
-      <Link className="legal-brand" to="/legal">Legal</Link>
+      <Link className="legal-back" to="/" aria-label="Volver a eztram Campus"><ArrowLeft aria-hidden="true" /></Link>
       <div className="legal-tabs">
         {DOCUMENTS.map((document) => (
           <NavLink key={document.to} to={document.to} className={({ isActive }) => isActive ? 'active' : undefined}>
@@ -84,11 +84,16 @@ function LegalNavigation() {
 
 function LegalLayout({ page, children, index = false }) {
   return (
-    <main className={`legal-page${index ? ' legal-index' : ''}`}>
-      <LegalMetadata page={page} />
-      <LegalNavigation />
-      {children}
-    </main>
+    <div className="legal-public-layout" key={page}>
+      <main className={`legal-page${index ? ' legal-index' : ''}`}>
+        <LegalMetadata page={page} />
+        <LegalNavigation />
+        <div className="legal-page-content">
+          {children}
+        </div>
+      </main>
+      <PublicFooter />
+    </div>
   )
 }
 

@@ -100,7 +100,7 @@ export default function SchedulePage() {
   return (
     <main className={`page academic-page schedule-page schedule-view-${view}`}>
       <PageTitle />
-      <Link className="back-link" to="/" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
+      <Link className="back-link" to="/inicio" aria-label="Volver"><ArrowLeft aria-hidden="true" /></Link>
       <h1>Horario</h1>
       <NowSummary request={nowRequest} now={now} />
 
