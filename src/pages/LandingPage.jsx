@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { Bell, Calendar, CalendarDays, CheckCircle2, ListTodo, Users } from 'lucide-react'
 import LoginButton from '../account/LoginButton.jsx'
 import { useAccount } from '../account/AccountContext.jsx'
@@ -67,18 +67,15 @@ function useLandingAnimations(rootRef) {
 }
 
 function AccessButton() {
-  const account = useAccount()
-
-  if (account.status === 'authenticated') {
-    return <Link className="landing-button landing-button-primary" to="/inicio">Entrar a Campus</Link>
-  }
-
   return <LoginButton className="landing-button landing-button-primary" returnTo="/inicio">Continuar con Google</LoginButton>
 }
 
 export default function LandingPage() {
+  const account = useAccount()
   const landingRef = useRef(null)
   useLandingAnimations(landingRef)
+
+  if (account.status === 'authenticated') return <Navigate to="/inicio" replace />
 
   return (
     <div className="landing-page" ref={landingRef}>

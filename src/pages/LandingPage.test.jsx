@@ -35,12 +35,11 @@ describe('public Campus landing', () => {
     expect(html).not.toContain('Eztram Campus')
   })
 
-  it('sends an existing session directly to the private home', () => {
+  it('does not render the public landing for an existing session', () => {
     vi.mocked(useAccount).mockReturnValue({ status: 'authenticated', user: { name: 'Amir' } })
     const html = renderToStaticMarkup(<MemoryRouter><LandingPage /></MemoryRouter>)
 
-    expect(html).toContain('Entrar a Campus')
-    expect(html).toContain('href="/inicio"')
+    expect(html).not.toContain('Todo tu curso, en un solo lugar.')
     expect(html).not.toContain('Continuar con Google')
   })
 
