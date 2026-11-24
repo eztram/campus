@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  academicApi,
   getAcademicNow,
   getAssignment,
   getAssignments,
@@ -40,6 +41,24 @@ describe('authenticated academic API', () => {
       expect(options.credentials).toBe('include')
       expect(options.method).toBeUndefined()
     })
+  })
+
+  it('scopes academic reads to the active course', async () => {
+    const fetch = vi.fn().mockImplementation(() => Promise.resolve(
+      new Response(JSON.stringify({ ok: true, data: [] }), { status: 200 }),
+    ))
+    vi.stubGlobal('fetch', fetch)
+    const academic = academicApi('course a')
+    await academic.now()
+    await academic.schedule('2026-11-23')
+    await academic.assignment('x/1')
+    await academic.subjects()
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      '/api/academic/courses/course%20a/now',
+      '/api/academic/courses/course%20a/schedule?date=2026-11-23',
+      '/api/academic/courses/course%20a/assignments/x%2F1',
+      '/api/academic/courses/course%20a/subjects',
+    ])
   })
 
   it('preserves an academic 401 without expiring a confirmed account session', async () => {

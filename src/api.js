@@ -101,28 +101,46 @@ export function getCourseAcademic(courseId, resource, signal) {
   return academicRequest(`/courses/${encodeURIComponent(courseId)}/${resource}`, signal)
 }
 
-export function getAcademicNow(signal) {
-  return academicRequest('/now', signal)
+/**
+ * Academic reads for one course (`/courses/:id/...`). Without a course id it falls
+ * back to the legacy unscoped paths.
+ */
+export function academicApi(courseId) {
+  const base = courseId ? `/courses/${encodeURIComponent(courseId)}` : ''
+  return {
+    now: (signal) => academicRequest(`${base}/now`, signal),
+    calendar: ({ from, to }, signal) => academicRequest(`${base}/calendar${queryString({ from, to })}`, signal),
+    schedule: (date, signal) => academicRequest(`${base}/schedule${queryString({ date })}`, signal),
+    assignments: (filters, signal) => academicRequest(`${base}/assignments${queryString(filters)}`, signal),
+    assignment: (id, signal) => academicRequest(`${base}/assignments/${encodeURIComponent(id)}`, signal),
+    subjects: (signal) => academicRequest(`${base}/subjects`, signal),
+  }
 }
 
-export function getCalendar({ from, to }, signal) {
-  return academicRequest(`/calendar${queryString({ from, to })}`, signal)
+const legacyAcademic = academicApi(null)
+
+export function getAcademicNow(signal) {
+  return legacyAcademic.now(signal)
+}
+
+export function getCalendar(range, signal) {
+  return legacyAcademic.calendar(range, signal)
 }
 
 export function getSchedule(date, signal) {
-  return academicRequest(`/schedule${queryString({ date })}`, signal)
+  return legacyAcademic.schedule(date, signal)
 }
 
 export function getAssignments(filters, signal) {
-  return academicRequest(`/assignments${queryString(filters)}`, signal)
+  return legacyAcademic.assignments(filters, signal)
 }
 
 export function getAssignment(id, signal) {
-  return academicRequest(`/assignments/${encodeURIComponent(id)}`, signal)
+  return legacyAcademic.assignment(id, signal)
 }
 
 export function getSubjects(signal) {
-  return academicRequest('/subjects', signal)
+  return legacyAcademic.subjects(signal)
 }
 
 export function getPushConfiguration(signal) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { getCalendar } from '../api.js'
+import { useAcademicApi } from '../account/CampusContext.jsx'
 import {
   addMonths,
   dateKey,
@@ -113,12 +113,13 @@ function MobileCalendar({ days, month, activities, onSelect }) {
 }
 
 export function MonthCalendarView() {
+  const academic = useAcademicApi()
   const today = dateKey()
   const [month, setMonth] = useState(today.slice(0, 7))
   const [selected, setSelected] = useState(null)
   const days = useMemo(() => monthGrid(month), [month])
   const request = useRequest(
-    (signal) => getCalendar({ from: days[0], to: days.at(-1) }, signal),
+    (signal) => academic.calendar({ from: days[0], to: days.at(-1) }, signal),
     [days[0], days.at(-1)],
   )
   const activities = request.status === 'success' ? calendarActivities(request.data) : []

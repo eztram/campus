@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { getAcademicNow, getAssignments, getCalendar, getSchedule } from '../api.js'
 import { arrayData, calendarActivities, isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS, upcomingAssignments } from '../academic/data.js'
 import { addDays, CAMPUS_TIME_ZONE, dateKey, dateKeyFromInstant, formatDate, formatDateTime } from '../academic/dates.js'
 import NowSummary from '../academic/NowSummary.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
 import { useMinuteNow } from '../academic/useMinuteNow.js'
 import { useAccount } from '../account/AccountContext.jsx'
+import { useAcademicApi, useCampus, useCourseCacheKey } from '../account/CampusContext.jsx'
 import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
 import NotificationTeaser from '../components/NotificationTeaser.jsx'
 import { useCachedRequest, useOnlineStatus } from '../hooks.js'
@@ -33,14 +33,20 @@ export default function HomePage() {
   const online = useOnlineStatus()
   const now = useMinuteNow()
   const today = dateKey(now)
-  const cacheScope = account.student?.id ?? account.user?.id ?? account.user?.sub ?? 'current'
+  const academic = useAcademicApi()
+  const { active, capabilities, context } = useCampus()
+  const showContributions = capabilities.featureEnabled('collections')
+  const showTransparency = capabilities.featureEnabled('transparency')
+    && (!context.defaultCourseId || capabilities.courseId === context.defaultCourseId)
+  const organizationName = active?.organization?.shortName
+  const cacheScope = useCourseCacheKey()
   const calendarRange = { from: today, to: addDays(today, 7) }
-  const nowRequest = useCachedRequest(`home-now:${cacheScope}:${today}`, getAcademicNow, [cacheScope, today])
-  const scheduleRequest = useCachedRequest(`home-schedule:${cacheScope}:${today}`, (signal) => getSchedule(today, signal), [cacheScope, today])
-  const assignmentsRequest = useCachedRequest(`home-assignments:${cacheScope}`, (signal) => getAssignments({}, signal), [cacheScope])
+  const nowRequest = useCachedRequest(`home-now:${cacheScope}:${today}`, academic.now, [cacheScope, today])
+  const scheduleRequest = useCachedRequest(`home-schedule:${cacheScope}:${today}`, (signal) => academic.schedule(today, signal), [cacheScope, today])
+  const assignmentsRequest = useCachedRequest(`home-assignments:${cacheScope}`, (signal) => academic.assignments({}, signal), [cacheScope])
   const calendarRequest = useCachedRequest(
     `home-calendar:${cacheScope}:${calendarRange.from}:${calendarRange.to}`,
-    (signal) => getCalendar(calendarRange, signal),
+    (signal) => academic.calendar(calendarRange, signal),
     [cacheScope, calendarRange.from, calendarRange.to],
   )
   const assignments = assignmentsRequest.status === 'success' ? arrayData(assignmentsRequest.data) : []
@@ -61,7 +67,22 @@ export default function HomePage() {
     .sort()
     .at(0)
 
+  const nothingSaved = !online && requests.every((request) => request.status === 'error')
+
   useEffect(() => { document.title = 'eztram Campus' }, [])
+
+  if (nothingSaved) {
+    return (
+      <main className="page home-page">
+        <p className="offline-label" role="status">Sin internet</p>
+        <header className="home-header">
+          <h1>eztram Campus</h1>
+          <p>{active?.course?.name ?? greetingForTime(now)}</p>
+        </header>
+        <p role="status">No hay información guardada de este curso en este dispositivo.</p>
+      </main>
+    )
+  }
 
   return (
     <main className="page home-page">
@@ -116,7 +137,7 @@ export default function HomePage() {
 
       {!showingSavedData && <section className="home-section home-institutional">
         <div className="home-section-heading">
-          <h2>Eventos / ITESA</h2>
+          <h2>Eventos</h2>
           <Link to="/horario?view=month">Ver calendario</Link>
         </div>
         {calendarRequest.status === 'loading' && <p>Cargando...</p>}
@@ -126,7 +147,7 @@ export default function HomePage() {
           <div className="home-event-list">
           {institutional.map((activity) => (
             <article className={isImportantInstitutionalEvent(activity) ? 'important-event' : ''} key={`${activity.kind}-${activity.id}`}>
-              <span className="label">Evento · ITESA</span>
+              <span className="label">Evento{organizationName ? ` · ${organizationName}` : ''}</span>
               <strong>{activity.title}</strong>
               <time dateTime={activity.at}>{formatDate(activity.at, { weekday: true, long: true })}</time>
             </article>
@@ -138,8 +159,10 @@ export default function HomePage() {
       {!showingSavedData && <section className="home-section home-more">
         <h2>Más</h2>
         <div className="box-list">
+          {capabilities.canUseMemberAI() && <Link className="box-link" to="/estudiantes">Estudiantes</Link>}
           <Link className="box-link" to="/galeria">Galería</Link>
-          <Link className="box-link" to="/transparencia">Transparencia</Link>
+          {showContributions && <Link className="box-link" to="/aportes">Aportes</Link>}
+          {showTransparency && <Link className="box-link" to="/transparencia">Transparencia</Link>}
         </div>
       </section>}
 

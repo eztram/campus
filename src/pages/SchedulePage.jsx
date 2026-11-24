@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { getAcademicNow, getCalendar, getSchedule } from '../api.js'
+import { useAcademicApi } from '../account/CampusContext.jsx'
 import DaySelector from '../academic/DaySelector.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
 import {
@@ -57,10 +57,11 @@ function Upcoming({ request, kind }) {
 }
 
 function WeekSchedule({ selected, now }) {
+  const academic = useAcademicApi()
   const monday = startOfWeek(selected)
   const days = Array.from({ length: 5 }, (_, index) => addDays(monday, index))
   const request = useRequest(
-    (signal) => Promise.all(days.map((day) => getSchedule(day, signal))),
+    (signal) => Promise.all(days.map((day) => academic.schedule(day, signal))),
     [monday],
   )
 
@@ -80,6 +81,7 @@ function WeekSchedule({ selected, now }) {
 }
 
 export default function SchedulePage() {
+  const academic = useAcademicApi()
   const now = useMinuteNow()
   const today = dateKey(now)
   const [selected, setSelected] = useState(today)
@@ -93,9 +95,9 @@ export default function SchedulePage() {
     setParameters(next)
   }
   const range = useMemo(() => ({ from: today, to: addDays(today, 7) }), [today])
-  const nowRequest = useRequest(getAcademicNow, [])
-  const calendarRequest = useRequest((signal) => getCalendar(range, signal), [range.from, range.to])
-  const scheduleRequest = useRequest((signal) => getSchedule(selected, signal), [selected])
+  const nowRequest = useRequest(academic.now, [])
+  const calendarRequest = useRequest((signal) => academic.calendar(range, signal), [range.from, range.to])
+  const scheduleRequest = useRequest((signal) => academic.schedule(selected, signal), [selected])
 
   return (
     <main className={`page academic-page schedule-page schedule-view-${view}`}>
