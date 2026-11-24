@@ -5849,3 +5849,45 @@ html[data-theme] :is(.grant-row,.custom-permissions label) {
 .assistant-message .chat-attachments li {
   padding-right: 10px;
 }
+
+/* Tesorería → Movimientos: gastos registrados */
+.treasury-expenses {
+  margin-top: 16px;
+}
+
+.treasury-expenses h3 {
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.treasury-expense-list li {
+  border-bottom: 1px solid var(--border-soft);
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  display: flex;
+}
+
+.treasury-expense-text {
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  display: flex;
+}
+
+.treasury-expense-text strong {
+  overflow-wrap: anywhere;
+}
+
+.treasury-expense-text .admin-muted {
+  font-size: .85rem;
+}
+
+.treasury-expense-text a {
+  font-size: .85rem;
+}
+
+.treasury-expense-amount {
+  white-space: nowrap;
+}

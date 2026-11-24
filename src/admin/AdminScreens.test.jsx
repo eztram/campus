@@ -109,7 +109,44 @@ describe('treasury page', () => {
     expect(html).toContain('Aguinaldo')
     expect(html).not.toContain('Nueva hoja')
     expect(html).not.toContain('Nueva venta')
-    expect(html).not.toContain('Movimientos')
+    expect(html).toContain('Movimientos')
+    expect(html).not.toContain('Registrar gasto')
+    expect(html).not.toContain('Registrar aporte')
+  })
+
+  it('lists recorded expenses with amount, date, origin and receipt', () => {
+    const expensesRequest = {
+      status: 'success',
+      data: {
+        summary: {},
+        sources: [],
+        expenses: [
+          { id: 'e1', title: 'Cartulinas', amount: 350, spent_at: '2026-11-20', fund_source: { name: 'Aguinaldo' }, receipt: '/media/r1.pdf' },
+          { id: 'e2', title: 'Transporte', amount: 1200, spent_at: '2026-11-21', fund_source: null },
+        ],
+      },
+    }
+    const html = render(
+      <TreasuryContent request={treasuryRequest} permissions={permissionsFor(TREASURER)} expensesRequest={expensesRequest} />,
+    )
+    expect(html).toContain('Gastos registrados')
+    expect(html).toContain('Cartulinas')
+    expect(html).toContain('RD$ 350')
+    expect(html).toContain('De: Aguinaldo')
+    expect(html).toContain('De: No especificado')
+    expect(html).toContain('href="/media/r1.pdf"')
+    expect(html).toContain('href="/transparencia/gastos"')
+  })
+
+  it('explains when no expenses exist', () => {
+    const html = render(
+      <TreasuryContent
+        request={treasuryRequest}
+        permissions={permissionsFor(TREASURER)}
+        expensesRequest={{ status: 'success', data: { expenses: [] } }}
+      />,
+    )
+    expect(html).toContain('No hay gastos registrados.')
   })
 
   it('hides new-sale while offline', () => {

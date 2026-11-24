@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Plus } from 'lucide-react'
 import { useCampus } from '../../account/CampusContext.jsx'
+import { getExpenses } from '../../api.js'
+import { expenseData, formatExpenseDate, formatMoney, fundSourceName, receiptHref } from '../../expenses.js'
 import { useOnlineStatus } from '../../hooks.js'
 import { formatCents } from '../money.js'
 import { treasuryPermissions } from '../permissions.js'
@@ -124,7 +126,15 @@ function SalesSection({ request, archivedRequest, onShowArchived, canManage, onl
   )
 }
 
-export function TreasuryContent({ request, permissions, closedRequest, onShowClosed, sales = null, online = true }) {
+export function TreasuryContent({
+  request,
+  permissions,
+  closedRequest,
+  onShowClosed,
+  sales = null,
+  online = true,
+  expensesRequest = null,
+}) {
   const canSeeTotals = permissions.viewCollections || permissions.viewTransparency
   const loaded = request.status === 'success'
 
@@ -181,16 +191,66 @@ export function TreasuryContent({ request, permissions, closedRequest, onShowClo
         />
       )}
 
-      {permissions.manageTransparency && (
-        <section className="admin-section" aria-labelledby="movements-title">
-          <h2 id="movements-title" className="label">Movimientos</h2>
-          <div className="admin-action-list">
-            <Link to="/administrar/tesoreria/aporte"><Plus aria-hidden="true" />Registrar aporte</Link>
-            <Link to="/administrar/tesoreria/gasto"><Plus aria-hidden="true" />Registrar gasto</Link>
-          </div>
-        </section>
+      {(permissions.viewTransparency || permissions.manageTransparency) && (
+        <MovementsSection canManage={permissions.manageTransparency} expensesRequest={expensesRequest} />
       )}
     </>
+  )
+}
+
+const RECENT_EXPENSES = 5
+
+/**
+ * "Movimientos": what has been spent, from which money, with its receipt.
+ * Reads the published expense statement (the same data as Transparencia → Gastos).
+ */
+export function MovementsSection({ canManage, expensesRequest }) {
+  const expenses = expensesRequest?.status === 'success' ? expenseData(expensesRequest.data).expenses : []
+  const recent = expenses.slice(0, RECENT_EXPENSES)
+
+  return (
+    <section className="admin-section" aria-labelledby="movements-title">
+      <h2 id="movements-title" className="label">Movimientos</h2>
+      {canManage && (
+        <div className="admin-action-list">
+          <Link to="/administrar/tesoreria/aporte"><Plus aria-hidden="true" />Registrar aporte</Link>
+          <Link to="/administrar/tesoreria/gasto"><Plus aria-hidden="true" />Registrar gasto</Link>
+        </div>
+      )}
+      {expensesRequest && (
+        <div className="treasury-expenses">
+          <h3 className="label">Gastos registrados</h3>
+          {expensesRequest.status === 'loading' && <Skeleton lines={3} label="Cargando gastos" />}
+          {expensesRequest.status === 'error' && <ErrorNotice error={expensesRequest.error} onRetry={expensesRequest.reload} />}
+          {expensesRequest.status === 'success' && !recent.length && <p className="admin-muted">No hay gastos registrados.</p>}
+          {recent.length > 0 && (
+            <ul className="resource-rows treasury-expense-list">
+              {recent.map((expense) => {
+                const receipt = receiptHref(expense.receipt)
+                return (
+                  <li key={expense.id}>
+                    <div className="treasury-expense-text">
+                      <strong>{expense.title}</strong>
+                      <span className="admin-muted">
+                        {formatExpenseDate(expense.spent_at)} · De: {fundSourceName(expense.fund_source)}
+                      </span>
+                      {receipt && <a href={receipt} target="_blank" rel="noopener noreferrer">Ver comprobante</a>}
+                    </div>
+                    <strong className="treasury-expense-amount">{formatMoney(expense.amount)}</strong>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {expenses.length > 0 && (
+            <Link className="admin-text-button" to="/transparencia/gastos">
+              {expenses.length > RECENT_EXPENSES ? `Ver los ${expenses.length} gastos` : 'Ver detalle'}
+              <ChevronRight aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -210,6 +270,9 @@ export default function TreasuryPage() {
   const archived = useAdminRequest((signal) => listSales(courseId, { status: 'archived' }, signal), [courseId], {
     enabled: permissions.viewSales && showArchived,
   })
+  const expenses = useAdminRequest((signal) => getExpenses(signal), [courseId], {
+    enabled: permissions.viewTransparency || permissions.manageTransparency,
+  })
 
   return (
     <AdminPage title="Tesorería" className="treasury-page">
@@ -224,6 +287,7 @@ export default function TreasuryPage() {
           onShowArchived: () => setShowArchived(true),
         }}
         online={online}
+        expensesRequest={expenses}
       />
     </AdminPage>
   )
