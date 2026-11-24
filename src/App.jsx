@@ -30,6 +30,7 @@ import AdminLayout, {
   AdminNotFound,
 } from './admin/AdminLayout.jsx'
 import AdminHomePage from './admin/AdminHomePage.jsx'
+import IntegrationsPage from './admin/integrations/IntegrationsPage.jsx'
 import TreasuryPage from './admin/treasury/TreasuryPage.jsx'
 import CollectionPage from './admin/treasury/CollectionPage.jsx'
 import NewCollectionPage from './admin/treasury/NewCollectionPage.jsx'
@@ -252,6 +253,7 @@ function AuthenticatedApp() {
         <Routes key={campus.active?.courseId ?? 'no-course'}>
           <Route path="/administrar" element={<AdminLayout />}>
             <Route index element={<AdminHomePage />} />
+            <Route path="integraciones" element={adminModule('integraciones', 'Integraciones', <IntegrationsPage />)} />
             <Route path="tesoreria" element={adminModule('tesoreria', 'Tesorería', <TreasuryPage />)} />
             <Route path="tesoreria/nueva" element={adminModule('tesoreria', 'Nueva hoja', <NewCollectionPage />)} />
             <Route path="tesoreria/aporte" element={adminModule('tesoreria', 'Registrar aporte', <AdminContributionPage />)} />

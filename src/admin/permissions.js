@@ -26,6 +26,8 @@ export const PERMISSIONS = Object.freeze({
   AI_ADMIN: 'campus.ai.admin',
   ACCESS_VIEW: 'campus.access.view',
   ACCESS_MANAGE: 'campus.access.manage',
+  INTEGRATIONS_VIEW: 'campus.integrations.view',
+  INTEGRATIONS_MANAGE: 'campus.integrations.manage',
   SETTINGS_VIEW: 'campus.settings.view',
   SETTINGS_MANAGE: 'campus.settings.manage',
 })
@@ -48,7 +50,7 @@ export function capabilitiesFor(membership) {
   const can = (permission) => hasPermission(permissions, permission)
   const canAdmin = (permission) => hasPermission(adminPermissions, permission)
   const canAdminAny = (...list) => list.some(canAdmin)
-  const featureEnabled = (key) => features[key] !== false
+  const featureEnabled = (key) => key === 'external_integrations' ? features[key] === true : features[key] !== false
 
   return {
     membership: membership ?? null,
@@ -93,6 +95,7 @@ export const ADMIN_MODULES = Object.freeze([
   },
   { key: 'ia', label: 'IA', visible: (c) => c.canAdmin(PERMISSIONS.SETTINGS_VIEW) || c.canUseAdminAI() },
   { key: 'acceso', label: 'Acceso', visible: (c) => c.canAdminAny(PERMISSIONS.ACCESS_VIEW, PERMISSIONS.ACCESS_MANAGE) },
+  { key: 'integraciones', label: 'Integraciones', visible: (c) => c.canAdmin(PERMISSIONS.INTEGRATIONS_VIEW) },
   {
     key: 'configuracion',
     label: 'Configuración',
