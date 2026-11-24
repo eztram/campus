@@ -170,6 +170,24 @@ query keyed por `courseId`.
 - Sin credenciales de GitHub: la rama no se puede pushear.
 - La release citada varía (`20261117T192228Z` vs `20261117T213327Z`); ambas reportan `campus-shell-v11`.
 
+## Estado de la recuperación
+
+| Área | Estado |
+|---|---|
+| `styles.css` | Recuperado del CSS de producción, formateado. Compila al mismo archivo que producción (`index-DodQOGbp.css`). |
+| Contexto de curso, capabilities, permisos | Recuperado (`src/account/CampusContext.jsx`, `src/admin/permissions.js`). |
+| Shell `/administrar`, home, actividad | Recuperado (`src/admin/AdminLayout.jsx`, `AdminHomePage.jsx`). |
+| Cuenta → Curso / Administración | Recuperado. |
+| Tesorería: totales, hojas, ventas (lista), movimientos | Recuperado. |
+| Hoja de cobro: pagos, parciales, exentos, monto, recordatorios, editar/cerrar/reabrir | Recuperado. |
+| Nueva hoja, Registrar aporte, Registrar gasto (con comprobante) | Recuperado. |
+| Detalle/creación de ventas | Pendiente. |
+| Asignaciones admin, Acceso, Configuración, IA | Pendiente (muestran aviso + enlace a Dash). |
+| `/aportes` miembro, `/asistente`, push linking, logout seguro | Pendiente. |
+
+Los payloads de escritura recuperados se tomaron de cómo los construye el bundle de
+producción. Siguen pendientes de contrastar con `campus-api-contract.md`.
+
 ## 10. Primer milestone sin inventar contratos
 
 **M1 — course context + capabilities + admin shell (solo lectura)**, con los campos

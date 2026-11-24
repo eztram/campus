@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, BellRing, Cookie, FileText, LogOut, Shield } from 'lucide-react'
+import { ArrowLeft, BellRing, ChevronRight, Cookie, FileText, LogOut, Shield } from 'lucide-react'
+import { useCampus } from '../account/CampusContext.jsx'
 import { formatDate, formatMonthGroup, monthGroup } from '../academic/dates.js'
 import { getAccountSummary, getCompletedAssignments } from '../account/api.js'
 import { useAccount } from '../account/AccountContext.jsx'
@@ -25,8 +26,48 @@ function Metric({ value, label }) {
   return <div className="account-metric"><strong>{value}</strong><span>{label}</span></div>
 }
 
+export function CourseSelector({ memberships, activeCourseId, onChange }) {
+  if (memberships.length < 2) return null
+  return (
+    <section className="account-section" aria-labelledby="account-course-title">
+      <h2 id="account-course-title">Curso</h2>
+      <select
+        className="account-course-select"
+        aria-label="Curso activo"
+        value={activeCourseId ?? ''}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {memberships.map((item) => (
+          <option key={item.courseId} value={item.courseId}>
+            {[item.course.name, item.organization.shortName || item.organization.name].filter(Boolean).join(' · ')}
+          </option>
+        ))}
+      </select>
+    </section>
+  )
+}
+
+export function AdminEntry({ memberships, onOpen }) {
+  if (!memberships.length) return null
+  const single = memberships.length === 1
+  return (
+    <section className="account-section account-admin" aria-labelledby="account-admin-title">
+      <h2 id="account-admin-title">Administración</h2>
+      <nav className="admin-module-list" aria-label="Cursos que administras">
+        {memberships.map((item) => (
+          <Link key={item.courseId} to="/administrar" onClick={() => onOpen(item.courseId)}>
+            <span>{single ? `Administrar ${item.course.name}` : item.course.name}</span>
+            <ChevronRight aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
+    </section>
+  )
+}
+
 export default function AccountPage() {
   const account = useAccount()
+  const campus = useCampus()
   const [summary, setSummary] = useState(null)
   const [history, setHistory] = useState({ items: [], pagination: null })
   const [status, setStatus] = useState('loading')
@@ -134,6 +175,18 @@ export default function AccountPage() {
               {user?.email && <span>{user.email}</span>}
             </div>
           </section>
+
+          <CourseSelector
+            memberships={campus.context.memberships}
+            activeCourseId={campus.active?.courseId}
+            onChange={campus.setActiveCourse}
+          />
+          <AdminEntry
+            memberships={campus.administrable}
+            onOpen={(courseId) => {
+              if (courseId !== campus.active?.courseId) campus.setActiveCourse(courseId)
+            }}
+          />
 
           {(Number.isFinite(listNumber) || enrollment) && (
             <section className="account-course-details">

@@ -23,8 +23,20 @@ import HomePage from './pages/HomePage.jsx'
 import ExpensesPage from './pages/ExpensesPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
-import PrivateApp from './account/PrivateApp.jsx'
+import PrivateApp, { LoadingScreen } from './account/PrivateApp.jsx'
 import { AccountProvider } from './account/AccountContext.jsx'
+import { CampusProvider, useCampus } from './account/CampusContext.jsx'
+import AdminLayout, {
+  AdminComingSoon,
+  AdminModule,
+  AdminNotFound,
+  AdminPendingModule,
+} from './admin/AdminLayout.jsx'
+import AdminHomePage from './admin/AdminHomePage.jsx'
+import TreasuryPage from './admin/treasury/TreasuryPage.jsx'
+import CollectionPage from './admin/treasury/CollectionPage.jsx'
+import NewCollectionPage from './admin/treasury/NewCollectionPage.jsx'
+import { ContributionPage as AdminContributionPage, ExpensePage } from './admin/treasury/MovementPages.jsx'
 import { CookiesPage, LegalIndexPage, PrivacyPage, TermsPage } from './legal/LegalPages.jsx'
 
 const REQUIRED_TRANSPARENCY_OPTIONS = [
@@ -227,11 +239,68 @@ function NotFoundPage() {
   )
 }
 
+const COMING_SOON_MODULES = [
+  ['horario', 'Horario'],
+  ['calendario', 'Calendario'],
+  ['estudiantes', 'Estudiantes'],
+  ['materias', 'Materias'],
+  ['notificaciones', 'Notificaciones'],
+]
+
+/** Recovered from production but still pending in source. */
+const PENDING_MODULES = [
+  ['asignaciones', 'Asignaciones'],
+  ['ia', 'IA'],
+  ['acceso', 'Acceso'],
+  ['configuracion', 'Configuración'],
+]
+
+function adminModule(module, title, element) {
+  return <AdminModule module={module} title={title}>{element}</AdminModule>
+}
+
+function isAdminPath(pathname) {
+  return pathname === '/administrar' || pathname.startsWith('/administrar/')
+}
+
 function AuthenticatedApp() {
+  const { pathname } = useLocation()
+  const campus = useCampus()
+  const adminMode = isAdminPath(pathname)
+
+  if (campus.status === 'loading') return <LoadingScreen />
+  if (!campus.active && pathname !== '/cuenta') {
+    return (
+      <div className="app-shell">
+        <main className="page">
+          <h1>eztram Campus</h1>
+          <p role="status">Tu cuenta no tiene un curso activo en eztram Campus.</p>
+        </main>
+        <BottomNav />
+      </div>
+    )
+  }
+
   return (
-    <div className="app-shell">
+    <div className={adminMode ? 'app-shell admin-mode' : 'app-shell'}>
       <div className="app-content">
-        <Routes>
+        <Routes key={campus.active?.courseId ?? 'no-course'}>
+          <Route path="/administrar" element={<AdminLayout />}>
+            <Route index element={<AdminHomePage />} />
+            <Route path="tesoreria" element={adminModule('tesoreria', 'Tesorería', <TreasuryPage />)} />
+            <Route path="tesoreria/nueva" element={adminModule('tesoreria', 'Nueva hoja', <NewCollectionPage />)} />
+            <Route path="tesoreria/aporte" element={adminModule('tesoreria', 'Registrar aporte', <AdminContributionPage />)} />
+            <Route path="tesoreria/gasto" element={adminModule('tesoreria', 'Registrar gasto', <ExpensePage />)} />
+            <Route path="tesoreria/ventas/*" element={adminModule('tesoreria', 'Venta', <AdminPendingModule title="Ventas" />)} />
+            <Route path="tesoreria/:collectionId" element={adminModule('tesoreria', 'Hoja de cobro', <CollectionPage />)} />
+            {PENDING_MODULES.map(([key, title]) => (
+              <Route key={key} path={`${key}/*`} element={adminModule(key, title, <AdminPendingModule title={title} />)} />
+            ))}
+            {COMING_SOON_MODULES.map(([key, title]) => (
+              <Route key={key} path={key} element={adminModule(key, title, <AdminComingSoon title={title} />)} />
+            ))}
+            <Route path="*" element={<AdminNotFound />} />
+          </Route>
           <Route path="/inicio" element={<HomePage />} />
           <Route path="/transparencia" element={<TransparencyPage />} />
           <Route path="/transparencia/aportes" element={<ContributionsPage />} />
@@ -248,7 +317,7 @@ function AuthenticatedApp() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
-      <BottomNav />
+      {!adminMode && <BottomNav />}
     </div>
   )
 }
@@ -265,7 +334,7 @@ export default function App() {
         <Route path="/legal/cookies" element={<CookiesPage />} />
         <Route path="*" element={(
           <AccountProvider>
-            <PrivateApp><AuthenticatedApp /></PrivateApp>
+            <PrivateApp><CampusProvider><AuthenticatedApp /></CampusProvider></PrivateApp>
           </AccountProvider>
         )} />
       </Routes>
