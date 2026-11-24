@@ -1,6 +1,6 @@
 import { isLegalPath, notificationDetails, safeAppUrl, shouldHandleFetch } from './sw-logic.js'
 
-const CACHE_NAME = 'campus-shell-v12'
+const CACHE_NAME = 'campus-shell-v13'
 const SHELL_URLS = [
   '/',
   '/inicio',
