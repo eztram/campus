@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Campus static build (RC and production). Multi-stage: Node build -> nginx static runtime.
-# release.json records the commit/branch Coolify built: Coolify injects SOURCE_COMMIT (needs "Include Source Commit in Build" ON) and COOLIFY_BRANCH as ARGs,
+# release.json records the commit/branch Coolify built: Coolify injects SOURCE_COMMIT (needs Advanced > "Source commit availability" = "Available during build") and COOLIFY_BRANCH as ARGs,
 # so the image never depends on a .git directory.
 ARG NODE_VERSION=24.14.0
 ARG NGINX_VERSION=1.28
@@ -14,9 +14,9 @@ ARG SOURCE_COMMIT
 ARG COOLIFY_BRANCH
 ENV RELEASE_COMMIT_SHA=${SOURCE_COMMIT} RELEASE_BRANCH_NAME=${COOLIFY_BRANCH}
 # Fail the build instead of shipping a release.json that does not say what was built.
-# In Coolify enable Advanced -> "Include Source Commit in Build" so SOURCE_COMMIT (40-hex) reaches this stage.
+# In Coolify set Advanced -> "Source commit availability" = "Available during build" so SOURCE_COMMIT (40-hex) reaches this stage.
 RUN if ! printf '%s' "${SOURCE_COMMIT}" | grep -Eq '^[0-9a-f]{40}$'; then \
-      echo "ERROR: SOURCE_COMMIT must be a full 40-hex commit SHA (enable 'Include Source Commit in Build' in Coolify)." >&2; exit 1; fi
+      echo "ERROR: SOURCE_COMMIT must be a full 40-hex commit SHA (Coolify: Advanced > Source commit availability > Available during build)." >&2; exit 1; fi
 RUN npm run build
 
 FROM nginx:${NGINX_VERSION}-alpine AS runtime

@@ -38,7 +38,7 @@ La RC añade `X-Robots-Tag: noindex, nofollow`.
 - Node fijado en el `Dockerfile` (`NODE_VERSION`), nginx fijado (`NGINX_VERSION`). Nada de `latest` en las imágenes base. (Las dependencias de `package.json` usan `latest` pero `package-lock.json` las fija; el build usa `npm ci`.)
 - `release.json` se genera en `vite build` con `commit_sha`, `branch`, `built_at` y `service_worker_version`.
 - `commit_sha` y `branch` vienen de `RELEASE_COMMIT_SHA` / `RELEASE_BRANCH_NAME`. El `Dockerfile` los toma de `SOURCE_COMMIT` y `COOLIFY_BRANCH`, que Coolify inyecta como `ARG`. **No hay que definirlos a mano**: un valor fijo no podría seguir al commit.
-- Requisito en Coolify: **Advanced → Include Source Commit in Build = ON**. Si `SOURCE_COMMIT` no es un SHA de 40 hex, el build **falla** (así nunca se publica un `release.json` sin SHA).
+- Requisito en Coolify (4.7): **Configuration → Advanced → "Source commit availability" = "Available during build"** (y "Build arguments" = "Inject build args automatically", que es el valor por defecto). Si `SOURCE_COMMIT` no es un SHA de 40 hex, el build **falla** (así nunca se publica un `release.json` sin SHA).
 - `npm run release:check` es la guarda para builds locales (árbol limpio y `HEAD == origin/<rama>`). No se ejecuta dentro de Coolify (clon superficial, sin estado local): allí la equivalencia es `SOURCE_COMMIT` == SHA que Coolify clonó de GitHub, y se comprueba tras el deploy (sección 7).
 - El build es reproducible: los assets con hash son idénticos entre `docker build` y `vite build` del mismo commit.
 
@@ -82,13 +82,13 @@ Origins distintos tienen service workers, cookies (`__Host-elo_account`) y suscr
 
 ## 9. Auto-deploy y retención
 
-- Auto-deploy ON, solo para `recover/campus-admin` (el webhook de la GitHub App filtra por la rama configurada; otras ramas no despliegan).
-- Retención de imágenes: 15 despliegues (`Advanced → Docker images to keep`).
+- Auto-deploy: **Advanced → Auto deploy = "Deploy on push (webhooks)"**, solo para la rama `recover/campus-admin` configurada en el recurso (los pushes a otras ramas no despliegan). Opcional: "Queued webhook deployments = Cancel when a newer push arrives".
+- Retención de imágenes: **Rollback → "Images to keep" = 15** (la retención está habilitada a nivel de servidor; ~62 MB por imagen).
 - El log de cada despliegue muestra repositorio, rama, commit, build, health y resultado.
 
 ## 10. Rollback
 
-1. **Coolify:** recurso → *Deployments* → elegir un despliegue anterior sano → *Redeploy* (usa la imagen retenida; no reconstruye).
+1. **Coolify:** recurso → pestaña *Rollback* → imagen anterior (`<commit>`) → *Rollback* (usa la imagen retenida; no reconstruye).
 2. Verificar `https://campus-rc.eztram.co/release.json` (debe mostrar el SHA anterior) y `/healthz`.
 3. Si el SW ya subió de versión, un rollback a una versión menor se recoge en la siguiente carga (el navegador compara `sw.js`).
 
