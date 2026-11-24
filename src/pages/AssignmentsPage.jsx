@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { getAssignments, getSubjects } from '../api.js'
+import { useAcademicApi } from '../account/CampusContext.jsx'
 import AssignmentCard from '../academic/AssignmentCard.jsx'
 import { formatMonthGroup, monthGroup } from '../academic/dates.js'
 import { arrayData, STATUS_LABELS, subjectForFilter, subjectSlug, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
@@ -104,7 +104,8 @@ export default function AssignmentsPage() {
   const requestedView = parameters.get('view') ?? 'pending'
   const view = VIEWS.has(requestedView) ? requestedView : 'pending'
   const subjectFilter = parameters.get('subject') ?? ''
-  const subjectsRequest = useRequest(getSubjects, [])
+  const academic = useAcademicApi()
+  const subjectsRequest = useRequest(academic.subjects, [academic])
   const subjects = subjectsRequest.status === 'success' ? arrayData(subjectsRequest.data) : []
   const selectedSubject = subjectForFilter(subjects, subjectFilter)
   const resolvedSubjectId = selectedSubject?.id ?? (/^[0-9a-f-]{36}$/i.test(subjectFilter) ? subjectFilter : '')
@@ -115,7 +116,7 @@ export default function AssignmentsPage() {
   ), [filterKey])
   const request = useRequest((signal) => {
     if (subjectFilter && !resolvedSubjectId) return Promise.resolve([])
-    return getAssignments({ ...filters, subject: resolvedSubjectId }, signal)
+    return academic.assignments({ ...filters, subject: resolvedSubjectId }, signal)
   }, [requestKey])
   const publicAssignments = request.status === 'success' ? arrayData(request.data) : []
   const progressState = useAssignmentProgress(publicAssignments.map((assignment) => assignment.id))

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { getAccountContext } from './api.js'
+import { academicApi } from '../api.js'
 import { useAccount } from './AccountContext.jsx'
 import { accountKey, buildCampusValue, normalizeCampusContext } from './campusContext.js'
 import { readStoredValue, removeStoredValue, storeValue } from '../offline.js'
@@ -81,6 +82,12 @@ export function useActiveCourseId() {
 
 export function useCapabilities() {
   return useCampus().capabilities
+}
+
+/** Academic reads bound to the active course. */
+export function useAcademicApi() {
+  const courseId = useActiveCourseId()
+  return useMemo(() => academicApi(courseId), [courseId])
 }
 
 /** Namespaces offline caches by account and course so courses never mix. */

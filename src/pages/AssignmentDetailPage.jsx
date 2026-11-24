@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { getAssignment } from '../api.js'
+import { useAcademicApi } from '../account/CampusContext.jsx'
 import { formatDate, formatTime, isOverdue } from '../academic/dates.js'
 import { STATUS_LABELS, TYPE_LABELS, URGENCY_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
@@ -16,7 +16,8 @@ function Field({ label, children }) {
 
 export default function AssignmentDetailPage() {
   const { id } = useParams()
-  const request = useRequest((signal) => getAssignment(id, signal), [id])
+  const academic = useAcademicApi()
+  const request = useRequest((signal) => academic.assignment(id, signal), [id, academic])
   const assignment = request.data
   const progressState = useAssignmentProgress(assignment ? [assignment.id] : [])
   const personalProgress = progressState.progress.get(id)
