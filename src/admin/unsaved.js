@@ -14,7 +14,10 @@ export function confirmDiscard(ask = (message) => window.confirm(message)) {
   return true
 }
 
-/** Registers a form as dirty while `dirty` is true and warns before closing the tab. */
+/**
+ * Registers a form as dirty while `dirty` is true: warns before closing the tab
+ * and asks before following an in-app link to another page.
+ */
 export function useUnsavedGuard(dirty) {
   const id = useId()
   useEffect(() => {
@@ -24,10 +27,21 @@ export function useUnsavedGuard(dirty) {
       event.preventDefault()
       event.returnValue = ''
     }
+    const onClick = (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+      if (!link || link.target === '_blank') return
+      if (link.origin !== window.location.origin || link.pathname === window.location.pathname) return
+      if (!confirmDiscard()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }
     window.addEventListener('beforeunload', beforeUnload)
+    document.addEventListener('click', onClick, true)
     return () => {
       dirtyForms.delete(id)
       window.removeEventListener('beforeunload', beforeUnload)
+      document.removeEventListener('click', onClick, true)
     }
   }, [dirty, id])
 }

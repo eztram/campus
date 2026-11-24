@@ -30,7 +30,6 @@ import AdminLayout, {
   AdminComingSoon,
   AdminModule,
   AdminNotFound,
-  AdminPendingModule,
 } from './admin/AdminLayout.jsx'
 import AdminHomePage from './admin/AdminHomePage.jsx'
 import TreasuryPage from './admin/treasury/TreasuryPage.jsx'
@@ -38,6 +37,14 @@ import CollectionPage from './admin/treasury/CollectionPage.jsx'
 import NewCollectionPage from './admin/treasury/NewCollectionPage.jsx'
 import { ContributionPage as AdminContributionPage, ExpensePage } from './admin/treasury/MovementPages.jsx'
 import { NewSalePage, SalePage } from './admin/sales/SalePages.jsx'
+import {
+  AssignmentDetailAdminPage,
+  AssignmentsListPage,
+  EditAssignmentPage,
+  NewAssignmentPage,
+} from './admin/assignments/AssignmentPages.jsx'
+import { AccessListPage, EditGrantPage, GrantPage, NewGrantPage } from './admin/access/AccessPages.jsx'
+import { AiPage, SettingsPage } from './admin/ai/SettingsPages.jsx'
 import { CookiesPage, LegalIndexPage, PrivacyPage, TermsPage } from './legal/LegalPages.jsx'
 
 const REQUIRED_TRANSPARENCY_OPTIONS = [
@@ -248,14 +255,6 @@ const COMING_SOON_MODULES = [
   ['notificaciones', 'Notificaciones'],
 ]
 
-/** Recovered from production but still pending in source. */
-const PENDING_MODULES = [
-  ['asignaciones', 'Asignaciones'],
-  ['ia', 'IA'],
-  ['acceso', 'Acceso'],
-  ['configuracion', 'Configuración'],
-]
-
 function adminModule(module, title, element) {
   return <AdminModule module={module} title={title}>{element}</AdminModule>
 }
@@ -295,9 +294,16 @@ function AuthenticatedApp() {
             <Route path="tesoreria/ventas/nueva" element={adminModule('tesoreria', 'Nueva venta', <NewSalePage />)} />
             <Route path="tesoreria/ventas/:saleId" element={adminModule('tesoreria', 'Venta', <SalePage />)} />
             <Route path="tesoreria/:collectionId" element={adminModule('tesoreria', 'Hoja de cobro', <CollectionPage />)} />
-            {PENDING_MODULES.map(([key, title]) => (
-              <Route key={key} path={`${key}/*`} element={adminModule(key, title, <AdminPendingModule title={title} />)} />
-            ))}
+            <Route path="asignaciones" element={adminModule('asignaciones', 'Asignaciones', <AssignmentsListPage />)} />
+            <Route path="asignaciones/nueva" element={adminModule('asignaciones', 'Nueva asignación', <NewAssignmentPage />)} />
+            <Route path="asignaciones/:assignmentId" element={adminModule('asignaciones', 'Asignación', <AssignmentDetailAdminPage />)} />
+            <Route path="asignaciones/:assignmentId/editar" element={adminModule('asignaciones', 'Editar asignación', <EditAssignmentPage />)} />
+            <Route path="ia" element={adminModule('ia', 'IA', <AiPage />)} />
+            <Route path="acceso" element={adminModule('acceso', 'Acceso', <AccessListPage />)} />
+            <Route path="acceso/nuevo" element={adminModule('acceso', 'Dar acceso', <NewGrantPage />)} />
+            <Route path="acceso/:grantId" element={adminModule('acceso', 'Acceso', <GrantPage />)} />
+            <Route path="acceso/:grantId/editar" element={adminModule('acceso', 'Editar acceso', <EditGrantPage />)} />
+            <Route path="configuracion" element={adminModule('configuracion', 'Configuración', <SettingsPage />)} />
             {COMING_SOON_MODULES.map(([key, title]) => (
               <Route key={key} path={key} element={adminModule(key, title, <AdminComingSoon title={title} />)} />
             ))}

@@ -119,13 +119,3 @@ export function AdminComingSoon({ title }) {
     </AdminPage>
   )
 }
-
-/** Module that exists in production but whose screens are not recovered into source yet. */
-export function AdminPendingModule({ title }) {
-  return (
-    <AdminPage title={title}>
-      <Notice>Esta sección todavía no está disponible en esta versión.</Notice>
-      <DashLink />
-    </AdminPage>
-  )
-}
