@@ -1,13 +1,15 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { useAcademicApi } from '../account/CampusContext.jsx'
+import { useAcademicApi, useCourseCacheKey } from '../account/CampusContext.jsx'
 import AssignmentCard from '../academic/AssignmentCard.jsx'
 import { formatMonthGroup, monthGroup } from '../academic/dates.js'
 import { arrayData, STATUS_LABELS, subjectForFilter, subjectSlug, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
-import { useRequest } from '../hooks.js'
+import { useCachedRequest, useRequest } from '../hooks.js'
 import { personalAssignments } from '../account/progress.js'
 import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
+import { assignmentKey, assignmentsInView, isExternalAssignment, mergeAssignments } from '../external/content.js'
+import { useExternal } from '../external/useExternal.js'
 
 const VIEWS = new Set(['pending', 'overdue', 'completed', 'history'])
 
@@ -67,7 +69,7 @@ function AssignmentFilters({ parameters, onApply, subjects }) {
   )
 }
 
-function HistoryList({ assignments, progressState }) {
+function HistoryList({ assignments, renderCard }) {
   const groups = assignments.reduce((result, assignment) => {
     const month = monthGroup(assignment.due_at)
     const current = result.get(month) ?? []
@@ -80,17 +82,7 @@ function HistoryList({ assignments, progressState }) {
     <section className="history-group" key={month}>
       <h2>{formatMonthGroup(month)}</h2>
       <div className="assignment-list">
-        {items.map((assignment) => (
-          <AssignmentCard
-            key={assignment.id}
-            assignment={assignment}
-            showStatus
-            showProgress={progressState.authenticated}
-            personalProgress={progressState.progress.get(assignment.id)}
-            progressDisabled={progressState.loading || progressState.saving.has(assignment.id)}
-            onToggleProgress={progressState.toggle}
-          />
-        ))}
+        {items.map((assignment) => renderCard(assignment, true))}
       </div>
     </section>
   ))
@@ -105,7 +97,8 @@ export default function AssignmentsPage() {
   const view = VIEWS.has(requestedView) ? requestedView : 'pending'
   const subjectFilter = parameters.get('subject') ?? ''
   const academic = useAcademicApi()
-  const subjectsRequest = useRequest(academic.subjects, [academic])
+  const cacheScope = useCourseCacheKey()
+  const subjectsRequest = useCachedRequest(`subjects:${cacheScope}`, academic.subjects, [academic, cacheScope])
   const subjects = subjectsRequest.status === 'success' ? arrayData(subjectsRequest.data) : []
   const selectedSubject = subjectForFilter(subjects, subjectFilter)
   const resolvedSubjectId = selectedSubject?.id ?? (/^[0-9a-f-]{36}$/i.test(subjectFilter) ? subjectFilter : '')
@@ -120,7 +113,14 @@ export default function AssignmentsPage() {
   }, [requestKey])
   const publicAssignments = request.status === 'success' ? arrayData(request.data) : []
   const progressState = useAssignmentProgress(publicAssignments.map((assignment) => assignment.id))
-  const assignments = personalAssignments(publicAssignments, view, progressState.progress, new Date(), true)
+  const externalRequest = useExternal('assignments', { enabled: view !== 'completed' })
+  const now = new Date()
+  const native = personalAssignments(publicAssignments, view, progressState.progress, now, true)
+  const external = subjectFilter && !resolvedSubjectId ? [] : assignmentsInView(
+    externalRequest.data ?? [], view, { ...filters, subjectId: resolvedSubjectId }, now,
+  )
+  const assignments = external.length ? mergeAssignments(native, external, { descending: view === 'history' }) : native
+  const loading = request.status === 'loading' || externalRequest.status === 'loading'
 
   useEffect(() => {
     if (!selectedSubject || subjectFilter !== selectedSubject.id) return
@@ -145,14 +145,15 @@ export default function AssignmentsPage() {
       : view === 'completed' ? 'No hay asignaciones realizadas.' : 'No hay asignaciones.'
 
   function card(assignment, showStatus = false) {
+    const external = isExternalAssignment(assignment)
     return (
       <AssignmentCard
-        key={assignment.id}
+        key={assignmentKey(assignment)}
         assignment={assignment}
         showStatus={showStatus}
-        showProgress
-        personalProgress={progressState.progress.get(assignment.id)}
-        progressDisabled={progressState.loading || progressState.saving.has(assignment.id)}
+        showProgress={!external && (!showStatus || progressState.authenticated)}
+        personalProgress={external ? null : progressState.progress.get(assignment.id)}
+        progressDisabled={!external && (progressState.loading || progressState.saving.has(assignment.id))}
         onToggleProgress={progressState.toggle}
       />
     )
@@ -175,6 +176,7 @@ export default function AssignmentsPage() {
           <Link to={`/asignaciones?view=${view}`}>Quitar filtro</Link>
         </div>
       )}
+      {selectedSubject && <Link className="simple-button" to={`/materias/${encodeURIComponent(subjectSlug(selectedSubject))}`}>Ver materia</Link>}
 
       {view === 'history' && <AssignmentFilters parameters={parameters} onApply={applyFilters} subjects={subjects} />}
       {progressState.message && (
@@ -182,12 +184,13 @@ export default function AssignmentsPage() {
           <p>{progressState.message}</p>
         </div>
       )}
-      {request.status === 'loading' && <p>Cargando...</p>}
+      {loading && !assignments.length && <p>Cargando...</p>}
       {request.status === 'error' && <p>No se pudo cargar.</p>}
-      {request.status === 'success' && !assignments.length && <p>{emptyMessage}</p>}
-      {request.status === 'success' && assignments.length > 0 && (
+      {externalRequest.status === 'error' && externalRequest.error?.code !== 'feature_disabled' && <p>No se pudieron cargar las tareas del CVI.</p>}
+      {!loading && request.status === 'success' && !assignments.length && <p>{emptyMessage}</p>}
+      {assignments.length > 0 && (
         view === 'history'
-          ? <HistoryList assignments={assignments} progressState={progressState} />
+          ? <HistoryList assignments={assignments} renderCard={card} />
           : <div className="assignment-list">{assignments.map((assignment) => card(assignment))}</div>
       )}
     </main>

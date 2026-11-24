@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useCampus } from '../../account/CampusContext.jsx'
+import { useAccount } from '../../account/AccountContext.jsx'
+import { clearExternalCourse } from '../../external/cache.js'
 import { listSubjectOptions } from '../assignments/api.js'
 import { formatDateTime } from '../dates.js'
 import { PERMISSIONS } from '../permissions.js'
@@ -89,7 +91,7 @@ export function GoogleClassroomCard() {
   return <section className="cvi-card"><h2>Google Classroom</h2><p className="admin-muted">Próximamente</p></section>
 }
 
-function MoodleCard({ courseId, manage, timeZone }) {
+function MoodleCard({ courseId, userId, manage, timeZone }) {
   const api = useMemo(() => integrationsApi(courseId), [courseId])
   const request = useAdminRequest(async (signal) => (await api.list(signal)).find((entry) =>
     entry.provider === 'moodle' && entry.base_url?.replace(/\/$/, '') === 'https://cvi.itesa.edu.do') ?? null, [api])
@@ -118,7 +120,9 @@ function MoodleCard({ courseId, manage, timeZone }) {
     const controller = new AbortController()
     setPollMessage(null)
     pollIntegration((signal) => api.detail(integration.id, signal), controller.signal)
-      .then((result) => { if (!controller.signal.aborted) request.setData(result) })
+      .then((result) => {
+        if (!controller.signal.aborted) request.setData((current) => current?.status === 'syncing' ? result : current)
+      })
       .catch((error) => {
         if (controller.signal.aborted) return
         setPollMessage(error.name === 'TimeoutError'
@@ -140,6 +144,8 @@ function MoodleCard({ courseId, manage, timeZone }) {
       if (controller.signal.aborted) return
       if (['integration_needs_reconnect', 'integration_token_invalid', 'integration_already_syncing', 'integration_disconnected'].includes(error.code)) {
         setCourses(null)
+        await request.reload({ quiet: true })
+      } else if (['integration_mapping_exists', 'mapping_not_found'].includes(error.code)) {
         await request.reload({ quiet: true })
       }
       if (!controller.signal.aborted) setMessage({ text: integrationError(error), error: true })
@@ -165,8 +171,12 @@ function MoodleCard({ courseId, manage, timeZone }) {
 
   function configure() {
     run(async (signal) => {
-      const discovered = await api.discover(integration.id, signal)
-      if (!signal.aborted) setCourses(discovered)
+      const [latest, discovered] = await Promise.all([
+        api.detail(integration.id, signal), api.discover(integration.id, signal),
+      ])
+      if (signal.aborted) return
+      request.setData(latest)
+      if (['connected', 'error'].includes(latest.status)) setCourses(discovered)
     })
   }
 
@@ -176,6 +186,8 @@ function MoodleCard({ courseId, manage, timeZone }) {
         const saved = mappingId
           ? await api.updateMapping(integration.id, mappingId, body, signal)
           : await api.createMapping(integration.id, body, signal)
+        if (signal.aborted) return
+        if (userId) await clearExternalCourse([userId, courseId])
         if (signal.aborted) return
         request.setData((current) => ({
           ...current, mappings: [...current.mappings.filter((item) => item.id !== saved.id), saved],
@@ -198,6 +210,7 @@ function MoodleCard({ courseId, manage, timeZone }) {
   function disconnect() {
     run(async (signal) => {
       const result = await api.disconnect(integration.id, signal)
+      if (userId) await clearExternalCourse([userId, courseId])
       if (signal.aborted) return
       request.setData(result)
       setDialog(null)
@@ -225,7 +238,7 @@ function MoodleCard({ courseId, manage, timeZone }) {
                   <div><dt>Cursos vinculados</dt><dd>{mappingCount || 'No hay cursos del CVI vinculados a materias.'}</dd></div>
                 </dl>
               )}
-            {status === 'needs_reconnect' && <Notice>{RECONNECT_MESSAGE}</Notice>}
+            {status === 'needs_reconnect' && message?.text !== RECONNECT_MESSAGE && <Notice>{RECONNECT_MESSAGE}</Notice>}
             {status === 'error' && integration.last_error_code && !syncSummary && !message && <Notice tone="error">{integrationError({ code: integration.last_error_code })}</Notice>}
             {!dialog && message && <Notice tone={message.error ? 'error' : 'neutral'} role={message.error ? 'alert' : 'status'}>{message.text}</Notice>}
             {!message && status !== 'needs_reconnect' && syncSummary && <Notice>{syncSummary}</Notice>}
@@ -242,7 +255,7 @@ function MoodleCard({ courseId, manage, timeZone }) {
                   <button className="admin-button admin-button-secondary" type="button" disabled={pending} onClick={configure}>Configurar</button>
                 </>
               )}
-              {manage && !['disconnected', 'syncing'].includes(status) && !courses && (
+              {manage && status !== 'disconnected' && !courses && (
                 <button className="admin-button admin-button-secondary" type="button" disabled={pending} onClick={() => { setMessage(null); setDialog('disconnect') }}>Desconectar</button>
               )}
               {status === 'syncing' && pollMessage && <button className="admin-text-button" type="button" onClick={() => setPollAttempt((attempt) => attempt + 1)}>Actualizar estado</button>}
@@ -266,11 +279,11 @@ function MoodleCard({ courseId, manage, timeZone }) {
   )
 }
 
-export function IntegrationCards({ enabled, manage, courseId, timeZone }) {
+export function IntegrationCards({ enabled, manage, courseId, userId, timeZone }) {
   if (!enabled) return <Notice>Las integraciones externas no están habilitadas para este curso.</Notice>
   return (
     <div className="cvi-cards">
-      <MoodleCard key={courseId} courseId={courseId} manage={manage} timeZone={timeZone} />
+      <MoodleCard key={JSON.stringify([userId, courseId])} courseId={courseId} userId={userId} manage={manage} timeZone={timeZone} />
       <GoogleClassroomCard />
     </div>
   )
@@ -278,9 +291,11 @@ export function IntegrationCards({ enabled, manage, courseId, timeZone }) {
 
 export default function IntegrationsPage() {
   const { capabilities } = useCampus()
+  const { user } = useAccount()
   return (
     <AdminPage title="Integraciones">
       <IntegrationCards enabled={capabilities.featureEnabled('external_integrations')} courseId={capabilities.courseId}
+        userId={user?.id ?? user?.sub ?? user?.email}
         manage={capabilities.canAdmin(PERMISSIONS.INTEGRATIONS_MANAGE)} timeZone={capabilities.timezone} />
     </AdminPage>
   )
