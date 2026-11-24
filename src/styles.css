@@ -3264,6 +3264,29 @@ html[data-theme] input {
   color: var(--muted);
 }
 
+.cvi-cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.cvi-card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.cvi-card h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.cvi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-block-start: 1rem;
+}
+
 .admin-section {
   margin-top: 32px;
 }
