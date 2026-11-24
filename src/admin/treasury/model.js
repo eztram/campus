@@ -103,6 +103,40 @@ export function normalizeTreasury(raw) {
 
 export const isOpen = (collection) => collection?.status === 'open'
 
+function fundSourceLabel(value) {
+  if (typeof value === 'string' && value.trim()) return value
+  if (typeof value?.name === 'string' && value.name.trim()) return value.name
+  return 'No especificado'
+}
+
+/** Only same-origin paths or http(s) URLs are linkable. */
+export function safeReceiptHref(receipt) {
+  const value = typeof receipt === 'string' ? receipt : receipt?.public_path ?? receipt?.url
+  if (typeof value !== 'string' || !value) return null
+  if (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) return value
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+/** One item of GET /courses/:id/transparency/expenses. `amount` is a decimal string. */
+export function normalizeExpense(raw) {
+  return {
+    id: raw.id,
+    title: raw.title,
+    description: raw.description ?? null,
+    amount: raw.amount,
+    spentAt: raw.spent_at,
+    fundSourceId: raw.fund_source_id ?? null,
+    fundSource: fundSourceLabel(raw.fund_source),
+    receiptHref: safeReceiptHref(raw.receipt),
+    createdAt: raw.created_at,
+  }
+}
+
 /** Applies a single payment mutation response without refetching the whole sheet. */
 export function applyPaymentResult(collection, result) {
   if (!collection) return collection

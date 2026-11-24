@@ -1,13 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AdminHome } from './AdminHomePage.jsx'
 import { AdminShell } from './AdminLayout.jsx'
 import { treasuryPermissions } from './permissions.js'
 import { TREASURER, campusWith, rawCollection, rawMembership } from './testFixtures.js'
 import { CollectionBody, PaymentSheet, actionLabel } from './treasury/CollectionPage.jsx'
-import { normalizeCollection, normalizeTreasury } from './treasury/model.js'
-import { TreasuryContent, publishedStatementCourse } from './treasury/TreasuryPage.jsx'
+import { normalizeCollection, normalizeExpense, normalizeTreasury } from './treasury/model.js'
+import { TreasuryContent, formatExpenseAmount } from './treasury/TreasuryPage.jsx'
+import { listCourseExpenses } from './treasury/api.js'
 
 const render = (element) => renderToStaticMarkup(<MemoryRouter>{element}</MemoryRouter>)
 const treasurer = () => campusWith([rawMembership({ adminPermissions: TREASURER })])
@@ -114,39 +115,45 @@ describe('treasury page', () => {
     expect(html).not.toContain('Registrar aporte')
   })
 
-  it('lists recorded expenses with amount, date, origin and receipt', () => {
+  it('lists this course expenses with amount, date, origin and receipt', () => {
     const expensesRequest = {
       status: 'success',
-      data: {
-        summary: {},
-        sources: [],
-        expenses: [
-          { id: 'e1', title: 'Cartulinas', amount: 350, spent_at: '2026-11-20', fund_source: { name: 'Aguinaldo' }, receipt: '/media/r1.pdf' },
-          { id: 'e2', title: 'Transporte', amount: 1200, spent_at: '2026-11-21', fund_source: null },
-        ],
-      },
+      data: [
+        normalizeExpense({ id: 'e1', title: 'Cartulinas', description: 'Para el mural', amount: '350.00', spent_at: '2026-11-20', fund_source: { id: 'f1', name: 'Aguinaldo' }, fund_source_id: 'f1', receipt: { public_path: '/media/r1.pdf', filename: 'r1.pdf' } }),
+        normalizeExpense({ id: 'e2', title: 'Transporte', amount: '1200', spent_at: '2026-11-21', fund_source: null, receipt: { url: 'javascript:alert(1)' } }),
+      ],
     }
     const html = render(
       <TreasuryContent request={treasuryRequest} permissions={permissionsFor(TREASURER)} expensesRequest={expensesRequest} />,
     )
     expect(html).toContain('Gastos registrados')
     expect(html).toContain('Cartulinas')
-    expect(html).toContain('RD$ 350')
+    expect(html).toMatch(/350<\/strong>/)
+    expect(html).toContain('20 de noviembre')
     expect(html).toContain('De: Aguinaldo')
     expect(html).toContain('De: No especificado')
+    expect(html).toContain('Para el mural')
     expect(html).toContain('href="/media/r1.pdf"')
-    expect(html).toContain('href="/transparencia/gastos"')
+    expect(html).not.toContain('javascript:')
+    expect(html).not.toContain('/transparencia/gastos')
   })
 
-  it('only shows the published expense statement for the default course', () => {
-    const context = { defaultCourseId: 'course-a' }
-    expect(publishedStatementCourse('course-a', context)).toBe(true)
-    expect(publishedStatementCourse('course-b', context)).toBe(false)
-    expect(publishedStatementCourse('course-b', { defaultCourseId: null })).toBe(true)
-    expect(publishedStatementCourse(null, context)).toBe(false)
-    const otherCourse = render(<TreasuryContent request={treasuryRequest} permissions={permissionsFor(TREASURER)} expensesRequest={null} />)
-    expect(otherCourse).toContain('Registrar gasto')
-    expect(otherCourse).not.toContain('Gastos registrados')
+  it('reads expenses from the course-scoped admin route as a plain array', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      ok: true,
+      data: [{ id: 'e1', title: 'X', amount: '10', spent_at: '2026-11-20', fund_source: 'Caja' }],
+    }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('navigator', { onLine: true })
+    const expenses = await listCourseExpenses('course-b')
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/campus-admin/courses/course-b/transparency/expenses')
+    expect(expenses).toEqual([expect.objectContaining({ id: 'e1', fundSource: 'Caja', amount: '10' })])
+    vi.unstubAllGlobals()
+  })
+
+  it('formats decimal amounts without summing them', () => {
+    expect(formatExpenseAmount('1500.50', 'DOP')).toMatch(/1,500\.50$/)
+    expect(formatExpenseAmount('abc', 'DOP')).toBe('abc')
   })
 
   it('explains when no expenses exist', () => {
@@ -154,10 +161,39 @@ describe('treasury page', () => {
       <TreasuryContent
         request={treasuryRequest}
         permissions={permissionsFor(TREASURER)}
-        expensesRequest={{ status: 'success', data: { expenses: [] } }}
+        expensesRequest={{ status: 'success', data: [] }}
       />,
     )
     expect(html).toContain('No hay gastos registrados.')
+  })
+
+  it('degrades by feature: transparency without collections never asks for totals', () => {
+    const permissions = permissionsFor(TREASURER, { collections: false })
+    expect(permissions.viewTotals).toBe(false)
+    expect(permissions.viewCollections).toBe(false)
+    expect(permissions.viewSales).toBe(true)
+    const html = render(
+      <TreasuryContent
+        request={{ status: 'idle', data: null }}
+        permissions={permissions}
+        sales={{ request: salesRequest }}
+        expensesRequest={{ status: 'success', data: [] }}
+      />,
+    )
+    expect(html).not.toContain('Cargando tesorería')
+    expect(html).not.toContain('Hojas de cobro')
+    expect(html).toContain('Ventas')
+    expect(html).toContain('Movimientos')
+    expect(html).toContain('Gastos registrados')
+  })
+
+  it('shows totals and sheets but no transparency parts when transparency is off', () => {
+    const permissions = permissionsFor(TREASURER, { transparency: false })
+    expect(permissions.viewTotals).toBe(true)
+    const html = render(<TreasuryContent request={treasuryRequest} permissions={permissions} sales={{ request: salesRequest }} />)
+    expect(html).toContain('Hojas de cobro')
+    expect(html).not.toContain('Movimientos')
+    expect(html).not.toContain('sales-title')
   })
 
   it('hides new-sale while offline', () => {

@@ -179,7 +179,7 @@ query keyed por `courseId`.
 | Shell `/administrar`, inicio, actividad | Recuperado. |
 | Tesorería, hojas de cobro, recordatorios | Recuperado. |
 | Ventas (opciones, registro idempotente, anular, cerrar, archivar) | Recuperado. |
-| Tesorería → Movimientos: lista de gastos | Nuevo (no existía en producción). Lee `/public/transparency/expenses`. |
+| Tesorería → Movimientos: lista de gastos | Nuevo (no existía en producción). Lee `GET /api/campus-admin/courses/:id/transparency/expenses` (por curso, permiso `campus.transparency.view`). |
 | Asignaciones admin, recursos, IA para crear | Recuperado. |
 | Acceso (grants, presets, personalizados) | Recuperado. |
 | IA (ajustes + chat administrativo), Configuración | Recuperado. |

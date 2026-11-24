@@ -70,6 +70,25 @@ export function getCompletedAssignments(page = 1, limit = 25, signal) {
   return accountFetch(`/api/account/assignments/completed?page=${page}&limit=${limit}`, { signal })
 }
 
+/** Associates this device's PushSubscription (its `toJSON()`) with the signed-in account. */
+export async function linkPushSubscription(subscriptionJson, signal) {
+  const response = await fetch('/api/account/push/link', {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(subscriptionJson),
+    credentials: 'same-origin',
+    cache: 'no-store',
+    signal,
+  })
+  if (!response.ok) {
+    if (response.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('campus:session-expired'))
+    }
+    throw new AccountApiError('Push link failed', response.status)
+  }
+  return null
+}
+
 /** `device` is `{ endpoint }` or `{ subscription_id }` for this device's push subscription, or null. */
 export function logoutAccount(device = null, signal) {
   const body = device?.endpoint

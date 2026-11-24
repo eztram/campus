@@ -1,6 +1,6 @@
 import { adminFetch, coursePath, encode } from '../client.js'
 import { centsToAmount } from '../money.js'
-import { normalizeCollection, normalizeTreasury } from './model.js'
+import { normalizeCollection, normalizeExpense, normalizeTreasury } from './model.js'
 
 const collectionPath = (courseId, collectionId) => `${coursePath(courseId)}/collections/${encode(collectionId)}`
 const paymentPath = (courseId, collectionId, studentId) => `${collectionPath(courseId, collectionId)}/payments/${encode(studentId)}`
@@ -103,6 +103,12 @@ export function changeExpectedAmount(courseId, collectionId, studentId, cents) {
 export async function listFundSources(courseId, signal) {
   return (await adminFetch(`${transparencyPath(courseId)}/fund-sources`, { signal }))
     .map((source) => ({ id: source.id, name: source.name }))
+}
+
+/** Course-scoped expense list. The response is the array itself, not a statement object. */
+export async function listCourseExpenses(courseId, signal) {
+  const raw = await adminFetch(`${transparencyPath(courseId)}/expenses`, { signal })
+  return (Array.isArray(raw) ? raw : []).map(normalizeExpense)
 }
 
 export function contributionPayload({ name, amountCents, date, description }) {

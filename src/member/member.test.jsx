@@ -75,6 +75,7 @@ describe('push linking', () => {
     writeManagement: vi.fn(),
     getRemote: vi.fn(),
     register: vi.fn().mockResolvedValue({ id: 'sub-1', management_token: 'tok' }),
+    linkAccount: vi.fn().mockResolvedValue(null),
     readRecord: () => null,
     writeRecord: vi.fn(),
     now: () => 1_000,
@@ -92,12 +93,31 @@ describe('push linking', () => {
     expect(deps.register).toHaveBeenCalledTimes(1)
     expect(deps.writeManagement).toHaveBeenCalledWith({ id: 'sub-1', token: 'tok' })
     expect(deps.writeRecord).toHaveBeenCalledWith({ userId: 'u1', endpoint: 'https://push/1', at: 1_000 })
+    expect(deps.linkAccount).toHaveBeenCalledWith({ endpoint: 'https://push/1' })
   })
 
   it('reuses an existing subscription instead of duplicating it', async () => {
     const deps = base({ readManagement: () => ({ id: 'sub-1', token: 'tok' }), getRemote: vi.fn().mockResolvedValue({}) })
     expect(await linkPushToAccount({ userId: 'u1', deps })).toEqual({ status: 'linked' })
     expect(deps.register).not.toHaveBeenCalled()
+    expect(deps.linkAccount).toHaveBeenCalledTimes(1)
+  })
+
+  it('syncs the account on login even when the device link is fresh', async () => {
+    const fresh = () => ({ userId: 'u1', endpoint: 'https://push/1', at: 900 })
+    const cached = base({ readRecord: fresh })
+    expect(await linkPushToAccount({ userId: 'u1', deps: cached })).toEqual({ status: 'linked', cached: true })
+    expect(cached.linkAccount).not.toHaveBeenCalled()
+    const login = base({ readRecord: fresh, readManagement: () => ({ id: 'sub-1', token: 'tok' }), getRemote: vi.fn().mockResolvedValue({}) })
+    expect(await linkPushToAccount({ userId: 'u1', force: true, deps: login })).toEqual({ status: 'linked' })
+    expect(login.linkAccount).toHaveBeenCalledTimes(1)
+    expect(login.register).not.toHaveBeenCalled()
+  })
+
+  it('retries later when the account sync fails', async () => {
+    const deps = base({ linkAccount: vi.fn().mockRejectedValue({ status: 500 }) })
+    expect(await linkPushToAccount({ userId: 'u1', deps })).toEqual({ status: 'error' })
+    expect(deps.writeRecord).not.toHaveBeenCalled()
   })
 
   it('re-registers only when the backend forgot the subscription', async () => {

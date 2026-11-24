@@ -38,6 +38,11 @@ describe('error copy', () => {
     expect(adminErrorMessage({ offline: true })).toBe(ADMIN_MESSAGES.offline)
   })
 
+  it('explains missing sheets and payments', () => {
+    expect(adminErrorMessage({ status: 404, code: 'collection_not_found' })).toBe('Esta hoja ya no está disponible.')
+    expect(adminErrorMessage({ status: 404, code: 'payment_not_found' })).toBe('No se encontró este pago.')
+  })
+
   it('reads validation details', () => {
     const error = { status: 422, code: 'validation_failed', details: { details: [{ message: 'must_be_integer_between_1_and_30' }] } }
     expect(adminErrorMessage(error)).toBe(ADMIN_MESSAGES.reminderInterval)
@@ -86,6 +91,7 @@ describe('admin client', () => {
 describe('activity', () => {
   it('describes audit actions in human copy', () => {
     expect(describeActivity({ action: 'payment.marked_paid' })).toBe('registró un pago')
+    expect(describeActivity({ action: 'payment.marked_partial', entity_type: 'collection_payment' })).toBe('registró un pago parcial')
     expect(describeActivity({ action: 'collection.created', after: { title: 'Aguinaldo' } })).toBe('creó la hoja Aguinaldo')
     expect(describeActivity({ action: 'access.grant', after: { email: 'ana@x.do' } })).toBe('dio acceso a ana@x.do')
     expect(describeActivity({ action: 'sale.transaction_voided', after: { title: 'Rifa' } })).toBe('anuló una venta')

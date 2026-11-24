@@ -74,7 +74,7 @@ describe('sale model', () => {
   it('validates title, tiers and duplicate names', () => {
     expect(validateSale({ title: '', tiers: [] })).toEqual({ title: 'Escribe un título.', tiers: 'Agrega al menos una opción.' })
     const errors = validateSale({ title: 'x', tiers: [{ name: 'A', price: '10' }, { name: 'a ', price: '0' }] })
-    expect(errors.tierErrors[1]).toEqual({ name: 'Ya hay una opción con ese nombre.', price: 'El precio debe ser mayor que cero.' })
+    expect(errors.tierErrors[1]).toEqual({ name: 'Ya existe una opción con ese nombre.', price: 'El precio debe ser mayor que cero.' })
   })
 
   it('builds create, edit, tier and transaction payloads', () => {
@@ -133,6 +133,16 @@ describe('sale model', () => {
     expect(voided.transactions[0].status).toBe('voided')
     const tiered = applyTierResult(sale, { tier: { id: 't0', name: 'VIP', unit_amount_cents: 1, sort_order: -1 }, summary: rawSale().summary })
     expect(tiered.tiers.map((tier) => tier.id)).toEqual(['t0', 't1', 't2'])
+  })
+
+  it('uses the agreed copy for sale state and option errors', () => {
+    expect(saleErrorMessage({ status: 409, code: 'sale_not_open' })).toBe('Esta venta no está abierta.')
+    expect(saleErrorMessage({ status: 409, code: 'tier_inactive' })).toBe('Esta opción ya no está disponible.')
+    expect(saleErrorMessage({ status: 409, code: 'duplicate_tier_name' })).toBe('Ya existe una opción con ese nombre.')
+    expect(saleErrorMessage({ status: 422, code: 'too_many_tiers' })).toBe('Una venta puede tener como máximo 20 opciones.')
+    for (const code of ['sale_not_open', 'tier_inactive', 'duplicate_tier_name', 'too_many_tiers']) {
+      expect(saleErrorMessage({ status: 409, code })).not.toContain(code)
+    }
   })
 
   it('maps sale errors to human copy', () => {

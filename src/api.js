@@ -38,15 +38,23 @@ async function academicRequest(path, signal) {
   return body?.data ?? body
 }
 
+/**
+ * Push goes through the same-origin BFF so the Campus session travels with it and the
+ * backend links the subscription to the person (the BFF adds X-Campus-Account-Token).
+ * Public transparency reads above stay cross-origin.
+ */
+export const PUSH_BFF_URL = '/api/elo'
+
 async function pushRequest(path, { method = 'GET', body, managementToken, signal } = {}) {
   const headers = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (managementToken) headers.Authorization = `Bearer ${managementToken}`
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${PUSH_BFF_URL}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'same-origin',
     cache: 'no-store',
     signal,
   })

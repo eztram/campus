@@ -92,6 +92,22 @@ self.addEventListener('push', (event) => {
   ]))
 })
 
+// When the browser rotates this device's subscription, tell the account about the new one.
+// It never subscribes again and never unsubscribes; the app re-registers on next open.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const subscription = event.newSubscription
+  if (!subscription) return
+  event.waitUntil(
+    fetch('/api/account/push/link', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(subscription.toJSON()),
+      credentials: 'same-origin',
+      cache: 'no-store',
+    }).catch(() => undefined),
+  )
+})
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const target = safeAppUrl(event.notification.data?.url, self.location.origin)
