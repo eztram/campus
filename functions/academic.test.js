@@ -21,14 +21,28 @@ describe('academic BFF', () => {
     expect(isAllowedAcademicPath('courses/course-1/schedule')).toBe(true)
     expect(isAllowedAcademicPath('courses/course-1/calendar')).toBe(true)
     expect(isAllowedAcademicPath('courses/course-1/students')).toBe(false)
-    expect(isAllowedAcademicPath('courses/course-1/subjects')).toBe(true)
-    expect(isAllowedAcademicPath('courses/course-1/assignments/id-1')).toBe(true)
-    expect(isAllowedAcademicPath('courses/course-1/assignments/id-1/resources')).toBe(false)
-    expect(isAllowedAcademicPath('courses/../assignments/x')).toBe(false)
-    expect(isAllowedAcademicPath('courses/../schedule')).toBe(false)
+    expect(isAllowedAcademicPath('courses/course-1/subjects')).toBe(false)
+    expect(isAllowedAcademicPath('courses/course-1/assignments/id-1')).toBe(false)
     expect(isAllowedAcademicPath('assignments/id-1/resources')).toBe(false)
     expect(isAllowedAcademicPath('account/me')).toBe(false)
     expect(isAllowedAcademicPath('../admin')).toBe(false)
+  })
+
+  it('rejects path traversal and unsafe segments', () => {
+    for (const path of [
+      'courses/../schedule',
+      'courses/./schedule',
+      'courses/../assignments',
+      'courses/..%2fadmin/schedule',
+      'courses/a\\b/schedule',
+      'courses/a\u0000b/schedule',
+      'assignments/..',
+      'assignments/.',
+      'assignments/a/b',
+      '../admin',
+    ]) {
+      expect(isAllowedAcademicPath(path), path).toBe(false)
+    }
   })
 
   it('requires the first-party account cookie', async () => {

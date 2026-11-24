@@ -1,4 +1,4 @@
-import { getCourseAcademic } from '../../api.js'
+import { academicApi } from '../../api.js'
 import { uploadFile } from '../api.js'
 import { adminFetch, coursePath, encode } from '../client.js'
 import { normalizeAdminAssignment, normalizeSubjectOption } from './model.js'
@@ -10,7 +10,7 @@ export async function listAdminAssignments(courseId, signal) {
 }
 
 export async function listSubjectOptions(courseId, signal) {
-  return (await getCourseAcademic(courseId, 'subjects', signal)).map(normalizeSubjectOption)
+  return (await academicApi(courseId).subjects(signal)).map(normalizeSubjectOption)
 }
 
 export const createAssignment = (courseId, body) => adminFetch(`${coursePath(courseId)}/assignments`, { method: 'POST', body })

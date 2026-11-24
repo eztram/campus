@@ -93,14 +93,6 @@ function queryString(parameters = {}) {
   return result ? `?${result}` : ''
 }
 
-/** Course-scoped academic resource, e.g. `students`, `subjects`, `assignments`. */
-export function getCourseAcademic(courseId, resource, signal) {
-  if (!courseId) {
-    return Promise.reject(Object.assign(new Error('course_required'), { status: 0, code: 'course_required' }))
-  }
-  return academicRequest(`/courses/${encodeURIComponent(courseId)}/${resource}`, signal)
-}
-
 /**
  * Academic reads for one course (`/courses/:id/...`). Without a course id it falls
  * back to the legacy unscoped paths.
@@ -114,6 +106,7 @@ export function academicApi(courseId) {
     assignments: (filters, signal) => academicRequest(`${base}/assignments${queryString(filters)}`, signal),
     assignment: (id, signal) => academicRequest(`${base}/assignments/${encodeURIComponent(id)}`, signal),
     subjects: (signal) => academicRequest(`${base}/subjects`, signal),
+    students: (signal) => academicRequest(`${base}/students`, signal),
   }
 }
 

@@ -201,6 +201,16 @@ export function TreasuryContent({
 const RECENT_EXPENSES = 5
 
 /**
+ * The published expense statement (`/public/transparency/expenses`) is not course-scoped,
+ * so it is only shown for the course it belongs to: the default course. Other courses keep
+ * the production behaviour (movement buttons only). BACKEND CHANGE REQUIRED: a
+ * course-scoped admin expense list.
+ */
+export function publishedStatementCourse(courseId, context) {
+  return Boolean(courseId) && (!context?.defaultCourseId || courseId === context.defaultCourseId)
+}
+
+/**
  * "Movimientos": what has been spent, from which money, with its receipt.
  * Reads the published expense statement (the same data as Transparencia → Gastos).
  */
@@ -255,8 +265,9 @@ export function MovementsSection({ canManage, expensesRequest }) {
 }
 
 export default function TreasuryPage() {
-  const { active, capabilities } = useCampus()
+  const { active, capabilities, context } = useCampus()
   const permissions = treasuryPermissions(capabilities)
+  const showStatement = publishedStatementCourse(active.courseId, context)
   const courseId = active.courseId
   const online = useOnlineStatus()
   const [showClosed, setShowClosed] = useState(false)
@@ -271,7 +282,7 @@ export default function TreasuryPage() {
     enabled: permissions.viewSales && showArchived,
   })
   const expenses = useAdminRequest((signal) => getExpenses(signal), [courseId], {
-    enabled: permissions.viewTransparency || permissions.manageTransparency,
+    enabled: showStatement && (permissions.viewTransparency || permissions.manageTransparency),
   })
 
   return (
@@ -287,7 +298,7 @@ export default function TreasuryPage() {
           onShowArchived: () => setShowArchived(true),
         }}
         online={online}
-        expensesRequest={expenses}
+        expensesRequest={showStatement ? expenses : null}
       />
     </AdminPage>
   )

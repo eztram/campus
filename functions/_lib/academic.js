@@ -1,12 +1,15 @@
 const SESSION_COOKIE = '__Host-elo_account'
 const EXACT_PATHS = new Set(['now', 'calendar', 'schedule', 'assignments', 'subjects'])
-const COURSE_PATHS = new Set(['now', 'calendar', 'schedule', 'assignments', 'subjects'])
+// Legacy Cloudflare Pages proxy. The recovered app is served by the same-origin BFF on
+// eztramcloud-03; this allow-list is intentionally NOT extended. Only path safety is kept.
+const COURSE_PATHS = new Set(['now', 'calendar', 'schedule', 'assignments'])
 
 const safeSegment = (value) => Boolean(value)
   && value !== '.'
   && value !== '..'
   && !value.includes('\\')
   && !value.includes('\0')
+  && !value.includes('%')
 
 function parseCookies(value) {
   const result = {}
@@ -35,14 +38,9 @@ export function isAllowedAcademicPath(path) {
     const [, courseId, resource] = courseMatch
     return safeSegment(courseId) && COURSE_PATHS.has(resource)
   }
-  const courseAssignment = path.match(/^courses\/([^/]+)\/assignments\/([^/]+)$/)
-  if (courseAssignment) {
-    const [, courseId, assignmentId] = courseAssignment
-    return safeSegment(courseId) && safeSegment(assignmentId)
-  }
   if (!path.startsWith('assignments/')) return false
   const id = path.slice('assignments/'.length)
-  return Boolean(id) && !id.includes('/') && !id.includes('\\') && !id.includes('\0')
+  return safeSegment(id) && !id.includes('/')
 }
 
 function json(status, body) {

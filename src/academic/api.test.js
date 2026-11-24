@@ -53,11 +53,13 @@ describe('authenticated academic API', () => {
     await academic.schedule('2026-11-23')
     await academic.assignment('x/1')
     await academic.subjects()
+    await academic.students()
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/academic/courses/course%20a/now',
       '/api/academic/courses/course%20a/schedule?date=2026-11-23',
       '/api/academic/courses/course%20a/assignments/x%2F1',
       '/api/academic/courses/course%20a/subjects',
+      '/api/academic/courses/course%20a/students',
     ])
   })
 

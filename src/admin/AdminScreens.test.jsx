@@ -7,7 +7,7 @@ import { treasuryPermissions } from './permissions.js'
 import { TREASURER, campusWith, rawCollection, rawMembership } from './testFixtures.js'
 import { CollectionBody, PaymentSheet, actionLabel } from './treasury/CollectionPage.jsx'
 import { normalizeCollection, normalizeTreasury } from './treasury/model.js'
-import { TreasuryContent } from './treasury/TreasuryPage.jsx'
+import { TreasuryContent, publishedStatementCourse } from './treasury/TreasuryPage.jsx'
 
 const render = (element) => renderToStaticMarkup(<MemoryRouter>{element}</MemoryRouter>)
 const treasurer = () => campusWith([rawMembership({ adminPermissions: TREASURER })])
@@ -136,6 +136,17 @@ describe('treasury page', () => {
     expect(html).toContain('De: No especificado')
     expect(html).toContain('href="/media/r1.pdf"')
     expect(html).toContain('href="/transparencia/gastos"')
+  })
+
+  it('only shows the published expense statement for the default course', () => {
+    const context = { defaultCourseId: 'course-a' }
+    expect(publishedStatementCourse('course-a', context)).toBe(true)
+    expect(publishedStatementCourse('course-b', context)).toBe(false)
+    expect(publishedStatementCourse('course-b', { defaultCourseId: null })).toBe(true)
+    expect(publishedStatementCourse(null, context)).toBe(false)
+    const otherCourse = render(<TreasuryContent request={treasuryRequest} permissions={permissionsFor(TREASURER)} expensesRequest={null} />)
+    expect(otherCourse).toContain('Registrar gasto')
+    expect(otherCourse).not.toContain('Gastos registrados')
   })
 
   it('explains when no expenses exist', () => {
