@@ -37,6 +37,7 @@ import TreasuryPage from './admin/treasury/TreasuryPage.jsx'
 import CollectionPage from './admin/treasury/CollectionPage.jsx'
 import NewCollectionPage from './admin/treasury/NewCollectionPage.jsx'
 import { ContributionPage as AdminContributionPage, ExpensePage } from './admin/treasury/MovementPages.jsx'
+import { NewSalePage, SalePage } from './admin/sales/SalePages.jsx'
 import { CookiesPage, LegalIndexPage, PrivacyPage, TermsPage } from './legal/LegalPages.jsx'
 
 const REQUIRED_TRANSPARENCY_OPTIONS = [
@@ -291,7 +292,8 @@ function AuthenticatedApp() {
             <Route path="tesoreria/nueva" element={adminModule('tesoreria', 'Nueva hoja', <NewCollectionPage />)} />
             <Route path="tesoreria/aporte" element={adminModule('tesoreria', 'Registrar aporte', <AdminContributionPage />)} />
             <Route path="tesoreria/gasto" element={adminModule('tesoreria', 'Registrar gasto', <ExpensePage />)} />
-            <Route path="tesoreria/ventas/*" element={adminModule('tesoreria', 'Venta', <AdminPendingModule title="Ventas" />)} />
+            <Route path="tesoreria/ventas/nueva" element={adminModule('tesoreria', 'Nueva venta', <NewSalePage />)} />
+            <Route path="tesoreria/ventas/:saleId" element={adminModule('tesoreria', 'Venta', <SalePage />)} />
             <Route path="tesoreria/:collectionId" element={adminModule('tesoreria', 'Hoja de cobro', <CollectionPage />)} />
             {PENDING_MODULES.map(([key, title]) => (
               <Route key={key} path={`${key}/*`} element={adminModule(key, title, <AdminPendingModule title={title} />)} />
