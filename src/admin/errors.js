@@ -4,6 +4,14 @@ export const ADMIN_MESSAGES = Object.freeze({
   denied: 'No tienes acceso a esta sección.',
   featureDisabled: 'Esta función no está habilitada para este curso.',
   rateLimited: 'Has hecho muchas consultas seguidas. Inténtalo de nuevo en un momento.',
+  assistantUnavailable: 'El asistente no está disponible en este momento.',
+  applyDenied: 'No tienes permiso para aplicar esta acción.',
+  ownAccess: 'No puedes modificar tu propio acceso.',
+  escalation: 'No puedes conceder permisos que tú no tienes.',
+  notDelegable: 'Este permiso no se puede delegar desde este nivel.',
+  accessScope: 'No tienes permiso para administrar este acceso.',
+  grantRevoked: 'Este acceso ya fue revocado.',
+  invalidEmail: 'Escribe un correo electrónico válido.',
   managedSource: 'Este ingreso pertenece a una hoja de cobro y se actualiza automáticamente.',
   collectionClosed: 'Esta hoja está cerrada. No se pueden registrar cambios.',
   fundsInUse: 'Ya hay gastos registrados con este dinero, así que no se puede revertir.',
@@ -52,8 +60,11 @@ function detailMessages(error) {
   return Array.isArray(details) ? details : []
 }
 
-/** Maps any API error to human copy. Technical codes are never shown. */
-export function adminErrorMessage(error) {
+/**
+ * Maps any API error to human copy. Technical codes are never shown.
+ * With `assistant`, network and server failures read as "assistant unavailable".
+ */
+export function adminErrorMessage(error, { assistant = false } = {}) {
   if (!error) return ADMIN_MESSAGES.generic
   if (error.offline) return ADMIN_MESSAGES.offline
   const code = String(error.code ?? '')
@@ -72,12 +83,30 @@ export function adminErrorMessage(error) {
     case 400:
     case 422: return ADMIN_MESSAGES.invalid
     case 429: return ADMIN_MESSAGES.rateLimited
-    default: return ADMIN_MESSAGES.generic
+    default:
+      return assistant && (!error.status || error.status >= 500) ? ADMIN_MESSAGES.assistantUnavailable : ADMIN_MESSAGES.generic
   }
 }
 
 export function settingsErrorMessage(error) {
   return error?.offline ? ADMIN_MESSAGES.offlineSettings : adminErrorMessage(error)
+}
+
+const ACCESS_CODES = {
+  cannot_modify_own_access: 'ownAccess',
+  privilege_escalation_denied: 'escalation',
+  permission_not_delegable: 'notDelegable',
+  permission_not_delegable_at_course_scope: 'notDelegable',
+  scope_denied: 'accessScope',
+  grant_revoked: 'grantRevoked',
+  invalid_email: 'invalidEmail',
+}
+
+/** The backend enforces anti-escalation; this only explains its refusals. */
+export function accessErrorMessage(error) {
+  if (error?.offline) return ADMIN_MESSAGES.offlineSettings
+  const key = ACCESS_CODES[String(error?.code ?? '')]
+  return key ? ADMIN_MESSAGES[key] : adminErrorMessage(error)
 }
 
 export const RECEIPT_MESSAGES = Object.freeze({

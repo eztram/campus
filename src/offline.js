@@ -31,6 +31,30 @@ export function removeStoredValue(key) {
   }
 }
 
+/**
+ * Drops cached home and admin-assignment data for one `user:course` key after an
+ * admin change, so the next read refetches. Returns the removed keys.
+ */
+export function invalidateCourseCaches(courseKey) {
+  if (typeof window === 'undefined' || !courseKey) return []
+  const removed = []
+  try {
+    const storage = window.localStorage
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
+    for (const fullKey of keys) {
+      if (!fullKey?.startsWith(PREFIX)) continue
+      const key = fullKey.slice(PREFIX.length)
+      if (/^(home-|admin-assignments:)/.test(key) && (key.includes(`:${courseKey}:`) || key.endsWith(`:${courseKey}`))) {
+        storage.removeItem(fullKey)
+        removed.push(key)
+      }
+    }
+  } catch {
+    // Storage can be unavailable in private or restricted browser contexts.
+  }
+  return removed
+}
+
 export function formatStoredUpdate(value, now = new Date()) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
