@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { getCurrentAccount, logoutAccount } from './api.js'
+import { getCurrentAccount } from './api.js'
+import { secureLogout } from './logout.js'
+import { resetPushLink } from '../push-link.js'
 import { readStoredValue, removeStoredValue, storeValue } from '../offline.js'
 
 const AccountContext = createContext(null)
@@ -60,15 +62,14 @@ export function AccountProvider({ children }) {
     setAccount({ status: 'guest', user: null, student: null })
   }, [])
 
-  const logout = useCallback(async () => {
+  const clearLocal = useCallback(() => {
     removeStoredValue('account')
+    resetPushLink()
     setAccount({ status: 'guest', user: null, student: null })
-    try {
-      await logoutAccount()
-    } catch {
-      // Local account state is cleared even if the remote session already expired.
-    }
   }, [])
+
+  /** Resolves `{ ok }` or `{ ok: false, message }`; local state is only cleared on success. */
+  const logout = useCallback(() => secureLogout({ clearLocal }), [clearLocal])
 
   const value = useMemo(() => ({ ...account, refresh, expireSession, logout }), [account, refresh, expireSession, logout])
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>

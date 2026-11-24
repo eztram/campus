@@ -8,6 +8,7 @@ import { useAccount } from '../account/AccountContext.jsx'
 import { formatSecondsBeforeDue } from '../account/progress.js'
 import { formatListNumber } from '../account/students.js'
 import { usePushStatus } from '../push-status.js'
+import { usePushLinkState } from '../push-link.js'
 import { readTheme, saveTheme } from '../theme.js'
 
 function safeAvatar(user) {
@@ -24,6 +25,63 @@ function safeAvatar(user) {
 function Metric({ value, label }) {
   if (!Number.isFinite(value)) return null
   return <div className="account-metric"><strong>{value}</strong><span>{label}</span></div>
+}
+
+const DEVICE_STATES = {
+  inactive: ['No configurado', 'Configura las notificaciones para recibir recordatorios de Campus.'],
+  denied: ['Notificaciones bloqueadas', 'Actívalas desde la configuración del navegador o dispositivo para recibir recordatorios.'],
+  'requires-install': ['No configurado', 'Instala Campus en tu pantalla de inicio para recibir notificaciones.'],
+  unsupported: ['No disponible', 'Este navegador no admite notificaciones web.'],
+}
+
+function linkMessage(link) {
+  if (link === 'linked') return 'Tus notificaciones están vinculadas a tu cuenta.'
+  if (link === 'error') return 'No se pudo vincular con tu cuenta. Se reintentará al volver a abrir Campus.'
+  return 'Vinculando con tu cuenta…'
+}
+
+/** Cuenta → Notificaciones: ACTIVO / NO CONFIGURADO / BLOQUEADO for this device. */
+export function DeviceNotifications({ push, link }) {
+  if (push === 'checking') return null
+  const [title, detail] = DEVICE_STATES[push] ?? []
+  return (
+    <section className="account-section account-notifications" aria-labelledby="account-notifications-title">
+      <h2 id="account-notifications-title">Notificaciones</h2>
+      <div className="device-notifications">
+        <BellRing aria-hidden="true" />
+        <div>
+          <span className="label">Este dispositivo</span>
+          {push === 'active'
+            ? (
+              <>
+                <strong>Activo</strong>
+                <p>{linkMessage(link)}</p>
+                <p className="admin-muted">Este dispositivo puede recibir recordatorios de Campus.</p>
+              </>
+            )
+            : (
+              <>
+                <strong>{title}</strong>
+                <p>{detail}</p>
+              </>
+            )}
+        </div>
+        {push === 'active' && <Link className="simple-button" to="/notificaciones">Administrar</Link>}
+        {push === 'inactive' && <Link className="simple-button" to="/notificaciones">Configurar notificaciones</Link>}
+      </div>
+    </section>
+  )
+}
+
+export function LogoutBlock({ busy, message, onLogout }) {
+  return (
+    <div className="account-logout-block">
+      <button type="button" className="simple-button icon-button account-logout" disabled={busy} onClick={onLogout}>
+        <LogOut aria-hidden="true" />{busy ? 'Cerrando sesión…' : 'Cerrar sesión'}
+      </button>
+      {message && <p className="admin-form-error account-logout-error" role="alert">{message}</p>}
+    </div>
+  )
 }
 
 export function CourseSelector({ memberships, activeCourseId, onChange }) {
@@ -74,6 +132,15 @@ export default function AccountPage() {
   const [message, setMessage] = useState('')
   const [theme, setTheme] = useState(readTheme)
   const push = usePushStatus()
+  const pushLink = usePushLinkState()
+  const [logoutState, setLogoutState] = useState({ busy: false, message: '' })
+
+  async function logout() {
+    if (logoutState.busy) return
+    setLogoutState({ busy: true, message: '' })
+    const result = await account.logout()
+    if (!result?.ok) setLogoutState({ busy: false, message: result?.message ?? '' })
+  }
 
   function changeTheme(value) {
     setTheme(saveTheme(value))
@@ -214,16 +281,7 @@ export default function AccountPage() {
             </section>
           )}
 
-          {push.status === 'active' && (
-            <section className="account-section account-notifications">
-              <h2>Notificaciones</h2>
-              <div>
-                <BellRing aria-hidden="true" />
-                <strong>Activadas</strong>
-                <Link className="simple-button" to="/notificaciones">Administrar</Link>
-              </div>
-            </section>
-          )}
+          <DeviceNotifications push={push.status} link={pushLink.status} />
 
           {status !== 'loading' && (
             <section className="account-section">
@@ -253,9 +311,7 @@ export default function AccountPage() {
               )}
             </section>
           )}
-          <button type="button" className="simple-button icon-button account-logout" onClick={account.logout}>
-            <LogOut aria-hidden="true" />Cerrar sesión
-          </button>
+          <LogoutBlock busy={logoutState.busy} message={logoutState.message} onLogout={logout} />
         </>
       )}
 

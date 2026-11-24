@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react'
+import { createPushSubscription, getPushSubscription } from './api.js'
+import { DEFAULT_PUSH_PREFERENCES, managementFromResponse, readPushManagement, writePushManagement } from './pwa.js'
+
+/**
+ * Links this device's real PushSubscription to the signed-in account through the
+ * same-origin flow, without creating duplicates: an existing management record is
+ * verified first and only re-registered when the backend no longer knows it.
+ */
+
+const LINK_KEY = 'campus.push.link.v1'
+const RELINK_AFTER_MS = 12 * 60 * 60 * 1000
+
+export function readLinkRecord(storage = globalThis.localStorage) {
+  try {
+    const value = JSON.parse(storage?.getItem(LINK_KEY))
+    return value && typeof value.userId === 'string' && typeof value.endpoint === 'string' ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function writeLinkRecord(value, storage = globalThis.localStorage) {
+  try {
+    if (value) storage?.setItem(LINK_KEY, JSON.stringify(value))
+    else storage?.removeItem(LINK_KEY)
+  } catch {
+    // Storage can be unavailable in private or restricted browser contexts.
+  }
+}
+
+export function needsRelink(record, { userId, endpoint, now }) {
+  return !record || record.userId !== userId || record.endpoint !== endpoint || now - record.at > RELINK_AFTER_MS
+}
+
+export async function currentPushSubscription() {
+  if (typeof navigator === 'undefined' || !navigator.serviceWorker) return null
+  const registration = await navigator.serviceWorker.getRegistration('/')
+  return (await registration?.pushManager.getSubscription()) ?? null
+}
+
+const defaultDeps = () => ({
+  permission: typeof Notification === 'undefined' ? 'default' : Notification.permission,
+  getSubscription: currentPushSubscription,
+  readManagement: () => readPushManagement(),
+  writeManagement: (value) => writePushManagement(value),
+  getRemote: getPushSubscription,
+  register: createPushSubscription,
+  readRecord: () => readLinkRecord(),
+  writeRecord: (value) => writeLinkRecord(value),
+  now: () => Date.now(),
+})
+
+let inFlight = null
+let linkState = { status: 'unknown' }
+
+export function getLinkState() {
+  return linkState
+}
+
+function setLinkState(next) {
+  linkState = next
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('campus:push-link-changed'))
+  return next
+}
+
+export function linkPushToAccount({ userId, force = false, deps = {} } = {}) {
+  if (!userId) return Promise.resolve(setLinkState({ status: 'error' }))
+  if (inFlight) return inFlight
+  const d = { ...defaultDeps(), ...deps }
+  inFlight = (async () => {
+    if (d.permission !== 'granted') return setLinkState({ status: 'not-granted' })
+    const subscription = await d.getSubscription()
+    if (!subscription) return setLinkState({ status: 'no-subscription' })
+    const { endpoint } = subscription
+    const now = d.now()
+    if (!force && !needsRelink(d.readRecord(), { userId, endpoint, now })) {
+      return setLinkState({ status: 'linked', cached: true })
+    }
+    const management = d.readManagement()
+    if (management) {
+      try {
+        await d.getRemote(management.id, management.token)
+        d.writeRecord({ userId, endpoint, at: now })
+        return setLinkState({ status: 'linked' })
+      } catch (error) {
+        if (![401, 403, 404].includes(error?.status)) return setLinkState({ status: 'error' })
+      }
+    }
+    const created = managementFromResponse(await d.register(subscription.toJSON(), { ...DEFAULT_PUSH_PREFERENCES }))
+    if (!created) return setLinkState({ status: 'error' })
+    d.writeManagement(created)
+    d.writeRecord({ userId, endpoint, at: now })
+    return setLinkState({ status: 'linked' })
+  })()
+    .catch(() => setLinkState({ status: 'error' }))
+    .finally(() => {
+      inFlight = null
+    })
+  return inFlight
+}
+
+export function resetPushLink() {
+  writeLinkRecord(null)
+  setLinkState({ status: 'unknown' })
+}
+
+/** What logout sends so the backend can detach this device: endpoint first, else subscription id. */
+export async function devicePayload(deps = {}) {
+  const d = { getSubscription: currentPushSubscription, readManagement: () => readPushManagement(), ...deps }
+  try {
+    const subscription = await d.getSubscription()
+    if (typeof subscription?.endpoint === 'string' && subscription.endpoint) return { endpoint: subscription.endpoint }
+  } catch {
+    // Fall back to the stored subscription id.
+  }
+  try {
+    const management = d.readManagement()
+    if (management?.id) return { subscription_id: management.id }
+  } catch {
+    // Nothing to detach.
+  }
+  return null
+}
+
+export function usePushLinkState() {
+  const [state, setState] = useState(getLinkState)
+  useEffect(() => {
+    const update = () => setState(getLinkState())
+    window.addEventListener('campus:push-link-changed', update)
+    return () => window.removeEventListener('campus:push-link-changed', update)
+  }, [])
+  return state
+}

@@ -3,12 +3,10 @@ import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-rou
 import { ArrowLeft } from 'lucide-react'
 import {
   getContribution,
-  getContributions,
   getTransparency,
 } from './api.js'
 import {
   contributionSheet,
-  contributionSheets,
   transparencyOptions,
 } from './data.js'
 import { useRequest } from './hooks.js'
@@ -45,6 +43,9 @@ import {
 } from './admin/assignments/AssignmentPages.jsx'
 import { AccessListPage, EditGrantPage, GrantPage, NewGrantPage } from './admin/access/AccessPages.jsx'
 import { AiPage, SettingsPage } from './admin/ai/SettingsPages.jsx'
+import { ContributionsPage, MemberCollectionPage, MemberSalePage } from './member/ContributionsPages.jsx'
+import AssistantPage from './member/AssistantPage.jsx'
+import PushLinker from './components/PushLinker.jsx'
 import { CookiesPage, LegalIndexPage, PrivacyPage, TermsPage } from './legal/LegalPages.jsx'
 
 const REQUIRED_TRANSPARENCY_OPTIONS = [
@@ -112,49 +113,12 @@ function TransparencyPage() {
     <StandardPage title="Transparencia" titleText="Transparencia — eztram Campus" backTo="/inicio">
       <div className="box-list">
         {options.map((option) => (
-          <MenuLink key={option.slug} to={`/transparencia/${option.slug}`}>
+          <MenuLink key={option.slug} to={option.slug === 'aportes' ? '/aportes' : `/transparencia/${option.slug}`}>
             {option.label}
           </MenuLink>
         ))}
       </div>
     </StandardPage>
-  )
-}
-
-function ContributionsPage() {
-  const request = useRequest(getContributions, [])
-
-  return (
-    <StandardPage
-      title="Aportes"
-      titleText="Aportes — eztram Campus"
-      backTo="/transparencia"
-    >
-      {request.status === 'loading' && <p role="status">Cargando...</p>}
-      {request.status === 'error' && <p role="alert">No se pudo cargar.</p>}
-      {request.status === 'success' && (
-        <ContributionList data={request.data} />
-      )}
-    </StandardPage>
-  )
-}
-
-function ContributionList({ data }) {
-  const sheets = contributionSheets(data)
-
-  if (!sheets.length) return <p>No hay aportes publicados.</p>
-
-  return (
-    <div className="box-list">
-      {sheets.map((sheet) => (
-        <MenuLink
-          key={sheet.slug}
-          to={`/transparencia/aportes/${sheet.slug}`}
-        >
-          {sheet.title}
-        </MenuLink>
-      ))}
-    </div>
   )
 }
 
@@ -209,7 +173,7 @@ function ContributionPage() {
 
   if (request.status === 'loading') {
     return (
-      <StandardPage title="Aportes" titleText="Aportes — eztram Campus" backTo="/transparencia/aportes">
+      <StandardPage title="Aportes" titleText="Aportes — eztram Campus" backTo="/aportes">
         <p role="status">Cargando...</p>
       </StandardPage>
     )
@@ -217,7 +181,7 @@ function ContributionPage() {
 
   if (request.status === 'error') {
     return (
-      <StandardPage title="Aportes" titleText="Aportes — eztram Campus" backTo="/transparencia/aportes">
+      <StandardPage title="Aportes" titleText="Aportes — eztram Campus" backTo="/aportes">
         <p role="alert">No se pudo cargar.</p>
       </StandardPage>
     )
@@ -229,7 +193,7 @@ function ContributionPage() {
     <StandardPage
       title={sheet.title}
       titleText={`${sheet.title} — eztram Campus`}
-      backTo="/transparencia/aportes"
+      backTo="/aportes"
     >
       {sheet.description && <p className="description">{sheet.description}</p>}
       <ContributionTable rows={sheet.rows} />
@@ -283,6 +247,7 @@ function AuthenticatedApp() {
 
   return (
     <div className={adminMode ? 'app-shell admin-mode' : 'app-shell'}>
+      <PushLinker />
       <div className="app-content">
         <Routes key={campus.active?.courseId ?? 'no-course'}>
           <Route path="/administrar" element={<AdminLayout />}>
@@ -311,9 +276,13 @@ function AuthenticatedApp() {
           </Route>
           <Route path="/inicio" element={<HomePage />} />
           <Route path="/transparencia" element={<TransparencyPage />} />
-          <Route path="/transparencia/aportes" element={<ContributionsPage />} />
+          <Route path="/transparencia/aportes" element={<Navigate to="/aportes" replace />} />
           <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
           <Route path="/transparencia/gastos" element={<ExpensesPage />} />
+          <Route path="/aportes" element={<ContributionsPage />} />
+          <Route path="/aportes/ventas/:saleId" element={<MemberSalePage />} />
+          <Route path="/aportes/:collectionId" element={<MemberCollectionPage />} />
+          <Route path="/asistente" element={<AssistantPage />} />
           <Route path="/galeria" element={<GalleryPage />} />
           <Route path="/horario" element={<SchedulePage />} />
           <Route path="/calendario" element={<Navigate to="/horario?view=month" replace />} />

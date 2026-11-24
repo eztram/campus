@@ -74,8 +74,16 @@ export function getCompletedAssignments(page = 1, limit = 25, signal) {
   return accountFetch(`/api/account/assignments/completed?page=${page}&limit=${limit}`, { signal })
 }
 
-export function logoutAccount(signal) {
-  return accountFetch('/auth/logout', { method: 'POST', signal })
+/** `device` is `{ endpoint }` or `{ subscription_id }` for this device's push subscription, or null. */
+export function logoutAccount(device = null, signal) {
+  const body = device?.endpoint
+    ? { endpoint: device.endpoint }
+    : device?.subscription_id ? { subscription_id: device.subscription_id } : null
+  return accountFetch('/auth/logout', {
+    method: 'POST',
+    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    signal,
+  })
 }
 
 export function loginHref(locationObject = window.location, returnToOverride) {
