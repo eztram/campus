@@ -41,7 +41,7 @@ function ConnectForm({ title, pending, message, onClose, onSubmit }) {
   )
 }
 
-function MappingForm({ courseId, courses, mappings, pending, onSave, onClose }) {
+export function MappingForm({ courseId, courses, mappings, pending, onSave, onClose }) {
   const subjects = useAdminRequest((signal) => listSubjectOptions(courseId, signal), [courseId])
   const [choices, setChoices] = useState({})
   const rows = mappingRows(courses, mappings)
@@ -71,7 +71,7 @@ function MappingForm({ courseId, courses, mappings, pending, onSave, onClose }) 
                   {value && !subjects.data.some((subject) => subject.id === value) && (
                     <option value={value} disabled>{row.mapping?.subject_name ?? 'Materia no disponible'}</option>
                   )}
-                  {subjects.data.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+                  {subjects.data.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}
                 </select>
               </Field>
             )

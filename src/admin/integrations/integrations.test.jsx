@@ -1,18 +1,34 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { normalizeSubjectOption } from '../assignments/model.js'
 import { canOpenAdminModule, capabilitiesFor } from '../permissions.js'
+import * as adminRequest from '../useAdminRequest.js'
 import { integrationsApi } from './api.js'
-import { GoogleClassroomCard, IntegrationCards } from './IntegrationsPage.jsx'
+import { GoogleClassroomCard, IntegrationCards, MappingForm } from './IntegrationsPage.jsx'
 import { integrationError, mappingChange, mappingRows, pollIntegration, submitCredentials, syncMessage } from './model.js'
 
 const respond = (data, status = 200) => new Response(JSON.stringify({ ok: true, data }), { status })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
 describe('CVI administration', () => {
+  it('shows subject labels in the mapping selector alongside the option to skip import', () => {
+    const data = [
+      { id: 'electronica', name: 'ELO', display_name: 'Electrónica' },
+      { id: 'matematicas', name: 'Matemáticas' },
+    ].map(normalizeSubjectOption)
+    vi.spyOn(adminRequest, 'useAdminRequest').mockReturnValue({ status: 'success', data })
+    const html = renderToStaticMarkup(<MappingForm courseId="A"
+      courses={[{ external_course_id: '17', full_name: 'Curso del CVI' }]} mappings={[]} />)
+    expect(html).toContain('>No importar</option>')
+    expect(html).toContain('<option value="electronica">Electrónica</option>')
+    expect(html).toContain('<option value="matematicas">Matemáticas</option>')
+  })
+
   it('uses effective admin permissions and requires explicit opt-in', () => {
     const permission = 'campus.integrations.view'
     const member = capabilitiesFor({ permissions: [permission], features: { external_integrations: true } })
