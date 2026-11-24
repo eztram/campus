@@ -69,7 +69,7 @@ export function normalizeAdminAssignment(raw) {
   }
 }
 
-export const normalizeSubjectOption = (raw) => ({ id: raw.id, label: raw.display_name || raw.name })
+export const normalizeSubjectOption = (raw) => ({ id: raw.id, name: raw.name, label: raw.display_name || raw.name })
 
 const time = (value) => new Date(value).getTime()
 const isUpcoming = (assignment, now) => Boolean(assignment.dueAt) && time(assignment.dueAt) >= now.getTime()

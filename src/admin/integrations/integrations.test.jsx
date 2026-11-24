@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 describe('CVI administration', () => {
-  it('shows subject labels in the mapping selector alongside the option to skip import', () => {
+  it('shows real subject names instead of the shared presentation label in the mapping selector', () => {
     const data = [
       { id: 'electronica', name: 'ELO', display_name: 'Electrónica' },
       { id: 'matematicas', name: 'Matemáticas' },
@@ -25,7 +25,7 @@ describe('CVI administration', () => {
     const html = renderToStaticMarkup(<MappingForm courseId="A"
       courses={[{ external_course_id: '17', full_name: 'Curso del CVI' }]} mappings={[]} />)
     expect(html).toContain('>No importar</option>')
-    expect(html).toContain('<option value="electronica">Electrónica</option>')
+    expect(html).toContain('<option value="electronica">ELO</option>')
     expect(html).toContain('<option value="matematicas">Matemáticas</option>')
   })
 

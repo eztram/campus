@@ -71,7 +71,7 @@ export function MappingForm({ courseId, courses, mappings, pending, onSave, onCl
                   {value && !subjects.data.some((subject) => subject.id === value) && (
                     <option value={value} disabled>{row.mapping?.subject_name ?? 'Materia no disponible'}</option>
                   )}
-                  {subjects.data.map((subject) => <option key={subject.id} value={subject.id}>{subject.label}</option>)}
+                  {subjects.data.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
                 </select>
               </Field>
             )
