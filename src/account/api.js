@@ -66,10 +66,6 @@ export function getAccountSummary(signal) {
   return accountFetch('/api/account/summary', { signal })
 }
 
-export function getStudents(signal) {
-  return accountFetch('/api/account/students', { signal })
-}
-
 export function getCompletedAssignments(page = 1, limit = 25, signal) {
   return accountFetch(`/api/account/assignments/completed?page=${page}&limit=${limit}`, { signal })
 }

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Ellipsis, Lock, Minus, Pencil, Plus, Search, Trash, X } from 'lucide-react'
 import { useCampus } from '../../account/CampusContext.jsx'
-import { getCourseAcademic } from '../../api.js'
+import { academicApi } from '../../api.js'
 import { useOnlineStatus } from '../../hooks.js'
 import { formatDateTime } from '../dates.js'
 import { ADMIN_MESSAGES } from '../errors.js'
@@ -222,7 +222,7 @@ function QuantityStepper({ value, onChange, disabled }) {
 
 function BuyerPicker({ courseId, selected, onSelect }) {
   const [query, setQuery] = useState('')
-  const request = useAdminRequest(async (signal) => buyerStudents(await getCourseAcademic(courseId, 'students', signal)), [courseId])
+  const request = useAdminRequest(async (signal) => buyerStudents(await academicApi(courseId).students(signal)), [courseId])
   const matches = useMemo(() => searchBuyers(request.data ?? [], query).slice(0, 8), [request.data, query])
 
   if (selected) {

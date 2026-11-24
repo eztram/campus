@@ -8,7 +8,7 @@ export function studentItems(value) {
 
   return source.map((student, index) => {
     const listNumber = Number(student?.list_number ?? student?.listNumber ?? student?.number) || 0
-    const firstNames = text(student?.first_names ?? student?.first_name ?? student?.firstNames ?? student?.firstName ?? student?.names ?? student?.nombres ?? student?.name)
+    const firstNames = text(student?.first_names ?? student?.first_name ?? student?.firstNames ?? student?.firstName ?? student?.names ?? student?.nombres ?? student?.name ?? student?.display_name)
     const lastNames = text(student?.last_names ?? student?.last_name ?? student?.lastNames ?? student?.lastName ?? student?.surnames ?? student?.apellidos)
     return { key: `${listNumber}-${firstNames}-${lastNames}-${index}`, listNumber, firstNames, lastNames }
   }).filter((student) => student.firstNames || student.lastNames)
