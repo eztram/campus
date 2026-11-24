@@ -174,19 +174,24 @@ query keyed por `courseId`.
 
 | Área | Estado |
 |---|---|
-| `styles.css` | Recuperado del CSS de producción, formateado. Compila al mismo archivo que producción (`index-DodQOGbp.css`). |
-| Contexto de curso, capabilities, permisos | Recuperado (`src/account/CampusContext.jsx`, `src/admin/permissions.js`). |
-| Shell `/administrar`, home, actividad | Recuperado (`src/admin/AdminLayout.jsx`, `AdminHomePage.jsx`). |
-| Cuenta → Curso / Administración | Recuperado. |
-| Tesorería: totales, hojas, ventas (lista), movimientos | Recuperado. |
-| Hoja de cobro: pagos, parciales, exentos, monto, recordatorios, editar/cerrar/reabrir | Recuperado. |
-| Nueva hoja, Registrar aporte, Registrar gasto (con comprobante) | Recuperado. |
-| Detalle/creación de ventas | Pendiente. |
-| Asignaciones admin, Acceso, Configuración, IA | Pendiente (muestran aviso + enlace a Dash). |
-| `/aportes` miembro, `/asistente`, push linking, logout seguro | Pendiente. |
+| `styles.css` | Recuperado del CSS de producción. Compila al mismo archivo que producción. Se añadieron estilos solo para la lista de gastos de Tesorería. |
+| Contexto de curso, permisos, multi-curso | Recuperado. |
+| Shell `/administrar`, inicio, actividad | Recuperado. |
+| Tesorería, hojas de cobro, recordatorios | Recuperado. |
+| Ventas (opciones, registro idempotente, anular, cerrar, archivar) | Recuperado. |
+| Tesorería → Movimientos: lista de gastos | Nuevo (no existía en producción). Lee `/public/transparency/expenses`. |
+| Asignaciones admin, recursos, IA para crear | Recuperado. |
+| Acceso (grants, presets, personalizados) | Recuperado. |
+| IA (ajustes + chat administrativo), Configuración | Recuperado. |
+| `/aportes`, `/aportes/:id`, `/aportes/ventas/:id` | Recuperado. |
+| `/asistente` y navegación con Asistente | Recuperado. |
+| Vinculación push, Cuenta → Notificaciones, logout seguro | Recuperado. |
+| Páginas académicas por curso activo | Recuperado. |
+| Service worker | `campus-shell-v11`, igual que producción. Subir versión al desplegar. |
 
-Los payloads de escritura recuperados se tomaron de cómo los construye el bundle de
-producción. Siguen pendientes de contrastar con `campus-api-contract.md`.
+Pendiente de confirmar contra `campus-api-contract.md`: todos los payloads de escritura
+(tomados de cómo los arma el bundle de producción) y el intermediario same-origin que
+sirve `/api/account`, `/api/campus-admin`, `/auth/*` y `/api/academic` en producción.
 
 ## 10. Primer milestone sin inventar contratos
 
