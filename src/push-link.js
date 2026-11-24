@@ -34,6 +34,31 @@ export function writeLinkRecord(value, storage = globalThis.localStorage) {
   }
 }
 
+/**
+ * Endpoint the user explicitly deactivated. If the browser could not drop that
+ * subscription, Campus must still treat it as off and never re-register it on its own.
+ */
+const OPT_OUT_KEY = 'campus.push.opt-out.v1'
+
+export function readOptOut(storage = globalThis.localStorage) {
+  try {
+    return storage?.getItem(OPT_OUT_KEY) || null
+  } catch {
+    return null
+  }
+}
+
+export function writeOptOut(endpoint, storage = globalThis.localStorage) {
+  try {
+    if (endpoint) storage?.setItem(OPT_OUT_KEY, endpoint)
+    else storage?.removeItem(OPT_OUT_KEY)
+  } catch {
+    // Storage can be unavailable in private or restricted browser contexts.
+  }
+}
+
+export const isOptedOut = (subscription, optOut = readOptOut()) => Boolean(subscription?.endpoint) && subscription.endpoint === optOut
+
 export function needsRelink(record, { userId, endpoint, now }) {
   return !record || record.userId !== userId || record.endpoint !== endpoint || now - record.at > RELINK_AFTER_MS
 }
@@ -53,6 +78,7 @@ const defaultDeps = () => ({
   register: createPushSubscription,
   linkAccount: linkPushSubscription,
   readRecord: () => readLinkRecord(),
+  readOptOut: () => readOptOut(),
   writeRecord: (value) => writeLinkRecord(value),
   now: () => Date.now(),
 })
@@ -78,6 +104,7 @@ export function linkPushToAccount({ userId, force = false, deps = {} } = {}) {
     if (d.permission !== 'granted') return setLinkState({ status: 'not-granted' })
     const subscription = await d.getSubscription()
     if (!subscription) return setLinkState({ status: 'no-subscription' })
+    if (isOptedOut(subscription, d.readOptOut())) return setLinkState({ status: 'opted-out' })
     const { endpoint } = subscription
     const now = d.now()
     if (!force && !needsRelink(d.readRecord(), { userId, endpoint, now })) {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { isAppleMobile, isStandalone, supportsPush } from './pwa.js'
+import { isOptedOut } from './push-link.js'
 
 export function pushStatus({ supported, appleMobile, standalone, permission, subscription }) {
   if (appleMobile && !standalone) return 'requires-install'
@@ -30,7 +31,9 @@ export function usePushStatus() {
     setStatus('checking')
     try {
       const registration = await navigator.serviceWorker.getRegistration('/')
-      const subscription = await registration?.pushManager.getSubscription()
+      const browserSubscription = await registration?.pushManager.getSubscription()
+      // An explicitly deactivated subscription the browser could not drop is not active.
+      const subscription = browserSubscription && !isOptedOut(browserSubscription) ? browserSubscription : null
       setStatus(pushStatus({ supported, appleMobile, standalone, permission, subscription }))
     } catch {
       setStatus('unsupported')

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import {
   createPushSubscription,
-  deletePushSubscription,
   getPushConfiguration,
   getPushSubscription,
   updatePushPreferences,
@@ -21,6 +20,8 @@ import {
   urlBase64ToUint8Array,
   writePushManagement,
 } from '../pwa.js'
+import { deactivateSubscription, registerSubscription } from '../push-actions.js'
+import { isOptedOut } from '../push-link.js'
 
 const NOTIFICATION_OPTIONS = [
   ['new_assignment', 'Nueva asignación'],
@@ -76,7 +77,8 @@ export default function NotificationsPage() {
             // The browser subscription remains valid if preferences cannot be refreshed.
           }
         }
-        if (active) setState({ status: subscription ? 'active' : 'inactive', message: '' })
+        // A subscription the user explicitly deactivated stays off even if the browser kept it.
+        if (active) setState({ status: subscription && !isOptedOut(subscription) ? 'active' : 'inactive', message: '' })
       })
       .catch(() => {
         if (active) setState({ status: 'error', message: 'No se pudo comprobar el estado de las notificaciones.' })
@@ -109,18 +111,12 @@ export default function NotificationsPage() {
         applicationServerKey,
       })
 
-      try {
-        const response = await createPushSubscription(subscription.toJSON(), preferences)
-        const nextManagement = managementFromResponse(response)
-        if (!nextManagement) throw new Error('Missing management credentials')
-        writePushManagement(nextManagement)
-        setManagement(nextManagement)
-        setState({ status: 'active', message: 'Notificaciones activadas.' })
-        window.dispatchEvent(new Event('campus:push-changed'))
-      } catch (error) {
-        if (!existing) await subscription.unsubscribe()
-        throw error
-      }
+      // If registering fails the browser subscription is kept on purpose: it is not
+      // marked as registered, PushLinker retries on the next load and "Activar" reuses it.
+      const nextManagement = await registerSubscription(subscription, preferences)
+      setManagement(nextManagement)
+      setState({ status: 'active', message: 'Notificaciones activadas.' })
+      window.dispatchEvent(new Event('campus:push-changed'))
     } catch {
       setState({ status: 'error', message: 'No se pudieron activar las notificaciones. Intenta nuevamente más tarde.' })
     }
@@ -153,18 +149,24 @@ export default function NotificationsPage() {
 
   async function deactivate() {
     setState({ status: 'working', message: '' })
+    let result
     try {
-      if (management) await deletePushSubscription(management.id, management.token)
-      const registration = await serviceWorkerRegistration()
-      const subscription = await registration.pushManager.getSubscription()
-      await subscription?.unsubscribe()
-      writePushManagement(null)
-      setManagement(null)
-      setState({ status: 'inactive', message: 'Notificaciones desactivadas.' })
-      window.dispatchEvent(new Event('campus:push-changed'))
+      result = await deactivateSubscription(management, {
+        getSubscription: async () => (await serviceWorkerRegistration()).pushManager.getSubscription(),
+      })
     } catch {
+      // The server did not confirm the DELETE: nothing local changed.
       setState({ status: 'active', message: 'No se pudieron desactivar las notificaciones.' })
+      return
     }
+    setManagement(null)
+    setState({
+      status: 'inactive',
+      message: result.unsubscribed
+        ? 'Notificaciones desactivadas.'
+        : 'Notificaciones desactivadas. El navegador no pudo borrar por completo el permiso local, pero Campus no enviará avisos a este dispositivo.',
+    })
+    window.dispatchEvent(new Event('campus:push-changed'))
   }
 
   const active = state.status === 'active'
