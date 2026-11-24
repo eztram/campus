@@ -11,6 +11,8 @@ import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
 import NotificationTeaser from '../components/NotificationTeaser.jsx'
 import { useCachedRequest, useOnlineStatus } from '../hooks.js'
 import { formatStoredUpdate } from '../offline.js'
+import { assignmentHref, assignmentKey, CVI_LABEL, isExternalAssignment, upcomingWithExternal } from '../external/content.js'
+import { useExternal } from '../external/useExternal.js'
 
 function firstName(user) {
   const name = user?.name ?? user?.display_name ?? user?.displayName ?? ''
@@ -50,9 +52,12 @@ export default function HomePage() {
     [cacheScope, calendarRange.from, calendarRange.to],
   )
   const assignments = assignmentsRequest.status === 'success' ? arrayData(assignmentsRequest.data) : []
+  const externalAssignments = useExternal('assignments')
   const progress = useAssignmentProgress(assignments.map((assignment) => assignment.id))
-  const pending = upcomingAssignments(assignments, now)
+  const upcoming = upcomingAssignments(assignments, now)
     .filter((assignment) => !progress.progress.get(assignment.id)?.completed)
+  const pending = upcomingWithExternal(upcoming, externalAssignments.data ?? [], now)
+  const assignmentsLoading = assignmentsRequest.status === 'loading' || externalAssignments.status === 'loading'
   const tomorrow = addDays(today, 1)
   const dueTomorrow = pending.filter((assignment) => dateKeyFromInstant(assignment.due_at) === tomorrow).length
   const institutional = calendarRequest.status === 'success'
@@ -68,6 +73,7 @@ export default function HomePage() {
     .at(0)
 
   const nothingSaved = !online && requests.every((request) => request.status === 'error')
+    && externalAssignments.status !== 'loading' && !externalAssignments.data?.length
 
   useEffect(() => { document.title = 'eztram Campus' }, [])
 
@@ -116,16 +122,17 @@ export default function HomePage() {
           {!showingSavedData && <Link to="/asignaciones">Ver todas</Link>}
         </div>
         <div className="home-task-summary">
-          {assignmentsRequest.status === 'loading' && <p>Cargando...</p>}
+          {assignmentsLoading && !pending.length && <p>Cargando...</p>}
           {assignmentsRequest.status === 'error' && <p>No se pudo cargar.</p>}
-          {assignmentsRequest.status === 'success' && (
+          {(assignmentsRequest.status === 'success' || pending.length > 0) && (
             <>
               {!showingSavedData && <p className="home-task-count">{pending.length} pendientes · {dueTomorrow} {dueTomorrow === 1 ? 'vence' : 'vencen'} mañana</p>}
-              {!pending.length && <p>No hay tareas próximas.</p>}
+              {!pending.length && !assignmentsLoading && <p>No hay tareas próximas.</p>}
               {pending.slice(0, 3).map((assignment) => (
-                <Link className={`home-task-item${showingSavedData ? ' offline-task-item' : ''} urgency-${String(assignment.urgency_level ?? 'low').toLowerCase()}`} to={`/asignaciones/${assignment.id}`} key={assignment.id}>
+                <Link className={`home-task-item${showingSavedData ? ' offline-task-item' : ''} urgency-${String(assignment.urgency_level ?? 'low').toLowerCase()}`} to={assignmentHref(assignment)} key={assignmentKey(assignment)}>
                   {!showingSavedData && <span className="label">{TYPE_LABELS[assignment.type] ?? 'Tarea'}{assignment.urgency_level === 'URGENT' ? ' · Urgente' : ''}</span>}
                   <strong>{assignment.title}</strong>
+                  {isExternalAssignment(assignment) && <span className="text-tag">{CVI_LABEL}</span>}
                   {assignment.due_at && <time dateTime={assignment.due_at}>{showingSavedData && dateKeyFromInstant(assignment.due_at) === tomorrow ? 'Mañana' : formatDateTime(assignment.due_at, { weekday: true, long: true })}</time>}
                   {!showingSavedData && assignment.subject && <span>{subjectVisualName(assignment.subject)}</span>}
                 </Link>

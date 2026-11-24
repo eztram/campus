@@ -12,11 +12,13 @@ import {
   formatDayKey,
   startOfWeek,
 } from '../academic/dates.js'
-import { calendarActivities, isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
+import { isImportantInstitutionalEvent, scheduleItems, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
 import { MonthCalendarView } from './CalendarPage.jsx'
 import NowSummary from '../academic/NowSummary.jsx'
 import { useMinuteNow } from '../academic/useMinuteNow.js'
+import { assignmentHref, CVI_LABEL } from '../external/content.js'
+import { useCalendarContent } from '../external/useExternal.js'
 
 function PageTitle() {
   useEffect(() => {
@@ -25,27 +27,27 @@ function PageTitle() {
   return null
 }
 
-function Upcoming({ request, kind }) {
-  if (request.status === 'loading') return <p>Cargando...</p>
-  if (request.status === 'error') return <p>No se pudo cargar.</p>
-  const activities = calendarActivities(request.data).filter((activity) => kind === 'tasks'
+function Upcoming({ calendar, request, kind }) {
+  const activities = calendar.activities.filter((activity) => kind === 'tasks'
     ? activity.kind === 'assignment'
     : activity.kind !== 'assignment')
+  if (!activities.length && (request.status === 'loading' || calendar.loading)) return <p>Cargando...</p>
+  if (!activities.length && request.status === 'error') return <p>No se pudo cargar.</p>
   if (!activities.length) return <p>{kind === 'tasks' ? 'No hay tareas próximas.' : 'No hay eventos próximos.'}</p>
 
   return (
     <div className={kind === 'tasks' ? 'upcoming-task-list' : 'institutional-event-list'}>
       {activities.map((activity) => (
         kind === 'tasks' ? (
-          <Link className="upcoming-task" to={`/asignaciones/${activity.id}`} key={`${activity.kind}-${activity.id}`}>
-            <p className="label">{TYPE_LABELS[activity.type] ?? 'Tarea'}</p>
+          <Link className="upcoming-task" to={assignmentHref(activity.external ? activity.source : activity)} key={activity.key}>
+            <p className="label">{activity.external ? `Tarea · ${CVI_LABEL}` : TYPE_LABELS[activity.type] ?? 'Tarea'}</p>
             <h3>{activity.title}</h3>
             <time dateTime={activity.at}>{formatDateTime(activity.at, { weekday: true, long: true })}</time>
             {activity.subject && <p>{subjectVisualName(activity.subject)}</p>}
           </Link>
         ) : (
-          <article className={`institutional-event ${isImportantInstitutionalEvent(activity) ? 'important-event' : ''}`} key={`${activity.kind}-${activity.id}`}>
-            <p className="label">Evento · ITESA</p>
+          <article className={`institutional-event ${isImportantInstitutionalEvent(activity) ? 'important-event' : ''}`} key={activity.key}>
+            <p className="label">Evento · {activity.external ? CVI_LABEL : 'ITESA'}</p>
             <h3>{activity.title}</h3>
             <time dateTime={activity.at}>{formatDate(activity.at, { weekday: true, long: true })}</time>
             {activity.location && <p>{activity.location}</p>}
@@ -97,6 +99,7 @@ export default function SchedulePage() {
   const range = useMemo(() => ({ from: today, to: addDays(today, 7) }), [today])
   const nowRequest = useRequest(academic.now, [])
   const calendarRequest = useRequest((signal) => academic.calendar(range, signal), [range.from, range.to])
+  const calendar = useCalendarContent(calendarRequest.data, range)
   const scheduleRequest = useRequest((signal) => academic.schedule(selected, signal), [selected])
 
   return (
@@ -132,12 +135,12 @@ export default function SchedulePage() {
 
       <section className="academic-section">
         <h2>Próximas tareas</h2>
-        <Upcoming request={calendarRequest} kind="tasks" />
+        <Upcoming calendar={calendar} request={calendarRequest} kind="tasks" />
       </section>
 
       <section className="academic-section institutional-section">
         <h2>Eventos / ITESA</h2>
-        <Upcoming request={calendarRequest} kind="events" />
+        <Upcoming calendar={calendar} request={calendarRequest} kind="events" />
       </section>
     </main>
   )

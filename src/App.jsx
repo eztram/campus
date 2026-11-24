@@ -47,6 +47,7 @@ import { AiPage, SettingsPage } from './admin/ai/SettingsPages.jsx'
 import { ContributionsPage, MemberCollectionPage, MemberSalePage } from './member/ContributionsPages.jsx'
 import AssistantPage from './member/AssistantPage.jsx'
 import PushLinker from './components/PushLinker.jsx'
+import { CviAssignmentPage, SubjectPage } from './external/CviContent.jsx'
 import { CookiesPage, LegalIndexPage, PrivacyPage, TermsPage } from './legal/LegalPages.jsx'
 
 const REQUIRED_TRANSPARENCY_OPTIONS = [
@@ -289,7 +290,12 @@ function AuthenticatedApp() {
           <Route path="/horario" element={<SchedulePage />} />
           <Route path="/calendario" element={<Navigate to="/horario?view=month" replace />} />
           <Route path="/asignaciones" element={<AssignmentsPage />} />
+          <Route path="/asignaciones/cvi/:id" element={<CviAssignmentPage />} />
           <Route path="/asignaciones/:id" element={<AssignmentDetailPage />} />
+          <Route path="/tareas" element={<AssignmentsPage />} />
+          <Route path="/tareas/cvi/:id" element={<CviAssignmentPage />} />
+          <Route path="/tareas/:id" element={<AssignmentDetailPage />} />
+          <Route path="/materias/:subjectId" element={<SubjectPage />} />
           <Route path="/estudiantes" element={<StudentsPage />} />
           <Route path="/notificaciones" element={<NotificationsPage />} />
           <Route path="/cuenta" element={<AccountPage />} />

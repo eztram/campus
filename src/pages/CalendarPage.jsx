@@ -11,15 +11,23 @@ import {
   formatMonthTitle,
   monthGrid,
 } from '../academic/dates.js'
-import { activitiesForDate, calendarActivities, TYPE_LABELS } from '../academic/data.js'
+import { activitiesForDate, TYPE_LABELS } from '../academic/data.js'
 import { useRequest } from '../hooks.js'
+import { CviLink } from '../external/CviContent.jsx'
+import { assignmentHref, CVI_LABEL } from '../external/content.js'
+import { useCalendarContent } from '../external/useExternal.js'
 
 const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 
 function activityLabel(activity) {
+  if (activity.external) return `${activity.kind === 'assignment' ? 'Entrega' : 'Evento'} · ${CVI_LABEL}`
   return activity.kind === 'assignment'
     ? TYPE_LABELS[activity.type] ?? 'Entrega'
     : TYPE_LABELS[activity.type] ?? 'Evento'
+}
+
+function activityHref(activity) {
+  return assignmentHref(activity.external ? activity.source : activity)
 }
 
 function ActivityDetails({ activity, onClose }) {
@@ -42,18 +50,19 @@ function ActivityDetails({ activity, onClose }) {
         <button className="calendar-dialog-close" type="button" onClick={onClose} aria-label="Cerrar" autoFocus><X aria-hidden="true" /></button>
         <p className="label">{activityLabel(activity)}</p>
         <h2 id="calendar-dialog-title">{activity.title}</h2>
-        <time dateTime={activity.at}>{activity.kind === 'assignment'
+        <time dateTime={activity.at}>{(activity.kind === 'assignment' || activity.external)
           ? formatDateTime(activity.at, { weekday: true, long: true, year: true })
           : formatDate(activity.at, { weekday: true, long: true, year: true })}</time>
-        {activity.endsAt && <p>Hasta {activity.kind === 'assignment'
+        {activity.endsAt && <p>Hasta {(activity.kind === 'assignment' || activity.external)
           ? formatDateTime(activity.endsAt, { weekday: true, long: true, year: true })
           : formatDate(activity.endsAt, { weekday: true, long: true, year: true })}</p>}
         {activity.subject?.name && <p>{activity.subject.name}</p>}
         {activity.location && <p>{activity.location}</p>}
         {activity.source?.description && <p>{activity.source.description}</p>}
         {activity.kind === 'assignment' && (
-          <Link className="simple-button" to={`/asignaciones/${activity.id}`}>Ver asignación</Link>
+          <Link className="simple-button" to={activityHref(activity)}>Ver asignación</Link>
         )}
+        {activity.external && activity.kind === 'event' && <CviLink url={activity.source.source_url} />}
       </section>
     </div>
   )
@@ -73,8 +82,8 @@ function DesktopCalendar({ days, month, activities, today, onSelect }) {
           >
             <time dateTime={day}>{Number(day.slice(-2))}</time>
             <div className="calendar-events">
-              {dayActivities.map((activity, index) => (
-                <button type="button" key={`${activity.kind}-${activity.id}-${index}`} onClick={() => onSelect(activity)}>
+              {dayActivities.map((activity) => (
+                <button type="button" key={activity.key} onClick={() => onSelect(activity.key)}>
                   <span>{activityLabel(activity)}</span>
                   {activity.title}
                 </button>
@@ -97,11 +106,11 @@ function MobileCalendar({ days, month, activities, onSelect }) {
       {activeDays.map(({ day, items }) => (
         <section className="calendar-mobile-day" key={day}>
           <h2>{formatDayKey(day, { weekday: true, month: 'long' })}</h2>
-          {items.map((activity, index) => (
-            <button type="button" key={`${activity.kind}-${activity.id}-${index}`} onClick={() => onSelect(activity)}>
+          {items.map((activity) => (
+            <button type="button" key={activity.key} onClick={() => onSelect(activity.key)}>
               <span className="label">{activityLabel(activity)}</span>
               <strong>{activity.title}</strong>
-              <time dateTime={activity.at}>{activity.kind === 'assignment'
+              <time dateTime={activity.at}>{(activity.kind === 'assignment' || activity.external)
                 ? formatDateTime(activity.at, { weekday: true, long: true })
                 : formatDate(activity.at, { weekday: true, long: true })}</time>
             </button>
@@ -116,34 +125,38 @@ export function MonthCalendarView() {
   const academic = useAcademicApi()
   const today = dateKey()
   const [month, setMonth] = useState(today.slice(0, 7))
-  const [selected, setSelected] = useState(null)
+  const [selectedKey, setSelectedKey] = useState(null)
   const days = useMemo(() => monthGrid(month), [month])
-  const request = useRequest(
-    (signal) => academic.calendar({ from: days[0], to: days.at(-1) }, signal),
-    [days[0], days.at(-1)],
-  )
-  const activities = request.status === 'success' ? calendarActivities(request.data) : []
+  const range = { from: days[0], to: days.at(-1) }
+  const request = useRequest((signal) => academic.calendar(range, signal), [range.from, range.to])
+  const calendar = useCalendarContent(request.status === 'success' ? request.data : null, range)
+  const selected = calendar.activities.find((activity) => activity.key === selectedKey)
+  const changeMonth = (value) => {
+    setSelectedKey(null)
+    setMonth(value)
+  }
 
   return (
     <div className="calendar-page">
       <div className="calendar-controls">
-        <button className="simple-button" type="button" onClick={() => setMonth(today.slice(0, 7))}>Hoy</button>
+        <button className="simple-button" type="button" onClick={() => changeMonth(today.slice(0, 7))}>Hoy</button>
         <div className="calendar-month-navigation">
-          <button type="button" onClick={() => setMonth(addMonths(month, -1))} aria-label="Mes anterior"><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" onClick={() => changeMonth(addMonths(month, -1))} aria-label="Mes anterior"><ChevronLeft aria-hidden="true" /></button>
           <strong>{formatMonthTitle(month)}</strong>
-          <button type="button" onClick={() => setMonth(addMonths(month, 1))} aria-label="Mes siguiente"><ChevronRight aria-hidden="true" /></button>
+          <button type="button" onClick={() => changeMonth(addMonths(month, 1))} aria-label="Mes siguiente"><ChevronRight aria-hidden="true" /></button>
         </div>
       </div>
 
-      {request.status === 'loading' && <p>Cargando...</p>}
+      {(request.status === 'loading' || calendar.loading) && !calendar.activities.length && <p>Cargando...</p>}
       {request.status === 'error' && <p>No se pudo cargar.</p>}
-      {request.status === 'success' && (
+      {calendar.error && <p>No se pudieron cargar las actividades del CVI.</p>}
+      {(calendar.activities.length > 0 || (request.status === 'success' && !calendar.loading)) && (
         <>
-          <DesktopCalendar days={days} month={month} activities={activities} today={today} onSelect={setSelected} />
-          <MobileCalendar days={days} month={month} activities={activities} onSelect={setSelected} />
+          <DesktopCalendar days={days} month={month} activities={calendar.activities} today={today} onSelect={setSelectedKey} />
+          <MobileCalendar days={days} month={month} activities={calendar.activities} onSelect={setSelectedKey} />
         </>
       )}
-      {selected && <ActivityDetails activity={selected} onClose={() => setSelected(null)} />}
+      {selected && <ActivityDetails activity={selected} onClose={() => setSelectedKey(null)} />}
     </div>
   )
 }

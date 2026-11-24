@@ -3287,6 +3287,22 @@ html[data-theme] input {
   margin-block-start: 1rem;
 }
 
+.cvi-materials {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.cvi-materials li {
+  border-bottom: 1px solid var(--border-soft);
+  padding-block-end: 1rem;
+}
+
+.cvi-materials h3 {
+  margin-block: 0.35rem 0.65rem;
+}
+
 .admin-section {
   margin-top: 32px;
 }
