@@ -2,16 +2,15 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Plus } from 'lucide-react'
 import { useCampus } from '../../account/CampusContext.jsx'
-import { getExpenses } from '../../api.js'
-import { expenseData, formatExpenseDate, formatMoney, fundSourceName, receiptHref } from '../../expenses.js'
 import { useOnlineStatus } from '../../hooks.js'
-import { formatCents } from '../money.js'
+import { formatLongDay } from '../dates.js'
+import { formatCents, parseCents } from '../money.js'
 import { treasuryPermissions } from '../permissions.js'
 import { listSales } from '../sales/api.js'
 import { isSaleOpen, saleErrorMessage, saleStatusLabel, transactionsLabel, unitsSoldLabel } from '../sales/model.js'
 import { AdminPage, ErrorNotice, Progress, Skeleton } from '../ui.jsx'
 import { useAdminRequest } from '../useAdminRequest.js'
-import { getTreasury, listCollections } from './api.js'
+import { getTreasury, listCollections, listCourseExpenses } from './api.js'
 
 function TreasuryTotals({ treasury }) {
   const { currency } = treasury
@@ -134,17 +133,17 @@ export function TreasuryContent({
   sales = null,
   online = true,
   expensesRequest = null,
+  currency = null,
 }) {
-  const canSeeTotals = permissions.viewCollections || permissions.viewTransparency
-  const loaded = request.status === 'success'
+  const loaded = request?.status === 'success'
 
   return (
     <>
-      {canSeeTotals && (request.status === 'loading' || request.status === 'idle') && (
+      {permissions.viewTotals && (request.status === 'loading' || request.status === 'idle') && (
         <Skeleton lines={4} label="Cargando tesorería" />
       )}
-      {canSeeTotals && request.status === 'error' && <ErrorNotice error={request.error} onRetry={request.reload} />}
-      {canSeeTotals && loaded && <TreasuryTotals treasury={request.data} />}
+      {permissions.viewTotals && request.status === 'error' && <ErrorNotice error={request.error} onRetry={request.reload} />}
+      {permissions.viewTotals && loaded && <TreasuryTotals treasury={request.data} />}
 
       {permissions.viewCollections && loaded && (
         <section className="admin-section" aria-labelledby="collections-title">
@@ -192,7 +191,11 @@ export function TreasuryContent({
       )}
 
       {(permissions.viewTransparency || permissions.manageTransparency) && (
-        <MovementsSection canManage={permissions.manageTransparency} expensesRequest={expensesRequest} />
+        <MovementsSection
+          canManage={permissions.manageTransparency}
+          expensesRequest={permissions.viewTransparency ? expensesRequest : null}
+          currency={loaded ? request.data.currency : currency}
+        />
       )}
     </>
   )
@@ -200,23 +203,20 @@ export function TreasuryContent({
 
 const RECENT_EXPENSES = 5
 
-/**
- * The published expense statement (`/public/transparency/expenses`) is not course-scoped,
- * so it is only shown for the course it belongs to: the default course. Other courses keep
- * the production behaviour (movement buttons only). BACKEND CHANGE REQUIRED: a
- * course-scoped admin expense list.
- */
-export function publishedStatementCourse(courseId, context) {
-  return Boolean(courseId) && (!context?.defaultCourseId || courseId === context.defaultCourseId)
+/** Expense amounts arrive as decimal strings; they are formatted, never summed here. */
+export function formatExpenseAmount(amount, currency) {
+  const cents = parseCents(String(amount ?? ''))
+  return cents === null ? String(amount ?? '') : formatCents(cents, currency)
 }
 
 /**
- * "Movimientos": what has been spent, from which money, with its receipt.
- * Reads the published expense statement (the same data as Transparencia → Gastos).
+ * "Movimientos": what this course has spent, from which money, with its receipt.
+ * Reads GET /courses/:id/transparency/expenses, so every course only sees its own.
  */
-export function MovementsSection({ canManage, expensesRequest }) {
-  const expenses = expensesRequest?.status === 'success' ? expenseData(expensesRequest.data).expenses : []
-  const recent = expenses.slice(0, RECENT_EXPENSES)
+export function MovementsSection({ canManage, expensesRequest, currency, timeZone }) {
+  const [showAll, setShowAll] = useState(false)
+  const expenses = expensesRequest?.status === 'success' ? expensesRequest.data : []
+  const visible = showAll ? expenses : expenses.slice(0, RECENT_EXPENSES)
 
   return (
     <section className="admin-section" aria-labelledby="movements-title">
@@ -232,31 +232,31 @@ export function MovementsSection({ canManage, expensesRequest }) {
           <h3 className="label">Gastos registrados</h3>
           {expensesRequest.status === 'loading' && <Skeleton lines={3} label="Cargando gastos" />}
           {expensesRequest.status === 'error' && <ErrorNotice error={expensesRequest.error} onRetry={expensesRequest.reload} />}
-          {expensesRequest.status === 'success' && !recent.length && <p className="admin-muted">No hay gastos registrados.</p>}
-          {recent.length > 0 && (
+          {expensesRequest.status === 'success' && !expenses.length && <p className="admin-muted">No hay gastos registrados.</p>}
+          {visible.length > 0 && (
             <ul className="resource-rows treasury-expense-list">
-              {recent.map((expense) => {
-                const receipt = receiptHref(expense.receipt)
-                return (
-                  <li key={expense.id}>
-                    <div className="treasury-expense-text">
-                      <strong>{expense.title}</strong>
-                      <span className="admin-muted">
-                        {formatExpenseDate(expense.spent_at)} · De: {fundSourceName(expense.fund_source)}
-                      </span>
-                      {receipt && <a href={receipt} target="_blank" rel="noopener noreferrer">Ver comprobante</a>}
-                    </div>
-                    <strong className="treasury-expense-amount">{formatMoney(expense.amount)}</strong>
-                  </li>
-                )
-              })}
+              {visible.map((expense) => (
+                <li key={expense.id}>
+                  <div className="treasury-expense-text">
+                    <strong>{expense.title}</strong>
+                    <span className="admin-muted">
+                      {formatLongDay(expense.spentAt, timeZone)} · De: {expense.fundSource}
+                    </span>
+                    {expense.description && <span className="admin-muted">{expense.description}</span>}
+                    {expense.receiptHref && (
+                      <a href={expense.receiptHref} target="_blank" rel="noopener noreferrer">Ver comprobante</a>
+                    )}
+                  </div>
+                  <strong className="treasury-expense-amount">{formatExpenseAmount(expense.amount, currency)}</strong>
+                </li>
+              ))}
             </ul>
           )}
-          {expenses.length > 0 && (
-            <Link className="admin-text-button" to="/transparencia/gastos">
-              {expenses.length > RECENT_EXPENSES ? `Ver los ${expenses.length} gastos` : 'Ver detalle'}
+          {expenses.length > RECENT_EXPENSES && (
+            <button type="button" className="admin-text-button" onClick={() => setShowAll((value) => !value)}>
+              {showAll ? 'Ver menos' : `Ver los ${expenses.length} gastos`}
               <ChevronRight aria-hidden="true" />
-            </Link>
+            </button>
           )}
         </div>
       )}
@@ -265,24 +265,21 @@ export function MovementsSection({ canManage, expensesRequest }) {
 }
 
 export default function TreasuryPage() {
-  const { active, capabilities, context } = useCampus()
+  const { active, capabilities } = useCampus()
   const permissions = treasuryPermissions(capabilities)
-  const showStatement = publishedStatementCourse(active.courseId, context)
   const courseId = active.courseId
   const online = useOnlineStatus()
   const [showClosed, setShowClosed] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
 
-  const treasury = useAdminRequest((signal) => getTreasury(courseId, signal), [courseId], {
-    enabled: permissions.viewCollections || permissions.viewTransparency,
-  })
+  const treasury = useAdminRequest((signal) => getTreasury(courseId, signal), [courseId], { enabled: permissions.viewTotals })
   const closed = useAdminRequest((signal) => listCollections(courseId, 'closed', signal), [courseId], { enabled: showClosed })
   const sales = useAdminRequest((signal) => listSales(courseId, {}, signal), [courseId], { enabled: permissions.viewSales })
   const archived = useAdminRequest((signal) => listSales(courseId, { status: 'archived' }, signal), [courseId], {
     enabled: permissions.viewSales && showArchived,
   })
-  const expenses = useAdminRequest((signal) => getExpenses(signal), [courseId], {
-    enabled: showStatement && (permissions.viewTransparency || permissions.manageTransparency),
+  const expenses = useAdminRequest((signal) => listCourseExpenses(courseId, signal), [courseId], {
+    enabled: permissions.viewTransparency,
   })
 
   return (
@@ -298,7 +295,8 @@ export default function TreasuryPage() {
           onShowArchived: () => setShowArchived(true),
         }}
         online={online}
-        expensesRequest={showStatement ? expenses : null}
+        expensesRequest={expenses}
+        currency={capabilities.currency}
       />
     </AdminPage>
   )

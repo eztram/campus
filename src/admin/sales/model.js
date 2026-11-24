@@ -6,11 +6,11 @@ export const SALE_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed', ARCHI
 export const SALE_ERRORS = Object.freeze({
   offline: 'Necesitas conexión para administrar ventas.',
   unavailable: 'Esta venta no está disponible.',
-  notOpen: 'Esta venta está cerrada. No se pueden registrar cambios.',
-  tierInactive: 'Esa opción ya no está disponible. Elige otra.',
+  notOpen: 'Esta venta no está abierta.',
+  tierInactive: 'Esta opción ya no está disponible.',
   tierNotFound: 'Esa opción ya no existe. Actualiza la venta.',
   transactionNotFound: 'Ese registro ya no existe. Actualiza la venta.',
-  duplicateTier: 'Ya hay una opción con ese nombre.',
+  duplicateTier: 'Ya existe una opción con ese nombre.',
   tooManyTiers: 'Una venta puede tener como máximo 20 opciones.',
   tiersRequired: 'Agrega entre 1 y 20 opciones.',
   quantity: 'La cantidad debe ser un número entero entre 1 y 1000.',
@@ -152,7 +152,7 @@ export function validateSale({ title, tiers }) {
   list.forEach((tier, index) => {
     const key = String(tier.name ?? '').trim().toLowerCase()
     if (!key) return
-    if (seen.has(key)) tierErrors[index] = { ...tierErrors[index], name: 'Ya hay una opción con ese nombre.' }
+    if (seen.has(key)) tierErrors[index] = { ...tierErrors[index], name: SALE_ERRORS.duplicateTier }
     else seen.add(key)
   })
   if (tierErrors.some((item) => Object.keys(item).length)) errors.tierErrors = tierErrors

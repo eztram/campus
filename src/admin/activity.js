@@ -3,6 +3,7 @@ import { DEFAULT_TIMEZONE } from './permissions.js'
 
 const PAYMENT_ACTIONS = {
   'payment.marked_paid': 'registró un pago',
+  'payment.marked_partial': 'registró un pago parcial',
   'payment.marked_pending': 'marcó un pago como pendiente',
   'payment.marked_exempt': 'marcó a un estudiante como exento',
   'payment.amount_changed': 'cambió el monto de un pago',

@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { createPushSubscription, getPushSubscription } from './api.js'
+import { linkPushSubscription } from './account/api.js'
 import { DEFAULT_PUSH_PREFERENCES, managementFromResponse, readPushManagement, writePushManagement } from './pwa.js'
 
 /**
- * Links this device's real PushSubscription to the signed-in account through the
- * same-origin flow, without creating duplicates: an existing management record is
- * verified first and only re-registered when the backend no longer knows it.
+ * Links this device's real PushSubscription to the signed-in account with two defenses:
+ * 1. registration through the same-origin BFF (/api/elo/public/push/*), reusing an
+ *    existing record and only re-registering when the backend no longer knows it;
+ * 2. account sync: POST /api/account/push/link with subscription.toJSON().
+ * Runs on login/context load, when a subscription is created (campus:push-changed) and
+ * at most every 12 hours otherwise. It never asks for permission, never creates a new
+ * browser subscription and never calls unsubscribe().
  */
 
 const LINK_KEY = 'campus.push.link.v1'
@@ -46,6 +51,7 @@ const defaultDeps = () => ({
   writeManagement: (value) => writePushManagement(value),
   getRemote: getPushSubscription,
   register: createPushSubscription,
+  linkAccount: linkPushSubscription,
   readRecord: () => readLinkRecord(),
   writeRecord: (value) => writeLinkRecord(value),
   now: () => Date.now(),
@@ -77,19 +83,22 @@ export function linkPushToAccount({ userId, force = false, deps = {} } = {}) {
     if (!force && !needsRelink(d.readRecord(), { userId, endpoint, now })) {
       return setLinkState({ status: 'linked', cached: true })
     }
+    let registered = false
     const management = d.readManagement()
     if (management) {
       try {
         await d.getRemote(management.id, management.token)
-        d.writeRecord({ userId, endpoint, at: now })
-        return setLinkState({ status: 'linked' })
+        registered = true
       } catch (error) {
         if (![401, 403, 404].includes(error?.status)) return setLinkState({ status: 'error' })
       }
     }
-    const created = managementFromResponse(await d.register(subscription.toJSON(), { ...DEFAULT_PUSH_PREFERENCES }))
-    if (!created) return setLinkState({ status: 'error' })
-    d.writeManagement(created)
+    if (!registered) {
+      const created = managementFromResponse(await d.register(subscription.toJSON(), { ...DEFAULT_PUSH_PREFERENCES }))
+      if (!created) return setLinkState({ status: 'error' })
+      d.writeManagement(created)
+    }
+    await d.linkAccount(subscription.toJSON())
     d.writeRecord({ userId, endpoint, at: now })
     return setLinkState({ status: 'linked' })
   })()

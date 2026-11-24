@@ -113,6 +113,9 @@ export function treasuryPermissions(capabilities) {
   const collections = capabilities.featureEnabled('collections')
   const transparency = capabilities.featureEnabled('transparency')
   return {
+    // The aggregated admin treasury endpoint requires the collections feature, even for
+    // transparency viewers, so totals are only requested when it will be accepted.
+    viewTotals: collections && capabilities.canAdminAny(PERMISSIONS.COLLECTIONS_VIEW, PERMISSIONS.TRANSPARENCY_VIEW),
     viewCollections: collections && capabilities.canAdmin(PERMISSIONS.COLLECTIONS_VIEW),
     manageCollections: collections && capabilities.canAdmin(PERMISSIONS.COLLECTIONS_MANAGE),
     managePayments: collections && capabilities.canAdmin(PERMISSIONS.PAYMENTS_MANAGE),
