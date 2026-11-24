@@ -33,8 +33,8 @@ describe('release metadata', () => {
     expect(() => releaseMetadata({ commitSha: 'abc', branch: 'x', serviceWorker: 'v' })).toThrow('full git SHA')
   })
 
-  it('reads the version from the shipped service worker, which is v13 for this release', () => {
+  it('reads the version from the shipped service worker, which is v14 for this release', () => {
     const version = serviceWorkerVersion(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'))
-    expect(version).toBe('campus-shell-v13')
+    expect(version).toBe('campus-shell-v14')
   })
 })
