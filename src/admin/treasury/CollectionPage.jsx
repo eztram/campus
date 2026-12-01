@@ -30,6 +30,7 @@ import {
   collectionChanges,
   countPayments,
   filterPayments,
+  groupPayments,
   formatListNumber,
   isOpen,
   partialAmountState,
@@ -330,6 +331,19 @@ export function CollectionBody({
     [collection.payments, query, filter, keep],
   )
   const counts = useMemo(() => countPayments(collection.payments), [collection.payments])
+  const sections = useMemo(() => groupPayments(visible, collection.payments), [visible, collection.payments])
+  const renderRow = (payment) => (
+    <PaymentRow
+      key={payment.studentId}
+      payment={payment}
+      currency={collection.currency}
+      canInteract={canInteract}
+      busy={busy[payment.studentId]}
+      error={rowErrors[payment.studentId]}
+      onPay={onPay}
+      onOpen={onOpen}
+    />
+  )
 
   return (
     <>
@@ -369,20 +383,23 @@ export function CollectionBody({
       </div>
       {!collection.payments.length && <p className="admin-muted">Esta hoja no tiene participantes.</p>}
       {collection.payments.length > 0 && !visible.length && <p className="admin-muted">Nadie coincide con la búsqueda.</p>}
-      <ul className="payment-list" aria-label="Participantes">
-        {visible.map((payment) => (
-          <PaymentRow
-            key={payment.studentId}
-            payment={payment}
-            currency={collection.currency}
-            canInteract={canInteract}
-            busy={busy[payment.studentId]}
-            error={rowErrors[payment.studentId]}
-            onPay={onPay}
-            onOpen={onOpen}
-          />
-        ))}
-      </ul>
+      {sections ? sections.filter((section) => section.items.length || !query).map((section) => (
+        <section key={section.label} className="payment-group" aria-label={section.label}>
+          <h3 className="payment-group-head">
+            <span>{section.label}</span>
+            <span className="payment-group-stats">
+              {section.paid}/{section.total} pagaron · {formatCents(section.collectedCents, collection.currency)} de {formatCents(section.expectedCents, collection.currency)}
+            </span>
+          </h3>
+          <ul className="payment-list" aria-label={`Participantes ${section.label}`}>
+            {section.items.map(renderRow)}
+          </ul>
+        </section>
+      )) : (
+        <ul className="payment-list" aria-label="Participantes">
+          {visible.map(renderRow)}
+        </ul>
+      )}
     </>
   )
 }
