@@ -77,6 +77,10 @@ export async function addAllActiveParticipants(courseId, collectionId) {
   return { added: result.added, collection: normalizeCollection(result) }
 }
 
+export async function setPublicSharing(courseId, collectionId, changes) {
+  return normalizeCollection(await adminFetch(`${collectionPath(courseId, collectionId)}/sharing`, { method: 'POST', body: changes }))
+}
+
 const paymentAction = (action) => (courseId, collectionId, studentId) => adminFetch(
   `${paymentPath(courseId, collectionId, studentId)}/${action}`,
   { method: 'POST', body: {} },

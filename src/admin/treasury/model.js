@@ -89,6 +89,7 @@ export function normalizeCollection(raw) {
     summary: normalizeSummary(raw.summary),
     payments: (raw.payments ?? []).map(normalizePayment),
     reminders: normalizeReminders(raw.reminders),
+    publicShare: { enabled: raw.public?.enabled === true, path: raw.public?.path ?? null },
   }
 }
 
