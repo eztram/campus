@@ -50,6 +50,7 @@ export function normalizePayment(raw) {
     studentId: raw.student_id,
     listNumber: raw.list_number,
     name: raw.name,
+    group: raw.group ?? null,
     status: raw.status,
     expectedCents: raw.expected_amount_cents,
     paidCents: raw.paid_amount_cents,
@@ -233,3 +234,27 @@ export function reminderRunLines(result) {
 }
 
 export { plural }
+
+/**
+ * Splits payments into one section per course/group when the sheet mixes groups.
+ * Returns null for a single-group sheet so the flat list is unchanged. Per-section totals
+ * are computed from ALL payments of the group (not the filtered ones) so search never skews them.
+ */
+export function groupPayments(visible, all) {
+  const labels = [...new Set(all.map((payment) => payment.group ?? ''))]
+  if (labels.length < 2) return null
+  return labels
+    .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+    .map((label) => {
+      const members = all.filter((payment) => (payment.group ?? '') === label)
+      const counted = members.filter((payment) => payment.status !== PAYMENT_STATUS.EXEMPT)
+      return {
+        label: label || 'Sin curso',
+        items: visible.filter((payment) => (payment.group ?? '') === label),
+        total: members.length,
+        paid: members.filter((payment) => payment.status === PAYMENT_STATUS.PAID).length,
+        collectedCents: counted.reduce((sum, payment) => sum + payment.paidCents, 0),
+        expectedCents: counted.reduce((sum, payment) => sum + payment.expectedCents, 0),
+      }
+    })
+}
