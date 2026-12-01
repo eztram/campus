@@ -5930,3 +5930,17 @@ html[data-theme] :is(.grant-row,.custom-permissions label) {
 .treasury-expense-amount {
   white-space: nowrap;
 }
+
+.payment-group + .payment-group { margin-top: 18px; }
+.payment-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0 0 4px;
+  padding: 6px 0;
+  font-size: 0.95rem;
+  border-bottom: 2px solid var(--border-soft);
+}
+.payment-group-stats { font-size: 0.8rem; font-weight: 500; color: var(--muted, inherit); opacity: 0.8; }
