@@ -9,6 +9,7 @@ import {
   reminderChanges,
 } from './api.js'
 import {
+  groupPayments,
   activeStudents,
   applyPaymentResult,
   collectionChanges,
@@ -152,5 +153,22 @@ describe('form validation', () => {
       amount: 'Escribe un monto mayor que cero.',
       date: 'Elige una fecha.',
     })
+  })
+})
+
+describe('groupPayments', () => {
+  const pay = (group, status, paid, expected = 10000) => ({ studentId: `${group}-${status}-${paid}`, group, status, paidCents: paid, expectedCents: expected })
+  it('returns null for a single-group sheet', () => {
+    const all = [pay(null, 'paid', 10000), pay(null, 'pending', 0)]
+    expect(groupPayments(all, all)).toBeNull()
+  })
+  it('splits by course, sorted, with totals from all payments even when filtered', () => {
+    const all = [pay('5to A', 'paid', 10000), pay('6to A', 'pending', 0), pay('4to A', 'paid', 10000), pay('4to A', 'pending', 0), pay('4to A', 'exempt', 0)]
+    const visible = all.filter((payment) => payment.status === 'pending')
+    const sections = groupPayments(visible, all)
+    expect(sections.map((section) => section.label)).toEqual(['4to A', '5to A', '6to A'])
+    expect(sections[0]).toMatchObject({ total: 3, paid: 1, collectedCents: 10000, expectedCents: 20000 })
+    expect(sections[0].items).toHaveLength(1)
+    expect(sections[1].items).toHaveLength(0)
   })
 })
