@@ -5944,3 +5944,21 @@ html[data-theme] :is(.grant-row,.custom-permissions label) {
   border-bottom: 2px solid var(--border-soft);
 }
 .payment-group-stats { font-size: 0.8rem; font-weight: 500; color: var(--muted, inherit); opacity: 0.8; }
+
+.public-share { margin: 14px 0; padding: 12px; border: 1px solid var(--border-soft); border-radius: 12px; }
+.public-share legend { padding: 0 6px; font-weight: 600; }
+.public-share-toggle { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.public-share-url { width: 100%; margin: 6px 0; font-size: 0.85rem; }
+
+.public-sheet { min-height: 100dvh; display: flex; flex-direction: column; }
+.public-sheet-main { width: min(100%, 720px); margin: 0 auto; padding: 16px; flex: 1; display: grid; gap: 16px; align-content: start; }
+.public-sheet-prompt, .public-sheet-card { padding: 16px; border: 1px solid var(--border-soft); border-radius: 14px; }
+.public-sheet-prompt h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.public-sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.public-sheet-course { margin: 0; font-size: 0.85rem; opacity: 0.75; }
+.public-sheet-card h1 { margin: 2px 0 8px; font-size: 1.3rem; }
+.public-sheet-total { margin: 8px 0 12px; }
+.public-sheet-list { margin: 0; padding: 0; list-style: none; }
+.public-sheet-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); }
+.public-sheet-state { white-space: nowrap; opacity: 0.85; }
+.public-sheet-paid .public-sheet-state { font-weight: 600; }

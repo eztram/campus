@@ -20,6 +20,7 @@ import StudentsPage from './pages/StudentsPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ExpensesPage from './pages/ExpensesPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import PublicSheetPage from './pages/PublicSheetPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import PrivateApp, { LoadingScreen } from './account/PrivateApp.jsx'
 import { AccountProvider } from './account/AccountContext.jsx'
@@ -313,6 +314,7 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<AccountProvider><LandingPage /></AccountProvider>} />
+        <Route path="/p/:token" element={<PublicSheetPage />} />
         <Route path="/legal" element={<LegalIndexPage />} />
         <Route path="/legal/terminos" element={<TermsPage />} />
         <Route path="/legal/privacidad" element={<PrivacyPage />} />
