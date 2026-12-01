@@ -11,6 +11,7 @@ import { AdminPage, ErrorNotice, Field, Progress, Sheet, Skeleton } from '../ui.
 import { useAdminRequest } from '../useAdminRequest.js'
 import {
   addAllActiveParticipants,
+  setPublicSharing,
   changeExpectedAmount,
   closeCollection,
   getCollection,
@@ -404,7 +405,7 @@ export function CollectionBody({
   )
 }
 
-function EditCollectionSheet({ courseId, collection, canAddParticipants, onClose, onSaved }) {
+function EditCollectionSheet({ courseId, collection, canAddParticipants, canShare, onClose, onSaved }) {
   const [form, setForm] = useState({
     title: collection.title,
     description: collection.description ?? '',
@@ -453,6 +454,21 @@ function EditCollectionSheet({ courseId, collection, canAddParticipants, onClose
     if (result.added) onSaved(result.collection)
   }
 
+  const shareUrl = collection.publicShare.path ? `${window.location.origin}${collection.publicShare.path}` : ''
+  async function share(changes) {
+    const result = await run(() => setPublicSharing(courseId, collection.id, changes), { close: false })
+    if (!result) return
+    onSaved(result, { keepOpen: true })
+  }
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setNotice('Enlace copiado.')
+    } catch {
+      setNotice('No se pudo copiar; selecciónalo y cópialo a mano.')
+    }
+  }
+
   return (
     <Sheet title="Editar hoja" onClose={onClose}>
       <form className="admin-form" onSubmit={submit}>
@@ -470,6 +486,35 @@ function EditCollectionSheet({ courseId, collection, canAddParticipants, onClose
         <Field label="Descripción" htmlFor="edit-description">
           <textarea id="edit-description" rows={3} value={form.description} onChange={update('description')} />
         </Field>
+        {canShare && (
+          <fieldset className="public-share">
+            <legend>Compartir sin iniciar sesión</legend>
+            <p className="admin-muted">
+              Cualquiera con el enlace verá nombres, quién pagó y los totales de esta hoja, sin iniciar sesión.
+              Compártelo solo con quien corresponda; si se filtra, genera uno nuevo.
+            </p>
+            <label className="public-share-toggle">
+              <input
+                type="checkbox"
+                checked={collection.publicShare.enabled}
+                disabled={saving}
+                onChange={(event) => share({ enabled: event.target.checked })}
+              />
+              <span>Enlace público activado</span>
+            </label>
+            {collection.publicShare.enabled && (
+              <>
+                <input className="public-share-url" readOnly value={shareUrl} onFocus={(event) => event.target.select()} aria-label="Enlace público" />
+                <div className="sheet-actions">
+                  <button type="button" className="admin-button admin-button-secondary" onClick={copyLink}>Copiar enlace</button>
+                  <button type="button" className="admin-button admin-button-secondary" disabled={saving} onClick={() => share({ regenerate: true })}>
+                    Generar enlace nuevo
+                  </button>
+                </div>
+              </>
+            )}
+          </fieldset>
+        )}
         {error && <p className="admin-form-error" role="alert">{error}</p>}
         {notice && <p className="admin-muted" role="status">{notice}</p>}
         <div className="sheet-actions">
@@ -622,9 +667,10 @@ export default function CollectionPage() {
           courseId={courseId}
           collection={collection}
           canAddParticipants={permissions.manageCollections}
+          canShare={permissions.manageCollections && capabilities.featureEnabled('public_sheets')}
           onClose={() => setEditing(false)}
-          onSaved={(updated) => {
-            setEditing(false)
+          onSaved={(updated, { keepOpen = false } = {}) => {
+            if (!keepOpen) setEditing(false)
             request.setData(updated)
           }}
         />

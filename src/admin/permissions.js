@@ -50,7 +50,7 @@ export function capabilitiesFor(membership) {
   const can = (permission) => hasPermission(permissions, permission)
   const canAdmin = (permission) => hasPermission(adminPermissions, permission)
   const canAdminAny = (...list) => list.some(canAdmin)
-  const featureEnabled = (key) => key === 'external_integrations' ? features[key] === true : features[key] !== false
+  const featureEnabled = (key) => ['external_integrations', 'public_sheets'].includes(key) ? features[key] === true : features[key] !== false
 
   return {
     membership: membership ?? null,
