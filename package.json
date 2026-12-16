@@ -2,9 +2,11 @@
   "name": "campus-frontend",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo": "vite --config docs/demo/vite.config.js",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

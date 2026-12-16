@@ -1,3 +1,5 @@
+> **Archivo histórico.** Este documento describe la recuperación y la migración originales de Campus. Para una instalación nueva consulta [Instalación](instalacion.md) y [Despliegue](despliegue.md).
+
 # Despliegue de eztram Campus (Front)
 
 Cadena: **GitHub → Coolify → build reproducible (Dockerfile) → health check → Campus RC / producción.**

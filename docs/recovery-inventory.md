@@ -1,3 +1,5 @@
+> **Archivo histórico.** Este documento describe la recuperación y la migración originales de Campus. Para una instalación nueva consulta [Instalación](instalacion.md) y [Despliegue](despliegue.md).
+
 # Recovery inventory — campus admin line
 
 Rama: `recover/campus-admin` (creada desde `main` @ `dc103ed`).

@@ -1,123 +1,70 @@
-# Campus
+<p align="center">
+  <img src="docs/portada.png" width="100%" alt="eztram Campus · Todo tu curso, en un solo lugar. Inicio y tareas en los temas claro y oscuro.">
+</p>
 
-Aplicación privada del Taller de Electrónica de ITESA 5to A.
+<p align="center">
+  <a href="#prueba-campus"><strong>Probar la demo</strong></a> ·
+  <a href="docs/instalacion.md">Instalación</a> ·
+  <a href="docs/integracion.md">API</a> ·
+  <a href="docs/despliegue.md">Despliegue</a> ·
+  <a href="CONTRIBUTING.md">Contribuir</a> ·
+  <a href="LICENSE">Licencia MIT</a>
+</p>
 
-Dominio de producción: `https://campus.eztram.co`. La configuración de Wrangler
-usa el nombre `campus` y despliega `dist` como proyecto de Pages.
+# eztram Campus
 
-## Desarrollo
+¿Qué clase toca ahora? ¿Qué hay que entregar mañana? **eztram Campus** reúne el horario, las tareas y los eventos de un curso en una aplicación web que puedes instalar en el móvil. Cada estudiante lleva su propio registro de tareas realizadas.
 
-```sh
-npm install
-npm run dev
-```
+Campus nació en el Taller de Electrónica de 5.º A de ITESA. En este repositorio encontrarás la interfaz en **React y Vite**, una demo local y las pruebas. Para usar cuentas y cursos reales necesitas conectar [servicios de sesión y datos](docs/integracion.md).
 
-La URL de la API se configura con `VITE_CAMPUS_API_URL`. Consulta `.env.example`.
+## Prueba Campus
 
-## Verificación
-
-```sh
-npm test
-npm run build
-```
-
-El archivo `public/_redirects` configura el fallback de las rutas del SPA en
-plataformas compatibles, como Cloudflare Pages y Netlify.
-
-## Galería en Cloudflare Pages
-
-La galería y los materiales existentes obtienen su contenido del binding R2
-`ELO_BUCKET`. En el proyecto de
-Pages, configura el binding desde **Settings > Bindings > Add > R2 bucket**:
-
-- Variable name: `ELO_BUCKET`
-- Bucket: `elo-bucket`
-
-`CAMPUS_BUCKET` se acepta solamente como fallback para una migración futura.
-
-Después, vuelve a desplegar el proyecto. Las fotografías se leen únicamente de
-la carpeta `gallery/` del bucket.
-
-Para subir una fotografía de prueba con Wrangler autenticado:
+Necesitas **Git**, **Node.js 24** y **npm**. Abre una terminal en la carpeta donde quieras descargar el proyecto.
 
 ```sh
-npx wrangler r2 object put elo-bucket/gallery/001.jpg --file ./001.jpg --content-type image/jpeg --remote
+git clone https://github.com/eztram/campus.git
+cd campus
+npm ci
+npm run demo
 ```
 
-La fotografía aparecerá automáticamente en `/galeria`.
+Abre [127.0.0.1:5174/inicio](http://127.0.0.1:5174/inicio). Entrarás como Luna en un curso ficticio, sin cuenta de Google ni claves de API.
 
-Los archivos públicos de asignaciones se leen del prefijo `assignments/`
-mediante `/media/assignments/*`, usando el mismo binding R2. El resto del bucket
-no queda expuesto.
+1. En **Horario**, selecciona **Electrónica** para filtrar las tareas de esa materia.
+2. Abre **Circuitos en serie** y activa la casilla **Marcar como realizada**.
+3. En **Cuenta**, comprueba tu progreso y cambia al tema oscuro.
 
-## Sección académica
+El progreso de la demo se guarda en memoria hasta que reinicias el servidor. [Consulta la guía de instalación](docs/instalacion.md) si quieres cambiar el puerto, ejecutar las pruebas o trabajar con tu propia API.
 
-Las rutas `/horario`, `/calendario`, `/asignaciones` y `/asignaciones/:id` consumen los
-endpoints públicos configurados mediante `VITE_CAMPUS_API_URL`. Las fechas se
-interpretan y presentan usando la zona horaria `America/Santo_Domingo`.
+## Un recorrido por Campus
 
-`/horario` reúne las vistas diaria, semanal y mensual. `/calendario` se conserva
-como redirección compatible hacia la vista mensual.
+<p align="center">
+  <a href="docs/capturas/inicio.png"><img src="docs/capturas/inicio.png" width="31%" alt="Inicio de Luna con su clase actual y el horario del día"></a>
+  <a href="docs/capturas/detalle.png"><img src="docs/capturas/detalle.png" width="31%" alt="Detalle de Circuitos en serie, fecha de entrega y casilla para marcarla como realizada"></a>
+  <a href="docs/capturas/tareas.png"><img src="docs/capturas/tareas.png" width="31%" alt="Lista de tareas pendientes, filtros y fechas de entrega"></a>
+</p>
 
-En desarrollo, Vite utiliza un proxy local hacia esa API porque el CORS público
-está limitado al dominio de producción.
+<p align="center"><em>Capturas de la demo con datos ficticios · <a href="docs/recorrido.md">Ver también el horario semanal y el calendario de escritorio</a></em></p>
 
-## PWA y Web Push
+| Objetivo | Sección | Qué puedes hacer |
+| --- | --- | --- |
+| Organizar el día | **Inicio y Horario** | Consulta la clase actual, el aula, el siguiente bloque y los eventos del mes. |
+| Planificar una entrega | **Tareas** | Filtra por materia, revisa materiales y distingue pendientes, vencidas y realizadas. |
+| Revisar tu avance | **Cuenta** | Consulta el historial y cuánto tiempo antes de la entrega terminaste cada tarea. |
+| Coordinar el curso | **Administración** | Publica asignaciones, administra accesos y lleva las hojas de cobro según tus permisos. |
 
-Campus incluye manifest, iconos y un Service Worker registrable desde `/sw.js`.
-El Service Worker conserva solamente el shell y los assets estáticos; no
-intercepta `/api`, `/media`, el proxy `/campus-api` ni peticiones a la API remota.
+La administración, las notificaciones reales, la tesorería y la integración con Moodle dependen de los servicios configurados por cada centro. La demo se centra en la experiencia del estudiante.
 
-La ruta `/notificaciones` usa este contrato público, sin login:
+## Guías
 
-- `GET /public/push/config`: devuelve `vapid_public_key`.
-- `POST /public/push/subscriptions`: registra `{ subscription, preferences }`
-  y devuelve `{ id, management_token }`.
-- `GET /public/push/subscriptions/:id`: devuelve las preferencias actuales.
-- `PATCH /public/push/subscriptions/:id`: actualiza `{ preferences }`.
-- `DELETE /public/push/subscriptions/:id`: elimina la suscripción.
+- [Instalación y desarrollo local](docs/instalacion.md) · Requisitos, comandos y soluciones a errores habituales.
+- [Guía para estudiantes](docs/recorrido.md) · Capturas, temas, instalación en el móvil y lectura sin conexión.
+- [Integración con el servidor](docs/integracion.md) · Sesión, cursos, ejemplos de respuestas y rutas de la API.
+- [Despliegue](docs/despliegue.md) · Compilación, Docker, Nginx y verificación de una versión.
+- [Cómo contribuir](CONTRIBUTING.md) · Mapa del código, pruebas y propuestas de cambios.
 
-Las tres operaciones sobre `:id` envían el token recibido como
-`Authorization: Bearer <management_token>`. El navegador almacena solamente
-ese identificador y token de gestión; la clave VAPID privada nunca forma parte
-del frontend.
+## Comunidad y licencia
 
-## Acceso privado
+¿Encontraste un problema? [Abre una incidencia](https://github.com/eztram/campus/issues/new) con los pasos para reproducirlo usando la demo. Evita publicar datos de estudiantes o enlaces privados de cobro.
 
-Toda la interfaz está protegida por la sesión del BFF first-party de Campus. Antes
-de renderizar una ruta, el frontend consulta `GET /api/account/me`; sin una
-sesión válida muestra únicamente la entrada con Google. No se almacenan tokens
-de Google o de sesión en el navegador.
-
-Todas las peticiones privadas incluyen la cookie de sesión con
-`credentials: include` y usan `cache: no-store`:
-
-- `GET /api/account/me`
-- `GET /api/account/context`
-- `GET /api/account/students`
-- `GET /api/account/assignments/progress?ids=...`
-- `POST /api/account/assignments/:id/complete`
-- `DELETE /api/account/assignments/:id/complete`
-- `GET /api/account/assignments/completed?page=...&limit=...`
-- `GET /api/account/summary`
-- `POST /auth/logout`
-
-El login navega a `/auth/login?returnTo=...`. OAuth, el handoff y la cookie
-HttpOnly se gestionan en el BFF; el frontend no recibe ni persiste tokens de
-Google o de sesión. El directorio de estudiantes conserva en memoria solamente
-el número de lista y los nombres necesarios para mostrarlo; no guarda el roster
-en `localStorage`. El progreso personal se combina solamente en memoria con las
-asignaciones.
-
-### Contrato de autenticacion
-
-Aunque la marca y las lecturas academicas usan Campus, el contrato interno de
-autenticacion conserva por compatibilidad `app=elo`, la cookie
-`__Host-elo_account`, el intercambio `/elo/v1/auth/session/exchange` y el header
-privado `X-Elo-Bff-Secret`. Esos nombres no deben migrarse a `campus`. Las
-lecturas academicas si se reenvian a `/campus/v1/public/*` mediante las rutas
-same-origin `/api/academic/*`.
-
-Un `401` de `/api/account/*` invalida la sesion local. En cambio, un `401`
-aislado de `/api/academic/*` se muestra como un fallo academico y no contradice
-por si solo una sesion ya confirmada por `/api/account/me`.
+© 2026 eztram · [Licencia MIT](LICENSE) · [Sitio de Campus](https://campus.eztram.co/)
