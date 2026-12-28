@@ -23,12 +23,12 @@ function EnglishPage() {
           <h1>A self-hosted student planner for your class.</h1>
           <p>Keep your timetable, assignments and exams in one place. Run the open-source app on your own server or deploy it to the cloud. The app and setup guides are in Spanish.</p>
           <div className="landing-hero-actions">
-            <a className="landing-button landing-button-primary" href="#install">Install Campus</a>
-            <a className="landing-button landing-button-secondary" href={repo}>View on GitHub</a>
+            <a className="landing-button landing-button-primary" href="#install">Self-host Campus</a>
+            <a className="landing-button landing-button-secondary" href="#cloud-hosting">Cloud hosting by eztram</a>
           </div>
           <nav className="landing-source" aria-label="More options">
-            <a href="/auth/login?returnTo=%2Finicio" hrefLang="es">Sign in to eztram Campus</a>
-            <a href="https://docs.eztram.co/campus/instalacion/" hrefLang="es">Try the local demo <ArrowUpRight aria-hidden="true" /></a>
+            <a href="/auth/login?returnTo=%2Finicio" hrefLang="es">Already on Campus? Sign in with Google</a>
+            <a href={repo}>View on GitHub <ArrowUpRight aria-hidden="true" /></a>
           </nav>
         </section>
         <section className="landing-features">
@@ -39,12 +39,20 @@ function EnglishPage() {
             ))}
           </div>
         </section>
+        <section className="landing-contact" id="cloud-hosting">
+          <p className="landing-eyebrow">Managed cloud hosting</p>
+          <h2>Let eztram host your class.</h2>
+          <p>Want to use Campus without running a server? Contact us about cloud hosting for your school. If your class is already on eztram Campus, sign in with the Google account your school authorized.</p>
+          <a className="landing-button landing-button-primary" href="mailto:support@eztram.co?subject=Campus%20cloud%20hosting">support@eztram.co</a>
+          <a className="landing-email" href="/auth/login?returnTo=%2Finicio">Continue with Google</a>
+          <p>Have a personal code instead? Open your school’s own Campus address and enter your code there.</p>
+        </section>
         <section className="landing-features" id="install">
           <div className="landing-section-heading"><p>For schools</p><h2>How to self-host Campus</h2></div>
           <div className="landing-feature-grid">
             <article className="landing-feature">
               <CodeXml aria-hidden="true" /><h3>1. Try a sample course</h3>
-              <p>Clone the <a href={repo}>MIT-licensed repository</a>. With Node.js 24, run <code>npm ci</code> and <code>npm run demo</code>. The demo uses sample data and resets on restart.</p>
+              <p>Clone the <a href={repo}>MIT-licensed repository</a>. With Node.js 24, run <code>npm ci</code> and <code>npm run demo</code>. The <a href="https://docs.eztram.co/campus/instalacion/">local demo</a> uses sample data and resets on restart.</p>
             </article>
             <article className="landing-feature">
               <Server aria-hidden="true" /><h3>2. Set up your class</h3>

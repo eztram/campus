@@ -22,6 +22,10 @@ function structuredData({ url, lang, title, description }) {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'Organization', '@id': org, name: 'eztram', url: 'https://eztram.co/' },
+      { '@type': 'Service', '@id': root + '#hosting', name: 'eztram Campus Cloud Hosting',
+        serviceType: 'Managed cloud hosting', provider: { '@id': org },
+        url: lang === 'en' ? url + '#cloud-hosting' : root + '#contacto',
+        audience: { '@type': 'EducationalAudience', educationalRole: 'school' } },
       { '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description, inLanguage: lang,
         mainEntity: { '@id': app }, publisher: { '@id': org }, significantLink: [repo, docs + 'despliegue/'] },
       { '@type': 'WebApplication', '@id': app, name: 'eztram Campus', description, url: root,

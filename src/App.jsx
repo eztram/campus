@@ -58,11 +58,16 @@ const REQUIRED_TRANSPARENCY_OPTIONS = [
 ]
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    const section = pathname === '/' && hash && document.getElementById(hash.slice(1))
+    if (section) {
+      section.scrollIntoView({ block: 'start', behavior: 'instant' })
+      return
+    }
     window.scrollTo(0, 0)
-  }, [pathname])
+  }, [pathname, hash])
 
   return null
 }

@@ -25,7 +25,6 @@ describe('public Campus landing', () => {
     expect(html).toContain('href="https://github.com/eztram/campus"')
     expect(html).toContain('href="https://docs.eztram.co/campus/despliegue/"')
     expect(html).toContain('licencia MIT')
-    expect(html).toContain('¿Lo quieres para tu curso?')
     expect(html).toContain('support@eztram.co')
     expect(html).toContain('href="/legal/terminos"')
     expect(html).toContain('href="/legal/privacidad"')
@@ -38,6 +37,23 @@ describe('public Campus landing', () => {
     expect(html).not.toContain('>eztram.co</a>')
     expect(html).not.toContain('bottom-nav')
     expect(html).not.toContain('Eztram Campus')
+  })
+
+  it('distinguishes existing school logins, personal codes and managed cloud hosting', () => {
+    const html = renderToStaticMarkup(<MemoryRouter><LandingPage /></MemoryRouter>)
+    const hero = html.slice(0, html.indexOf('</section>'))
+    expect(hero).toContain('href="/auth/login?returnTo=%2Finicio"')
+    expect(hero).toContain('cuenta de Google que autorizó tu escuela')
+    expect(hero).toContain('Úsalo solo en la dirección de Campus que te dio tu centro')
+    expect(hero).not.toContain('Entrar con mi código')
+    expect(hero).toContain('href="#contacto"')
+    expect(hero).toContain('Cloud hosting de eztram')
+    const hosting = html.split('id="contacto"')[1].split('</section>')[0]
+    expect(hosting).toContain('Campus en la nube')
+    expect(hosting).toContain('href="mailto:support@eztram.co">support@eztram.co</a>')
+    expect(hosting).toContain('href="mailto:support@eztram.co?subject=')
+    expect(hosting).toContain('href="#self-hosted"')
+    expect(hosting).not.toContain('campus@eztram.co')
   })
 
   it('renders the student and self-hosting guides in public HTML without requiring a click', () => {

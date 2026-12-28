@@ -7,6 +7,8 @@ describe('official public pages without JavaScript', () => {
     expect(html.match(/<h1[ >]/g)).toHaveLength(1)
     expect(html).toContain('self-hosted')
     expect(html).toContain('https://github.com/eztram/campus')
+    expect(html).toContain('href="mailto:support@eztram.co')
+    expect(html).toContain('href="/auth/login?returnTo=%2Finicio"')
     for (const anchor of ['vps', 'pages', 'workers', 'netlify', 'vercel']) {
       expect(html).toContain('href="https://docs.eztram.co/campus/despliegue/#' + anchor + '"')
     }

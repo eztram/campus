@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Navigate } from 'react-router-dom'
-import { ArrowUpRight, Bell, Calendar, CalendarDays, CheckCircle2, CodeXml, Globe, ListTodo, Plus, Users } from 'lucide-react'
+import { ArrowUpRight, Bell, Calendar, CalendarDays, CheckCircle2, Cloud, CodeXml, Globe, ListTodo, Mail, Plus, Users } from 'lucide-react'
 import LoginButton from '../account/LoginButton.jsx'
 import { useAccount } from '../account/AccountContext.jsx'
 import PublicFooter from '../components/PublicFooter.jsx'
@@ -39,7 +39,7 @@ const QUESTIONS = [
   ['¿Basta con subir los archivos de la web?',
     'Para guardar el progreso de cada estudiante también necesitas ejecutar la API y conectar una base de datos. Las guías de cada plataforma explican cómo configurar ambas.'],
   ['¿Cómo entran los estudiantes?',
-    'En campus.eztram.co usan la cuenta de Google autorizada por su centro. Si alojas Campus, comparte la dirección de tu instalación y entrega a cada estudiante su código personal en privado.'],
+    'En campus.eztram.co entran con la cuenta de Google autorizada por su escuela. Si instalas Campus por tu cuenta, comparte la dirección de tu instalación y entrega a cada estudiante su código personal en privado. Estos códigos no funcionan en campus.eztram.co.'],
 ]
 
 function setMeta(selector, value) {
@@ -93,6 +93,21 @@ function useLandingAnimations(rootRef) {
   }, [rootRef])
 }
 
+function CampusHosting() {
+  return (
+    <section className="landing-contact landing-hosting" id="contacto" aria-labelledby="contact-title" data-reveal>
+      <p className="landing-eyebrow"><Cloud aria-hidden="true" /><span lang="en">Cloud hosting</span> de eztram</p>
+      <h2 id="contact-title">Campus en la nube</h2>
+      <p>¿Quieres usar Campus en tu escuela sin administrar un servidor? En eztram gestionamos el alojamiento de tu curso.</p>
+      <p>Cuéntanos qué necesita tu centro en <a href="mailto:support@eztram.co">support@eztram.co</a>.</p>
+      <a className="landing-button landing-button-primary" href="mailto:support@eztram.co?subject=Cloud%20hosting%20de%20Campus">
+        <Mail aria-hidden="true" />Consultar alojamiento
+      </a>
+      <a className="landing-email" href="#self-hosted">Prefiero instalar Campus por mi cuenta</a>
+    </section>
+  )
+}
+
 function InstallationGuide() {
   return (
     <section className="landing-install" id="self-hosted" aria-labelledby="install-title">
@@ -142,7 +157,7 @@ export default function LandingPage() {
     <div className="landing-page" ref={landingRef}>
       <LandingMetadata />
       <main>
-        <section className="landing-hero" aria-labelledby="landing-title" data-reveal>
+        <section className={SELF_HOSTED ? 'landing-hero' : 'landing-hero landing-hero-official'} aria-labelledby="landing-title" data-reveal>
           {!SELF_HOSTED && <a className="landing-language" href="/en/" hrefLang="en" lang="en"><Globe aria-hidden="true" />English</a>}
           <div className="landing-hero-logo">
             <img src="/images/og-image.jpg" alt="eztram Campus" />
@@ -150,11 +165,21 @@ export default function LandingPage() {
           <h1 id="landing-title">Todo tu curso, en un solo lugar.</h1>
           <p>{SELF_HOSTED
             ? 'Consulta tu horario, organiza tus tareas y sigue tu progreso. Para entrar, usa el código personal que te dio tu centro.'
-            : 'eztram Campus es una agenda escolar de código abierto para estudiantes. Consulta tu horario de clases, organiza tus tareas y recibe recordatorios de entrega.'}</p>
+            : 'Organiza tu horario, tus tareas y tus exámenes con eztram Campus, una agenda escolar de código abierto para estudiantes.'}</p>
           <div className="landing-hero-actions">
             <LoginButton className="landing-button landing-button-primary" returnTo="/inicio" />
-            {!SELF_HOSTED && <a className="landing-button landing-button-secondary" href="#contacto">¿Lo quieres para tu curso?</a>}
+            {!SELF_HOSTED && (
+              <a className="landing-button landing-button-secondary" href="#contacto">
+                <Cloud aria-hidden="true" />Cloud hosting de eztram
+              </a>
+            )}
           </div>
+          {!SELF_HOSTED && (
+            <div className="landing-access">
+              <p><strong>¿Tu curso ya está en Campus?</strong> Entra con la cuenta de Google que autorizó tu escuela.</p>
+              <p><strong>¿Tienes un código personal?</strong> Úsalo solo en la dirección de Campus que te dio tu centro.</p>
+            </div>
+          )}
           <nav className="landing-source" aria-label="Código abierto">
             <a href={REPOSITORY}><CodeXml aria-hidden="true" />Código abierto en GitHub</a>
             <a href={DEPLOYMENT}>Guía de instalación<ArrowUpRight aria-hidden="true" /></a>
@@ -178,16 +203,8 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {!SELF_HOSTED && <CampusHosting />}
         {!SELF_HOSTED && <InstallationGuide />}
-
-        {!SELF_HOSTED && <section className="landing-contact" id="contacto" aria-labelledby="contact-title" data-reveal>
-          <p className="landing-eyebrow">Para tu curso</p>
-          <h2 id="contact-title">¿Lo quieres para tu curso?</h2>
-          <p>eztram Campus puede adaptarse a diferentes cursos y centros educativos.</p>
-          <p>Cuéntanos sobre tu curso y te ayudamos a configurarlo.</p>
-          <a className="landing-button landing-button-primary" href="mailto:support@eztram.co?subject=eztram%20Campus">Contactar</a>
-          <a className="landing-email" href="mailto:support@eztram.co">support@eztram.co</a>
-        </section>}
       </main>
 
       <PublicFooter />

@@ -29,7 +29,7 @@ export default function PublicFooter() {
           <Link to="/legal/cookies">Cookies</Link>
         </nav>
         <div className="landing-footer-column">
-          <strong>Contacto</strong>
+          <strong>Alojamiento y soporte</strong>
           <a href="mailto:support@eztram.co">support@eztram.co</a>
         </div>
       </div>
