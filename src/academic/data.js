@@ -1,4 +1,5 @@
 import { dateKeyFromInstant, isOverdue, schoolTimeInstant, timestamp } from './dates.js'
+import { SELF_HOSTED } from '../config.js'
 
 export const TYPE_LABELS = {
   homework: 'Tarea',
@@ -85,8 +86,8 @@ export function normalizeScheduleItem(item) {
   const detail = cleanText(item?.detail ?? subject.detail)
   const displayName = cleanText(item?.display_name ?? item?.displayName ?? subject.display_name ?? subject.displayName)
   const rawName = cleanText(subject.name ?? item?.title ?? item?.name)
-  const alias = SUBJECT_ALIASES[rawName]
-  const prefixedDetail = /^(?:MDE|MEE)_/i.test(rawName) ? rawName.replace(/^[^_]+_/, '').trim() : ''
+  const alias = SELF_HOSTED ? undefined : SUBJECT_ALIASES[rawName]
+  const prefixedDetail = !SELF_HOSTED && /^(?:MDE|MEE)_/i.test(rawName) ? rawName.replace(/^[^_]+_/, '').trim() : ''
 
   let title = displayName || category || alias?.title || rawName || 'Clase'
   let normalizedDetail = detail || alias?.detail || prefixedDetail

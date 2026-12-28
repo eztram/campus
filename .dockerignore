@@ -3,5 +3,14 @@ dist
 .git
 .env*
 functions
-docs
+demo
+.github
 *.md
+private
+data
+.dev.vars*
+.wrangler
+.vercel
+.netlify
+dist-pages
+*.sqlite*

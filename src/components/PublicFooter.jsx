@@ -1,6 +1,17 @@
 import { Link } from 'react-router-dom'
+import { SELF_HOSTED } from '../config.js'
 
 export default function PublicFooter() {
+  if (SELF_HOSTED) {
+    return (
+      <footer className="landing-footer" data-reveal>
+        <strong>Instalación independiente de eztram Campus</strong>
+        <p>Para resolver dudas de acceso o privacidad, consulta con quien administra tu curso.</p>
+        <a className="landing-footer-eztram" href="https://github.com/eztram/campus/blob/main/LICENSE">© 2026 eztram · Licencia MIT</a>
+      </footer>
+    )
+  }
+
   return (
     <footer className="landing-footer" data-reveal>
       <div className="landing-footer-grid">

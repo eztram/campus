@@ -1,4 +1,4 @@
-import { addDays, dateKey } from '../../src/academic/dates.js'
+import { addDays, dateKey } from '../src/academic/dates.js'
 
 // Solo se carga con npm run demo. El alumno, el curso y los datos son ficticios.
 const students = ['Alba Peña', 'Diego Soto', 'Luna Reyes', 'Mateo Cruz', 'Nora Díaz']

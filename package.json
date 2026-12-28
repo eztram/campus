@@ -6,8 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "demo": "vite --config docs/demo/vite.config.js",
+    "demo": "vite --config demo/vite.config.js",
     "build": "vite build",
+    "build:self": "node scripts/build-self.mjs",
+    "build:pages": "node scripts/build-self.mjs pages",
+    "setup:self": "node scripts/setup-self.mjs",
+    "start:self": "node --env-file-if-exists=.env.campus server/start.js",
     "preview": "vite preview",
     "test": "vitest run",
     "release:check": "node scripts/release-guard.mjs",

@@ -1,4 +1,6 @@
-export const CAMPUS_TIME_ZONE = 'America/Santo_Domingo'
+import { SELF_HOSTED } from '../config.js'
+
+export const CAMPUS_TIME_ZONE = (SELF_HOSTED && import.meta.env.VITE_CAMPUS_TIME_ZONE) || 'America/Santo_Domingo'
 
 const dateKeyFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: CAMPUS_TIME_ZONE,

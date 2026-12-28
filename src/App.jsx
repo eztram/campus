@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
+import { SELF_HOSTED } from './config.js'
 import {
   getContribution,
   getTransparency,
@@ -233,7 +234,7 @@ function isAdminPath(pathname) {
 function AuthenticatedApp() {
   const { pathname } = useLocation()
   const campus = useCampus()
-  const adminMode = isAdminPath(pathname)
+  const adminMode = !SELF_HOSTED && isAdminPath(pathname)
 
   if (campus.status === 'loading') return <LoadingScreen />
   if (!campus.active && pathname !== '/cuenta') {
@@ -250,55 +251,59 @@ function AuthenticatedApp() {
 
   return (
     <div className={adminMode ? 'app-shell admin-mode' : 'app-shell'}>
-      <PushLinker />
+      {!SELF_HOSTED && <PushLinker />}
       <div className="app-content">
         <Routes key={campus.active?.courseId ?? 'no-course'}>
-          <Route path="/administrar" element={<AdminLayout />}>
-            <Route index element={<AdminHomePage />} />
-            <Route path="integraciones" element={adminModule('integraciones', 'Integraciones', <IntegrationsPage />)} />
-            <Route path="tesoreria" element={adminModule('tesoreria', 'Tesorería', <TreasuryPage />)} />
-            <Route path="tesoreria/nueva" element={adminModule('tesoreria', 'Nueva hoja', <NewCollectionPage />)} />
-            <Route path="tesoreria/aporte" element={adminModule('tesoreria', 'Registrar aporte', <AdminContributionPage />)} />
-            <Route path="tesoreria/gasto" element={adminModule('tesoreria', 'Registrar gasto', <ExpensePage />)} />
-            <Route path="tesoreria/ventas/nueva" element={adminModule('tesoreria', 'Nueva venta', <NewSalePage />)} />
-            <Route path="tesoreria/ventas/:saleId" element={adminModule('tesoreria', 'Venta', <SalePage />)} />
-            <Route path="tesoreria/:collectionId" element={adminModule('tesoreria', 'Hoja de cobro', <CollectionPage />)} />
-            <Route path="asignaciones" element={adminModule('asignaciones', 'Asignaciones', <AssignmentsListPage />)} />
-            <Route path="asignaciones/nueva" element={adminModule('asignaciones', 'Nueva asignación', <NewAssignmentPage />)} />
-            <Route path="asignaciones/:assignmentId" element={adminModule('asignaciones', 'Asignación', <AssignmentDetailAdminPage />)} />
-            <Route path="asignaciones/:assignmentId/editar" element={adminModule('asignaciones', 'Editar asignación', <EditAssignmentPage />)} />
-            <Route path="ia" element={adminModule('ia', 'IA', <AiPage />)} />
-            <Route path="acceso" element={adminModule('acceso', 'Acceso', <AccessListPage />)} />
-            <Route path="acceso/nuevo" element={adminModule('acceso', 'Dar acceso', <NewGrantPage />)} />
-            <Route path="acceso/:grantId" element={adminModule('acceso', 'Acceso', <GrantPage />)} />
-            <Route path="acceso/:grantId/editar" element={adminModule('acceso', 'Editar acceso', <EditGrantPage />)} />
-            <Route path="configuracion" element={adminModule('configuracion', 'Configuración', <SettingsPage />)} />
-            {COMING_SOON_MODULES.map(([key, title]) => (
-              <Route key={key} path={key} element={adminModule(key, title, <AdminComingSoon title={title} />)} />
-            ))}
-            <Route path="*" element={<AdminNotFound />} />
-          </Route>
+          {!SELF_HOSTED && (
+            <>
+              <Route path="/administrar" element={<AdminLayout />}>
+                <Route index element={<AdminHomePage />} />
+                <Route path="integraciones" element={adminModule('integraciones', 'Integraciones', <IntegrationsPage />)} />
+                <Route path="tesoreria" element={adminModule('tesoreria', 'Tesorería', <TreasuryPage />)} />
+                <Route path="tesoreria/nueva" element={adminModule('tesoreria', 'Nueva hoja', <NewCollectionPage />)} />
+                <Route path="tesoreria/aporte" element={adminModule('tesoreria', 'Registrar aporte', <AdminContributionPage />)} />
+                <Route path="tesoreria/gasto" element={adminModule('tesoreria', 'Registrar gasto', <ExpensePage />)} />
+                <Route path="tesoreria/ventas/nueva" element={adminModule('tesoreria', 'Nueva venta', <NewSalePage />)} />
+                <Route path="tesoreria/ventas/:saleId" element={adminModule('tesoreria', 'Venta', <SalePage />)} />
+                <Route path="tesoreria/:collectionId" element={adminModule('tesoreria', 'Hoja de cobro', <CollectionPage />)} />
+                <Route path="asignaciones" element={adminModule('asignaciones', 'Asignaciones', <AssignmentsListPage />)} />
+                <Route path="asignaciones/nueva" element={adminModule('asignaciones', 'Nueva asignación', <NewAssignmentPage />)} />
+                <Route path="asignaciones/:assignmentId" element={adminModule('asignaciones', 'Asignación', <AssignmentDetailAdminPage />)} />
+                <Route path="asignaciones/:assignmentId/editar" element={adminModule('asignaciones', 'Editar asignación', <EditAssignmentPage />)} />
+                <Route path="ia" element={adminModule('ia', 'IA', <AiPage />)} />
+                <Route path="acceso" element={adminModule('acceso', 'Acceso', <AccessListPage />)} />
+                <Route path="acceso/nuevo" element={adminModule('acceso', 'Dar acceso', <NewGrantPage />)} />
+                <Route path="acceso/:grantId" element={adminModule('acceso', 'Acceso', <GrantPage />)} />
+                <Route path="acceso/:grantId/editar" element={adminModule('acceso', 'Editar acceso', <EditGrantPage />)} />
+                <Route path="configuracion" element={adminModule('configuracion', 'Configuración', <SettingsPage />)} />
+                {COMING_SOON_MODULES.map(([key, title]) => (
+                  <Route key={key} path={key} element={adminModule(key, title, <AdminComingSoon title={title} />)} />
+                ))}
+                <Route path="*" element={<AdminNotFound />} />
+              </Route>
+              <Route path="/transparencia" element={<TransparencyPage />} />
+              <Route path="/transparencia/aportes" element={<Navigate to="/aportes" replace />} />
+              <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
+              <Route path="/transparencia/gastos" element={<ExpensesPage />} />
+              <Route path="/aportes" element={<ContributionsPage />} />
+              <Route path="/aportes/ventas/:saleId" element={<MemberSalePage />} />
+              <Route path="/aportes/:collectionId" element={<MemberCollectionPage />} />
+              <Route path="/asistente" element={<AssistantPage />} />
+              <Route path="/galeria" element={<GalleryPage />} />
+              <Route path="/asignaciones/cvi/:id" element={<CviAssignmentPage />} />
+              <Route path="/tareas/cvi/:id" element={<CviAssignmentPage />} />
+              <Route path="/notificaciones" element={<NotificationsPage />} />
+            </>
+          )}
           <Route path="/inicio" element={<HomePage />} />
-          <Route path="/transparencia" element={<TransparencyPage />} />
-          <Route path="/transparencia/aportes" element={<Navigate to="/aportes" replace />} />
-          <Route path="/transparencia/aportes/:slug" element={<ContributionPage />} />
-          <Route path="/transparencia/gastos" element={<ExpensesPage />} />
-          <Route path="/aportes" element={<ContributionsPage />} />
-          <Route path="/aportes/ventas/:saleId" element={<MemberSalePage />} />
-          <Route path="/aportes/:collectionId" element={<MemberCollectionPage />} />
-          <Route path="/asistente" element={<AssistantPage />} />
-          <Route path="/galeria" element={<GalleryPage />} />
           <Route path="/horario" element={<SchedulePage />} />
           <Route path="/calendario" element={<Navigate to="/horario?view=month" replace />} />
           <Route path="/asignaciones" element={<AssignmentsPage />} />
-          <Route path="/asignaciones/cvi/:id" element={<CviAssignmentPage />} />
           <Route path="/asignaciones/:id" element={<AssignmentDetailPage />} />
           <Route path="/tareas" element={<AssignmentsPage />} />
-          <Route path="/tareas/cvi/:id" element={<CviAssignmentPage />} />
           <Route path="/tareas/:id" element={<AssignmentDetailPage />} />
           <Route path="/materias/:subjectId" element={<SubjectPage />} />
           <Route path="/estudiantes" element={<StudentsPage />} />
-          <Route path="/notificaciones" element={<NotificationsPage />} />
           <Route path="/cuenta" element={<AccountPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -314,11 +319,15 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<AccountProvider><LandingPage /></AccountProvider>} />
-        <Route path="/p/:token" element={<PublicSheetPage />} />
-        <Route path="/legal" element={<LegalIndexPage />} />
-        <Route path="/legal/terminos" element={<TermsPage />} />
-        <Route path="/legal/privacidad" element={<PrivacyPage />} />
-        <Route path="/legal/cookies" element={<CookiesPage />} />
+        {!SELF_HOSTED && (
+          <>
+            <Route path="/p/:token" element={<PublicSheetPage />} />
+            <Route path="/legal" element={<LegalIndexPage />} />
+            <Route path="/legal/terminos" element={<TermsPage />} />
+            <Route path="/legal/privacidad" element={<PrivacyPage />} />
+            <Route path="/legal/cookies" element={<CookiesPage />} />
+          </>
+        )}
         <Route path="*" element={(
           <AccountProvider>
             <PrivateApp><CampusProvider><AuthenticatedApp /></CampusProvider></PrivateApp>

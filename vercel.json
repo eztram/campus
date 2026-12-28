@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:self",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/campus?campusPath=/api/:path*" },
+    { "source": "/auth/:path*", "destination": "/api/campus?campusPath=/auth/:path*" },
+    { "source": "/media/:path*", "destination": "/api/campus?campusPath=/media/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

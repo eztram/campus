@@ -1,3 +1,5 @@
+import { CAMPUS_TIME_ZONE } from './academic/dates.js'
+
 const PREFIX = 'eztram-campus:'
 
 export function readStoredValue(key) {
@@ -59,7 +61,7 @@ export function formatStoredUpdate(value, now = new Date()) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   const sameDay = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Santo_Domingo',
+    timeZone: CAMPUS_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -67,12 +69,12 @@ export function formatStoredUpdate(value, now = new Date()) {
   const dayLabel = sameDay.format(date) === sameDay.format(now)
     ? 'hoy'
     : new Intl.DateTimeFormat('es-DO', {
-      timeZone: 'America/Santo_Domingo',
+      timeZone: CAMPUS_TIME_ZONE,
       day: 'numeric',
       month: 'short',
     }).format(date)
   const time = new Intl.DateTimeFormat('es-DO', {
-    timeZone: 'America/Santo_Domingo',
+    timeZone: CAMPUS_TIME_ZONE,
     hour: 'numeric',
     minute: '2-digit',
   }).format(date)

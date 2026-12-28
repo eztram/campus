@@ -20,6 +20,13 @@ describe('public Campus landing', () => {
     expect(html).toContain('src="/images/og-image.jpg"')
     expect(html).toContain('Continuar con Google')
     expect(html).toContain('href="/auth/login?returnTo=%2Finicio"')
+    expect(html).toContain('Código abierto en GitHub')
+    expect(html).toContain('href="https://github.com/eztram/campus"')
+    expect(html).toContain('href="https://docs.eztram.co/campus/despliegue/"')
+    expect(html).toContain('licencia MIT')
+    for (const platform of ['VPS', 'Cloudflare Pages', 'Workers', 'Vercel', 'Netlify']) {
+      expect(html).toContain(platform)
+    }
     expect(html).toContain('¿Lo quieres para tu curso?')
     expect(html).toContain('support@eztram.co')
     expect(html).toContain('href="/legal/terminos"')

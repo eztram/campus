@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { useAcademicApi } from '../account/CampusContext.jsx'
+import { useAcademicApi, useCampus } from '../account/CampusContext.jsx'
+import { SELF_HOSTED } from '../config.js'
 import DaySelector from '../academic/DaySelector.jsx'
 import ScheduleList from '../academic/ScheduleList.jsx'
 import {
@@ -27,7 +28,7 @@ function PageTitle() {
   return null
 }
 
-function Upcoming({ calendar, request, kind }) {
+function Upcoming({ calendar, request, kind, organization }) {
   const activities = calendar.activities.filter((activity) => kind === 'tasks'
     ? activity.kind === 'assignment'
     : activity.kind !== 'assignment')
@@ -47,7 +48,7 @@ function Upcoming({ calendar, request, kind }) {
           </Link>
         ) : (
           <article className={`institutional-event ${isImportantInstitutionalEvent(activity) ? 'important-event' : ''}`} key={activity.key}>
-            <p className="label">Evento · {activity.external ? CVI_LABEL : 'ITESA'}</p>
+            <p className="label">Evento · {activity.external ? CVI_LABEL : organization}</p>
             <h3>{activity.title}</h3>
             <time dateTime={activity.at}>{formatDate(activity.at, { weekday: true, long: true })}</time>
             {activity.location && <p>{activity.location}</p>}
@@ -84,6 +85,8 @@ function WeekSchedule({ selected, now }) {
 
 export default function SchedulePage() {
   const academic = useAcademicApi()
+  const { active } = useCampus()
+  const organization = SELF_HOSTED ? active?.organization.shortName || active?.organization.name || 'Curso' : 'ITESA'
   const now = useMinuteNow()
   const today = dateKey(now)
   const [selected, setSelected] = useState(today)
@@ -139,8 +142,8 @@ export default function SchedulePage() {
       </section>
 
       <section className="academic-section institutional-section">
-        <h2>Eventos / ITESA</h2>
-        <Upcoming calendar={calendar} request={calendarRequest} kind="events" />
+        <h2>Eventos / {organization}</h2>
+        <Upcoming calendar={calendar} request={calendarRequest} kind="events" organization={organization} />
       </section>
     </main>
   )

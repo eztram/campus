@@ -1,0 +1,13 @@
+services:
+  campus:
+    build:
+      context: .
+      dockerfile: Dockerfile.self
+    restart: unless-stopped
+    env_file: .env.campus
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - progress:/app/data
+volumes:
+  progress:

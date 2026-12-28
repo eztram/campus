@@ -13,6 +13,7 @@ import { useCachedRequest, useOnlineStatus } from '../hooks.js'
 import { formatStoredUpdate } from '../offline.js'
 import { assignmentHref, assignmentKey, CVI_LABEL, isExternalAssignment, upcomingWithExternal } from '../external/content.js'
 import { useExternal } from '../external/useExternal.js'
+import { SELF_HOSTED } from '../config.js'
 
 function firstName(user) {
   const name = user?.name ?? user?.display_name ?? user?.displayName ?? ''
@@ -98,7 +99,7 @@ export default function HomePage() {
         <p>{greetingForTime(now)}, {firstName(account.user)}</p>
       </header>
 
-      {!showingSavedData && <NotificationTeaser />}
+      {!SELF_HOSTED && !showingSavedData && <NotificationTeaser />}
 
       <section className="home-section">
         <NowSummary request={nowRequest} now={now} />
@@ -163,7 +164,7 @@ export default function HomePage() {
         )}
       </section>}
 
-      {!showingSavedData && <section className="home-section home-more">
+      {!SELF_HOSTED && !showingSavedData && <section className="home-section home-more">
         <h2>Más</h2>
         <div className="box-list">
           {capabilities.canUseMemberAI() && <Link className="box-link" to="/estudiantes">Estudiantes</Link>}

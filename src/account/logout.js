@@ -1,5 +1,6 @@
 import { devicePayload } from '../push-link.js'
 import { logoutAccount } from './api.js'
+import { SELF_HOSTED } from '../config.js'
 
 export const LOGOUT_MESSAGES = Object.freeze({
   offline: 'Necesitas conexión para cerrar sesión de forma segura en este dispositivo.',
@@ -15,7 +16,7 @@ export const LOGOUT_MESSAGES = Object.freeze({
 export async function secureLogout({ clearLocal, deps = {} }) {
   const online = deps.online ?? (typeof navigator === 'undefined' || navigator.onLine !== false)
   if (!online) return { ok: false, message: LOGOUT_MESSAGES.offline }
-  const payload = await (deps.devicePayload ?? devicePayload)()
+  const payload = SELF_HOSTED ? null : await (deps.devicePayload ?? devicePayload)()
   try {
     await (deps.request ?? logoutAccount)(payload)
   } catch (error) {

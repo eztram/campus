@@ -124,8 +124,10 @@ export default function AssignmentsPage() {
 
   useEffect(() => {
     if (!selectedSubject || subjectFilter !== selectedSubject.id) return
+    const slug = subjectSlug(selectedSubject)
+    if (!slug || slug === subjectFilter) return
     const next = new URLSearchParams(parameters)
-    next.set('subject', subjectSlug(selectedSubject))
+    next.set('subject', slug)
     setParameters(next, { replace: true })
   }, [parameters, selectedSubject, setParameters, subjectFilter])
 

@@ -10,6 +10,7 @@ import { formatListNumber } from '../account/students.js'
 import { usePushStatus } from '../push-status.js'
 import { usePushLinkState } from '../push-link.js'
 import { readTheme, saveTheme } from '../theme.js'
+import { SELF_HOSTED } from '../config.js'
 
 function safeAvatar(user) {
   const value = user?.avatar_url ?? user?.avatarUrl ?? user?.avatar ?? user?.picture ?? user?.photoURL
@@ -123,6 +124,12 @@ export function AdminEntry({ memberships, onOpen }) {
   )
 }
 
+function NotificationSettings() {
+  const push = usePushStatus()
+  const pushLink = usePushLinkState()
+  return <DeviceNotifications push={push.status} link={pushLink.status} />
+}
+
 export default function AccountPage() {
   const account = useAccount()
   const campus = useCampus()
@@ -131,8 +138,6 @@ export default function AccountPage() {
   const [status, setStatus] = useState('loading')
   const [message, setMessage] = useState('')
   const [theme, setTheme] = useState(readTheme)
-  const push = usePushStatus()
-  const pushLink = usePushLinkState()
   const [logoutState, setLogoutState] = useState({ busy: false, message: '' })
 
   async function logout() {
@@ -281,7 +286,7 @@ export default function AccountPage() {
             </section>
           )}
 
-          <DeviceNotifications push={push.status} link={pushLink.status} />
+          {!SELF_HOSTED && <NotificationSettings />}
 
           {status !== 'loading' && (
             <section className="account-section">
@@ -315,14 +320,19 @@ export default function AccountPage() {
         </>
       )}
 
-      <section className="account-section account-legal" aria-labelledby="account-legal-title">
+      {SELF_HOSTED ? (
+        <section className="account-section">
+          <h2>Privacidad</h2>
+          <p>Esta instalación usa una cookie para mantener tu sesión y guarda datos del curso en el navegador para consultarlos sin conexión. Si compartes el dispositivo, cierra sesión y borra los datos del sitio al terminar.</p>
+        </section>
+      ) : <section className="account-section account-legal" aria-labelledby="account-legal-title">
         <h2 id="account-legal-title">Legal</h2>
         <nav aria-label="Documentos legales">
           <Link to="/legal/terminos"><FileText aria-hidden="true" />Términos de servicio</Link>
           <Link to="/legal/privacidad"><Shield aria-hidden="true" />Política de privacidad</Link>
           <Link to="/legal/cookies"><Cookie aria-hidden="true" />Cookies y almacenamiento</Link>
         </nav>
-      </section>
+      </section>}
     </main>
   )
 }

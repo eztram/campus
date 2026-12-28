@@ -1,4 +1,15 @@
 node_modules/
 dist/
 .env.local
+.env
+.env.campus*
+.dev.vars*
+.wrangler/
+.vercel/
+.netlify/
+wrangler.self.toml
+dist-pages/
+private/
+data/
+*.sqlite*
 *.log
