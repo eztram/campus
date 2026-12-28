@@ -1,5 +1,10 @@
 import { expect, it, vi } from 'vitest'
+import { execFileSync } from 'node:child_process'
 import { demoApi } from './api.js'
+
+it('carga la configuración de la demo en Node antes de iniciar Vite', () => {
+  execFileSync(process.execPath, ['--input-type=module', '-e', "await import('./demo/vite.config.js')"])
+})
 
 function request(api, url, method = 'GET') {
   const response = {
