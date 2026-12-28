@@ -22,6 +22,8 @@ export function shouldHandleFetch(request, origin) {
   if (request.method !== 'GET') return false
   const url = new URL(request.url)
   if (url.origin !== origin) return false
+  // A standalone English page must never replace the offline application shell.
+  if (url.pathname === '/en' || url.pathname.startsWith('/en/')) return false
   return !['/api/', '/auth/', '/media/', '/campus-api/'].some((prefix) => url.pathname.startsWith(prefix))
 }
 

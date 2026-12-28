@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import LandingPage from './LandingPage.jsx'
 import { useAccount } from '../account/AccountContext.jsx'
+import { TITLE, DESCRIPTION } from '../seo.js'
 
 vi.mock('../account/AccountContext.jsx', () => ({ useAccount: vi.fn() }))
 
@@ -24,9 +25,6 @@ describe('public Campus landing', () => {
     expect(html).toContain('href="https://github.com/eztram/campus"')
     expect(html).toContain('href="https://docs.eztram.co/campus/despliegue/"')
     expect(html).toContain('licencia MIT')
-    for (const platform of ['VPS', 'Cloudflare Pages', 'Workers', 'Vercel', 'Netlify']) {
-      expect(html).toContain(platform)
-    }
     expect(html).toContain('¿Lo quieres para tu curso?')
     expect(html).toContain('support@eztram.co')
     expect(html).toContain('href="/legal/terminos"')
@@ -42,6 +40,26 @@ describe('public Campus landing', () => {
     expect(html).not.toContain('Eztram Campus')
   })
 
+  it('renders the student and self-hosting guides in public HTML without requiring a click', () => {
+    const html = renderToStaticMarkup(<MemoryRouter><LandingPage /></MemoryRouter>)
+    expect(html).toContain('agenda escolar de código abierto para estudiantes')
+    expect(html).toContain('href="/en/"')
+    expect(html).toContain('href="https://docs.eztram.co/campus/estudiantes/"')
+    expect(html).toContain('href="https://docs.eztram.co/campus/instalacion/"')
+    expect(html).toContain('href="#self-hosted"')
+    expect(html).toContain('id="self-hosted"')
+    const deployment = 'https://docs.eztram.co/campus/despliegue/'
+    for (const anchor of ['curso', 'accesos', 'vps', 'workers', 'pages', 'vercel', 'netlify']) {
+      expect(html).toContain(`href="${deployment}#${anchor}"`)
+    }
+    for (const platform of ['VPS con Docker', 'Cloudflare Pages', 'Cloudflare Workers', 'Vercel', 'Netlify']) {
+      expect(html).toContain(platform)
+    }
+    expect(html.match(/<summary>/g)).toHaveLength(3)
+    expect(html).toContain('código personal')
+    expect(html).toContain('requieren servicios adicionales')
+  })
+
   it('does not render the public landing for an existing session', () => {
     vi.mocked(useAccount).mockReturnValue({ status: 'authenticated', user: { name: 'Amir' } })
     const html = renderToStaticMarkup(<MemoryRouter><LandingPage /></MemoryRouter>)
@@ -55,8 +73,8 @@ describe('public Campus landing', () => {
     const manifest = JSON.parse(readFileSync(new URL('../../public/manifest.webmanifest', import.meta.url), 'utf8'))
     const serviceWorker = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8')
 
-    expect(index).toContain('<title>eztram Campus — Organiza tu curso</title>')
-    expect(index).toContain('Organiza asignaciones, horarios, eventos y recordatorios de tu curso con eztram Campus.')
+    expect(index).toContain(`<title>${TITLE}</title>`)
+    expect(index).toContain(`<meta name="description" content="${DESCRIPTION}"`)
     expect(index).toContain('<link rel="canonical" href="https://campus.eztram.co/"')
     expect(index).toContain('content="https://campus.eztram.co/images/og-image.jpg"')
     expect(manifest.start_url).toBe('/inicio')

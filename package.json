@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "demo": "vite --config demo/vite.config.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/public-pages.mjs",
     "build:self": "node scripts/build-self.mjs",
     "build:pages": "node scripts/build-self.mjs pages",
     "setup:self": "node scripts/setup-self.mjs",
@@ -15,7 +15,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "release:check": "node scripts/release-guard.mjs",
-    "build:release": "npm run release:check && vite build"
+    "build:release": "npm run release:check && npm run build"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

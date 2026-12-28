@@ -4,9 +4,11 @@
 
 # eztram Campus
 
-Organiza el horario, las tareas y los eventos de tu curso. Cada estudiante puede consultar sus pendientes, marcar entregas y revisar su progreso.
+**eztram Campus** es una agenda escolar de código abierto que puedes alojar en tu propio servidor (*self-hosted*). Organiza el horario, las tareas y los eventos de tu curso. Cada estudiante puede consultar sus pendientes, marcar entregas y revisar su progreso.
 
-Campus es de **código abierto** bajo la [licencia MIT](LICENSE). Incluye la interfaz en React, una demo y un servidor para un curso con acceso por código personal y progreso persistente. Las integraciones de la plataforma de eztram, como Google, Moodle y tesorería, requieren servicios adicionales.
+[English overview](https://campus.eztram.co/en/) · An open-source, self-hosted student planner for class schedules, assignments and personal progress. The app and full documentation are in Spanish.
+
+La [licencia MIT](LICENSE) cubre la interfaz en React, la demo y el servidor para un curso con acceso por código personal y progreso persistente. Las integraciones de la plataforma de eztram, como Google, Moodle y tesorería, requieren servicios adicionales.
 
 **[Documentación de Campus](https://docs.eztram.co/campus/)** · [Guía para estudiantes](https://docs.eztram.co/campus/estudiantes/) · [Probar la demo](https://docs.eztram.co/campus/instalacion/) · [API](https://docs.eztram.co/campus/api/) · [Contribuir](https://docs.eztram.co/campus/contribuir/)
 

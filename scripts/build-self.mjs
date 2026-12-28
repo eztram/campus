@@ -2,6 +2,7 @@ import { cp, writeFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { build } from 'vite'
+import { TITLE, DESCRIPTION, INDEPENDENT_TITLE, INDEPENDENT_DESCRIPTION } from '../src/seo.js'
 import course from '../server/core/course.json' with { type: 'json' }
 import '../server/core/academic.js' // Validar el curso antes de publicar.
 
@@ -17,7 +18,8 @@ await build({
     name: 'campus-independent',
     transformIndexHtml(html) {
       return html.replaceAll('https://campus.eztram.co', origin)
-        .replaceAll('horarios, eventos y recordatorios', 'horarios y eventos')
+        .replaceAll(TITLE, INDEPENDENT_TITLE)
+        .replaceAll(DESCRIPTION, INDEPENDENT_DESCRIPTION)
     },
   }],
 })
