@@ -53,6 +53,8 @@ async function route(request, config, store) {
 
   const match = pathname.match(/^\/api\/account\/assignments\/([^/]+)\/complete$/)
   if (match && (method === 'POST' || method === 'DELETE')) {
+    const expected = headers.get('X-Campus-Account')
+    if (expected !== null && expected !== encodeURIComponent(user.id)) return error(409, 'account_changed')
     const task = tasks.get(match[1])
     if (!task) return error(404, 'unknown_assignment')
     if (method === 'DELETE') {

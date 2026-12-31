@@ -42,7 +42,7 @@ export default function AssignmentDetailPage() {
                   className="progress-checkbox"
                   type="checkbox"
                   checked={personallyCompleted}
-                  disabled={progressState.loading || progressState.saving.has(id)}
+                  disabled={progressState.loading}
                   onChange={() => progressState.toggle(id)}
                 />
                 <span>{personallyCompleted ? 'Realizada' : 'Marcar como realizada'}</span>

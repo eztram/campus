@@ -94,6 +94,7 @@ export default function HomePage() {
   return (
     <main className="page home-page">
       {showingSavedData && <p className="offline-label" role="status">Sin internet</p>}
+      {progress.message && <p className="account-inline-message" role="status">{progress.message}</p>}
       <header className="home-header">
         <h1>eztram Campus</h1>
         <p>{greetingForTime(now)}, {firstName(account.user)}</p>

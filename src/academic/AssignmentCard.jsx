@@ -52,6 +52,7 @@ export default function AssignmentCard({
             </p>
           )}
           <div className="assignment-labels">
+            {personalProgress?.optimistic && <span className="text-tag">Pendiente de sincronizar</span>}
             {external && <span className="text-tag">{CVI_LABEL}</span>}
             {!external && showStatus && <span className="text-tag">{visualStatus(assignment)}</span>}
             {!overdue && urgency && <span className="text-tag">{urgency}</span>}

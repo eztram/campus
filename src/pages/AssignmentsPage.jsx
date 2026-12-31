@@ -5,7 +5,7 @@ import { useAcademicApi, useCourseCacheKey } from '../account/CampusContext.jsx'
 import AssignmentCard from '../academic/AssignmentCard.jsx'
 import { formatMonthGroup, monthGroup } from '../academic/dates.js'
 import { arrayData, STATUS_LABELS, subjectForFilter, subjectSlug, subjectVisualName, TYPE_LABELS } from '../academic/data.js'
-import { useCachedRequest, useRequest } from '../hooks.js'
+import { useCachedRequest } from '../hooks.js'
 import { personalAssignments } from '../account/progress.js'
 import { useAssignmentProgress } from '../account/useAssignmentProgress.js'
 import { assignmentKey, assignmentsInView, isExternalAssignment, mergeAssignments } from '../external/content.js'
@@ -107,10 +107,13 @@ export default function AssignmentsPage() {
   const filters = useMemo(() => Object.fromEntries(
     ['status', 'type', 'from', 'to'].map((key) => [key, parameters.get(key) ?? '']),
   ), [filterKey])
-  const request = useRequest((signal) => {
+  const listKey = subjectFilter || Object.values(filters).some(Boolean)
+    ? 'assignments:' + cacheScope + ':' + requestKey
+    : 'home-assignments:' + cacheScope
+  const request = useCachedRequest(listKey, (signal) => {
     if (subjectFilter && !resolvedSubjectId) return Promise.resolve([])
     return academic.assignments({ ...filters, subject: resolvedSubjectId }, signal)
-  }, [requestKey])
+  }, [requestKey, listKey])
   const publicAssignments = request.status === 'success' ? arrayData(request.data) : []
   const progressState = useAssignmentProgress(publicAssignments.map((assignment) => assignment.id))
   const externalRequest = useExternal('assignments', { enabled: view !== 'completed' })
@@ -155,7 +158,7 @@ export default function AssignmentsPage() {
         showStatus={showStatus}
         showProgress={!external && (!showStatus || progressState.authenticated)}
         personalProgress={external ? null : progressState.progress.get(assignment.id)}
-        progressDisabled={!external && (progressState.loading || progressState.saving.has(assignment.id))}
+        progressDisabled={!external && progressState.loading}
         onToggleProgress={progressState.toggle}
       />
     )
@@ -181,6 +184,7 @@ export default function AssignmentsPage() {
       {selectedSubject && <Link className="simple-button" to={`/materias/${encodeURIComponent(subjectSlug(selectedSubject))}`}>Ver materia</Link>}
 
       {view === 'history' && <AssignmentFilters parameters={parameters} onApply={applyFilters} subjects={subjects} />}
+      {request.cached && request.error && <p className="offline-label" role="status">Última lista guardada en este dispositivo</p>}
       {progressState.message && (
         <div className="account-inline-message" role="status">
           <p>{progressState.message}</p>

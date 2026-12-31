@@ -46,18 +46,23 @@ export function getAssignmentProgress(ids, signal) {
   return accountFetch(`/api/account/assignments/progress?ids=${encodeURIComponent(ids.join(','))}`, { signal })
 }
 
-export function completeAssignment(id, signal) {
+function expectedOwner(owner) {
+  return owner ? { 'X-Campus-Account': encodeURIComponent(owner) } : {}
+}
+
+export function completeAssignment(id, signal, owner) {
   return accountFetch(`/api/account/assignments/${encodeURIComponent(id)}/complete`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...expectedOwner(owner) },
     body: '{}',
     signal,
   })
 }
 
-export function uncompleteAssignment(id, signal) {
+export function uncompleteAssignment(id, signal, owner) {
   return accountFetch(`/api/account/assignments/${encodeURIComponent(id)}/complete`, {
     method: 'DELETE',
+    headers: expectedOwner(owner),
     signal,
   })
 }

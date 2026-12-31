@@ -169,6 +169,18 @@ it('resuelve fechas locales, días lectivos, filtros y detalles de las asignacio
   expect(await get('/assignments?status=cancelled')).toEqual([])
 })
 
+it('impide aplicar cambios pendientes de otra cuenta a la sesión activa', async () => {
+  const cookie = await session()
+  for (const method of ['POST', 'DELETE']) {
+    const response = await handle(new Request(origin + complete, {
+      method, headers: { Origin: origin, Cookie: cookie, 'X-Campus-Account': 'luz' },
+    }), env, store)
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ error: 'account_changed' })
+  }
+  expect(store.set).not.toHaveBeenCalled()
+})
+
 it('mantiene progreso por estudiante, fechas de realización, historial y resumen', async () => {
   const cookie = await session()
   const other = await session(token2)

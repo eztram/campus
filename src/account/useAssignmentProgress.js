@@ -1,75 +1,85 @@
 import { useCallback, useEffect, useState } from 'react'
-import { completeAssignment, getAssignmentProgress, uncompleteAssignment } from './api.js'
+import { getAssignmentProgress } from './api.js'
 import { progressByAssignment } from './progress.js'
 import { useAccount } from './AccountContext.jsx'
+import { useCourseCacheKey } from './CampusContext.jsx'
+import { useProgressSync } from './ProgressSync.jsx'
+import { readStoredValue, storeValue } from '../offline.js'
+import { useOnlineStatus } from '../hooks.js'
+
+function readCache(key) {
+  return progressByAssignment(readStoredValue(key)?.data)
+}
+
+function saveCache(key, ids, records) {
+  const known = readCache(key)
+  for (const id of ids) known.delete(id)
+  for (const row of records) {
+    const { assignment_id, completed, completed_at, seconds_before_due, due_at_snapshot } = row
+    if (completed) known.set(assignment_id, { assignment_id, completed, completed_at, seconds_before_due, due_at_snapshot })
+  }
+  storeValue(key, [...known.values()])
+}
 
 export function useAssignmentProgress(ids) {
-  const { status: accountStatus, expireSession } = useAccount()
-  const authenticated = accountStatus === 'authenticated'
+  const { status, expireSession } = useAccount()
+  const authenticated = status === 'authenticated'
+  const online = useOnlineStatus()
+  const key = 'progress:' + useCourseCacheKey()
+  const { pending, confirmed, owner, message, enqueue } = useProgressSync()
   const idKey = [...new Set(ids.filter(Boolean))].join(',')
-  const [progress, setProgress] = useState(() => new Map())
+  const [snapshot, setSnapshot] = useState(() => ({ key, data: readCache(key) }))
   const [loading, setLoading] = useState(false)
-  const [saving, setSaving] = useState(() => new Set())
-  const [message, setMessage] = useState('')
+  const [warning, setWarning] = useState('')
 
   useEffect(() => {
-    if (!authenticated || !idKey) {
-      setProgress(new Map())
+    // Keep the last confirmed state available across offline reloads.
+    const saved = idKey.split(',').filter(id => confirmed.has(id))
+    if (saved.length) saveCache(key, saved, saved.map(id => confirmed.get(id)))
+  }, [key, idKey, confirmed])
+
+  useEffect(() => {
+    if (!authenticated || !idKey || !online) {
       setLoading(false)
       return
     }
     const controller = new AbortController()
-    let active = true
+    const ids = idKey.split(',')
+    setWarning('')
     setLoading(true)
-    getAssignmentProgress(idKey.split(','), controller.signal)
-      .then((records) => { if (active) setProgress(progressByAssignment(records)) })
+    getAssignmentProgress(ids, controller.signal)
+      .then((records) => {
+        if (controller.signal.aborted || !Array.isArray(records)) return
+        saveCache(key, ids, records)
+        setSnapshot({ key, data: progressByAssignment(records), confirmed })
+      })
       .catch((error) => {
-        if (!active || error.name === 'AbortError') return
+        if (controller.signal.aborted) return
         if (error.status === 401) expireSession()
-        setMessage(error.status === 401
-          ? 'Tu sesión terminó. Inicia sesión de nuevo para guardar tu progreso.'
-          : 'No se pudo cargar tu progreso personal.')
+        setWarning('No se pudo actualizar tu progreso personal.')
       })
-      .finally(() => { if (active) setLoading(false) })
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [authenticated, idKey, expireSession])
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+    // Track the confirmations already included when starting this read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authenticated, idKey, key, online, expireSession])
 
-  const toggle = useCallback(async (id) => {
-    if (!authenticated || saving.has(id)) return
-    const previous = progress.get(id) ?? null
-    const completing = previous?.completed !== true
-    const optimistic = completing
-      ? { assignment_id: id, completed: true, optimistic: true }
-      : { assignment_id: id, completed: false, optimistic: true }
+  const progress = new Map(snapshot.key === key ? snapshot.data : [])
+  for (const [id, record] of confirmed) {
+    if (snapshot.key !== key || snapshot.confirmed?.get(id) !== record) progress.set(id, record)
+  }
+  for (const [id, item] of pending) {
+    progress.set(id, { assignment_id: id, completed: item.completed, optimistic: true })
+  }
+  const toggle = useCallback((id) => {
+    if (authenticated && owner) enqueue(id, progress.get(id)?.completed !== true)
+  }, [authenticated, owner, progress, enqueue])
 
-    setMessage('')
-    setProgress((current) => new Map(current).set(id, optimistic))
-    setSaving((current) => new Set(current).add(id))
-    try {
-      const result = completing ? await completeAssignment(id) : await uncompleteAssignment(id)
-      setProgress((current) => new Map(current).set(id, result))
-    } catch (error) {
-      setProgress((current) => {
-        const next = new Map(current)
-        if (previous) next.set(id, previous)
-        else next.delete(id)
-        return next
-      })
-      if (error.status === 401) expireSession()
-      setMessage(error.status === 401
-        ? 'Tu sesión terminó. Inicia sesión de nuevo para guardar tu progreso.'
-        : 'No se pudo guardar el cambio. Intenta nuevamente.')
-    } finally {
-      setSaving((current) => {
-        const next = new Set(current)
-        next.delete(id)
-        return next
-      })
-    }
-  }, [authenticated, saving, progress, expireSession])
-
-  return { authenticated, progress, loading, saving, message, toggle }
+  return {
+    authenticated,
+    progress,
+    loading: loading || !owner,
+    message: message || warning,
+    toggle,
+  }
 }

@@ -25,6 +25,7 @@ import PublicSheetPage from './pages/PublicSheetPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import PrivateApp, { LoadingScreen } from './account/PrivateApp.jsx'
 import { AccountProvider } from './account/AccountContext.jsx'
+import { ProgressProvider } from './account/ProgressSync.jsx'
 import { CampusProvider, useCampus } from './account/CampusContext.jsx'
 import AdminLayout, {
   AdminComingSoon,
@@ -335,7 +336,7 @@ export default function App() {
         )}
         <Route path="*" element={(
           <AccountProvider>
-            <PrivateApp><CampusProvider><AuthenticatedApp /></CampusProvider></PrivateApp>
+            <PrivateApp><CampusProvider><ProgressProvider><AuthenticatedApp /></ProgressProvider></CampusProvider></PrivateApp>
           </AccountProvider>
         )} />
       </Routes>
